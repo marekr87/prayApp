@@ -1,0 +1,324 @@
+import SwiftUI
+
+struct HomeView: View {
+    @Environment(Localizer.self) private var loc
+    @Environment(AppState.self) private var app
+    @Environment(\.colorScheme) private var colorScheme
+    /// Set at the root while the title screen covers the menu
+    @Environment(\.auroraPaused) private var titleCovers
+    @State private var showSettings = false
+    /// While the list scrolls, the moving background pauses –
+    /// the glass cards then have a still background to blur, which keeps scrolling smooth
+    @State private var isScrolling = false
+
+    private let calendar = Calendar.current
+    private let rosaryTint = Color(red: 0.42, green: 0.45, blue: 0.95)
+    private let pompeianTint = Color(red: 0.88, green: 0.45, blue: 0.64)
+
+    var body: some View {
+        ZStack {
+            AuroraBackground(tint: Color(red: 0.36, green: 0.42, blue: 0.92))
+                .environment(\.auroraPaused, titleCovers || isScrolling)
+
+            ScrollView {
+                VStack(spacing: 22) {
+                    header
+
+                    GlassEffectContainer(spacing: 18) {
+                        VStack(spacing: 18) {
+                            card(
+                                route: .rosaryMysteries,
+                                symbol: "circle.hexagongrid.fill",
+                                title: loc.title("text_rosary"),
+                                subtitle: "\(loc.title("text_day_mysteries")): \(loc.string(MysterySet.forToday().titleKey))",
+                                tint: rosaryTint
+                            )
+                            card(
+                                route: .additionsMysteries,
+                                symbol: RosaryAdditions.symbol,
+                                title: loc.title("text_rosary_additions"),
+                                subtitle: "\(loc.title("text_day_mysteries")): \(loc.string(MysterySet.forToday().titleKey))",
+                                tint: RosaryAdditions.tint
+                            )
+                            card(
+                                route: .chaplet,
+                                symbol: "drop.fill",
+                                title: loc.title("text_chaplet"),
+                                subtitle: app.completedChaplets > 0
+                                    ? "\(loc.string("ui_completed")): \(app.completedChaplets)" : nil,
+                                tint: SessionInfo.chapletTint
+                            )
+                            card(
+                                route: .pompeian,
+                                symbol: "calendar",
+                                title: loc.title("text_pompeian"),
+                                subtitle: pompeianSubtitle,
+                                tint: pompeianTint
+                            )
+                            // Only the mystery of the month here – the counter is inside the rose
+                            card(
+                                route: .rose,
+                                symbol: Sessions.roseSymbol,
+                                title: loc.title("text_rose"),
+                                subtitle: roseSubtitle,
+                                tint: Sessions.roseTint
+                            )
+
+                            weekStrip
+                            achievementsRow
+                        }
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 30)
+            }
+            .onScrollPhaseChange { _, phase in
+                if isScrolling != phase.isScrolling { isScrolling = phase.isScrolling }
+            }
+            .accessibilityIdentifier("home.scroll")
+        }
+        .foregroundStyle(.primary)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) { languageMenu }
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink(value: Route.guide) {
+                    Image(systemName: "questionmark.circle")
+                }
+                .accessibilityLabel(loc.string("ui_guide"))
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { showSettings = true } label: {
+                    Image(systemName: "gearshape")
+                }
+                .accessibilityLabel(loc.title("text_settings"))
+            }
+        }
+        .sheet(isPresented: $showSettings) { SettingsView().appStyle() }
+    }
+
+    // MARK: Header
+
+    private var header: some View {
+        VStack(spacing: 10) {
+            // The same cross as on the title screen, at a smaller scale
+            LatinCross()
+                .fill(LinearGradient(colors: colorScheme.crossColors(tint: rosaryTint),
+                                     startPoint: .top, endPoint: .bottom))
+                .frame(width: 46, height: 80)
+                .shadow(color: rosaryTint.opacity(0.9), radius: 14)
+                .shadow(color: colorScheme.crossHighlight, radius: 4)
+                // Cross with its glow drawn once into a single layer (padding so the shadow is not clipped)
+                .padding(32)
+                .drawingGroup()
+                .padding(-32)
+                .padding(.vertical, 2)
+                .accessibilityHidden(true)
+
+            // The app name as on the title screen, at the same smaller scale as the cross
+            Text("Pray")
+                .font(.system(size: 34, weight: .medium))
+                .tracking(2.5)
+                // Letter spacing also adds space after the last letter – balance it on the left
+                .padding(.leading, 2.5)
+                .foregroundStyle(LinearGradient(colors: colorScheme.crossColors(tint: rosaryTint),
+                                                startPoint: .top, endPoint: .bottom))
+                .shadow(color: rosaryTint.opacity(0.9), radius: 14)
+                .shadow(color: colorScheme.crossHighlight, radius: 4)
+                .padding(32)
+                .drawingGroup()
+                .padding(-32)
+                .accessibilityAddTraits(.isHeader)
+        }
+        .padding(.top, 8)
+    }
+
+    private var languageMenu: some View {
+        Menu {
+            // One choice changes the language of the app and all prayers; separate languages – in settings
+            ForEach(AppLanguage.allCases) { language in
+                Button {
+                    loc.selectAll(language)
+                } label: {
+                    if language == loc.language && loc.usesSingleLanguage {
+                        Label(language.nativeName, systemImage: "checkmark")
+                    } else {
+                        Text(language.nativeName)
+                    }
+                }
+            }
+        } label: {
+            Label(loc.language.nativeName, systemImage: "globe")
+        }
+        .accessibilityLabel(loc.title("text_language"))
+    }
+
+    /// One rose: its mystery; several: how many there are and how many decades are prayed today
+    private var roseSubtitle: String {
+        switch app.roses.count {
+        case 0:
+            return loc.string("ui_rose_join_hint")
+        case 1:
+            return loc.roseMysteryFullTitle(app.roses[0].mystery())
+        default:
+            let prayed = app.roses.filter { app.roseSummary($0.id).prayedToday() }.count
+            return "\(loc.string("ui_rose_roses")): \(app.roses.count) · \(loc.string("ui_rose_today")): \(prayed) / \(app.roses.count)"
+        }
+    }
+
+    private var pompeianSubtitle: String {
+        let p = app.pompeian
+        if p.isFinished { return loc.string("ui_completed") }
+        let phase = loc.string(p.isPetition ? "ui_petition" : "ui_thanksgiving")
+        return "\(loc.string("ui_day")) \(p.displayDay) / \(PompeianProgress.totalDays) · \(phase)"
+    }
+
+    // MARK: Prayer cards
+
+    private func card(route: Route, symbol: String, title: String, subtitle: String?, tint: Color) -> some View {
+        NavigationLink(value: route) {
+            HStack(spacing: 16) {
+                Image(systemName: symbol)
+                    .font(.title)
+                    .frame(width: 58, height: 58)
+                    .glassEffect(.regular.tint(tint.opacity(0.55)), in: .circle)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title)
+                        .font(.system(.title3, weight: .bold))
+                        .multilineTextAlignment(.leading)
+                    if let subtitle {
+                        Text(subtitle)
+                            .font(.footnote)
+                            .foregroundStyle(Color.primary.opacity(0.75))
+                            .multilineTextAlignment(.leading)
+                    }
+                }
+
+                Spacer(minLength: 0)
+
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.primary.opacity(0.6))
+            }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect(cornerRadius: 30))
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.tint(tint.opacity(0.25)).interactive(), in: .rect(cornerRadius: 30))
+        // For UI tests, independent of the app language
+        .accessibilityIdentifier("home.\(String(describing: route))")
+    }
+
+    // MARK: Achievements
+
+    private var achievementsRow: some View {
+        let statuses = app.achievements.values
+        let unlocked = statuses.filter(\.isUnlocked).count
+        // The three most recently unlocked badges
+        let recent = statuses.filter(\.isUnlocked)
+            .sorted { ($0.unlockedAt ?? .distantPast) > ($1.unlockedAt ?? .distantPast) }
+            .prefix(3)
+
+        return NavigationLink(value: Route.achievements) {
+            HStack(spacing: 14) {
+                Image(systemName: "trophy.fill")
+                    .font(.title2)
+                    .frame(width: 52, height: 52)
+                    .glassEffect(.regular.tint(Color(red: 0.95, green: 0.74, blue: 0.30).opacity(0.55)), in: .circle)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(loc.string("ui_achievements"))
+                        .font(.system(.headline))
+                    Text("\(loc.string("ui_unlocked")): \(unlocked) / \(Achievements.all.count)")
+                        .font(.footnote)
+                        .foregroundStyle(Color.primary.opacity(0.75))
+                }
+
+                Spacer(minLength: 0)
+
+                HStack(spacing: -10) {
+                    ForEach(Array(recent), id: \.achievement.id) { status in
+                        AchievementBadge(achievement: status.achievement, unlocked: true, size: 32)
+                    }
+                }
+                .accessibilityHidden(true)
+
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.primary.opacity(0.6))
+            }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect(cornerRadius: 30))
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 30))
+    }
+
+    // MARK: Last 7 days → history
+
+    private var lastSevenDays: [Date] {
+        let today = calendar.startOfDay(for: .now)
+        return (0..<7).reversed().compactMap { calendar.date(byAdding: .day, value: -$0, to: today) }
+    }
+
+    private var weekStrip: some View {
+        let streak = app.streak
+        let prayerDays = app.prayerDays
+
+        return NavigationLink(value: Route.history) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Label(loc.string("ui_history"), systemImage: "calendar")
+                        .font(.subheadline.weight(.semibold))
+                    Spacer()
+                    if prayerDays > 0 {
+                        // Prayer day counter; filled icon once today already counts
+                        Label("\(prayerDays)", systemImage: app.isTodayPrayerDay ? "checkmark.seal.fill" : "checkmark.seal")
+                            .font(.subheadline.monospacedDigit().weight(.semibold))
+                            .accessibilityLabel("\(loc.string("ui_prayer_days")): \(prayerDays)")
+                    }
+                    if streak > 0 {
+                        Label("\(streak)", systemImage: "flame.fill")
+                            .font(.subheadline.monospacedDigit().weight(.semibold))
+                            .accessibilityLabel("\(loc.string("ui_streak")): \(streak)")
+                    }
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Color.primary.opacity(0.6))
+                }
+
+                HStack(spacing: 0) {
+                    ForEach(lastSevenDays, id: \.self) { day in
+                        let entries = app.entries(on: day)
+                        VStack(spacing: 6) {
+                            ZStack {
+                                if let first = entries.first {
+                                    Circle().fill(SessionInfo.tint(for: first.sessionId).opacity(0.85))
+                                    Image(systemName: "checkmark")
+                                        .font(.caption.weight(.bold))
+                                        .foregroundStyle(.white)
+                                } else {
+                                    Circle().strokeBorder(Color.primary.opacity(0.3), lineWidth: 1)
+                                }
+                            }
+                            .frame(width: 30, height: 30)
+
+                            Text("\(calendar.component(.day, from: day))")
+                                .font(.caption2.monospacedDigit())
+                                .foregroundStyle(Color.primary.opacity(calendar.isDateInToday(day) ? 1 : 0.65))
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+            }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect(cornerRadius: 30))
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 30))
+    }
+}

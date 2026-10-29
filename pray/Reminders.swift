@@ -1,0 +1,173 @@
+import SwiftUI
+import UserNotifications
+
+/// Notification setting keys (the same as in @AppStorage in SettingsView).
+enum ReminderKeys {
+    static let dailyOn = "notifyDaily"
+    static let dailyTime = "notifyDailyTime"            // seconds since midnight
+    static let unfinishedOn = "notifyUnfinished"
+    static let unfinishedTime = "notifyUnfinishedTime"  // seconds since midnight
+
+    static let roseOn = "notifyRose"
+    static let roseTime = "notifyRoseTime"              // seconds since midnight
+
+    static let defaultDailyTime: Double = 20 * 3600       // 20:00
+    static let defaultUnfinishedTime: Double = 21 * 3600  // 21:00
+    static let defaultRoseTime: Double = 19 * 3600        // 19:00
+}
+
+@MainActor
+enum Reminders {
+    private static let dailyId = "daily"
+    private static let unfinishedId = "unfinished"
+    private static let roseDailyId = "rose.daily"
+    private static let roseChangeId = "rose.change"
+    /// Identifiers of the rose notifications currently scheduled
+    private static let scheduledRoseIdsKey = "scheduledRoseNotifications"
+
+    private static var center: UNUserNotificationCenter { .current() }
+    private static var defaults: UserDefaults { AppDefaults.store }
+
+    // MARK: Permission
+
+    /// Asks for notification permission; returns false if the user declined.
+    static func requestPermission() async -> Bool {
+        let settings = await center.notificationSettings()
+        switch settings.authorizationStatus {
+        case .authorized, .provisional, .ephemeral:
+            return true
+        case .denied:
+            return false
+        default:
+            return (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
+        }
+    }
+
+    // MARK: Scheduling
+
+    static func rescheduleAll(_ loc: Localizer) {
+        // UI tests must not change the real scheduled reminders
+        guard !AppDefaults.isUITesting else { return }
+        scheduleDaily(loc)
+        refreshUnfinished(loc)
+        scheduleRose(loc)
+    }
+
+    /// The Living Rosary: one daily reminder for all roses and, for each rose, a notice on its
+    /// next change day with the new mystery (rescheduled whenever the app becomes active).
+    static func scheduleRose(_ loc: Localizer) {
+        guard !AppDefaults.isUITesting else { return }
+        let roses = RoseMembership.loadAll(from: defaults)
+        var requests: [UNNotificationRequest] = []
+
+        if defaults.bool(forKey: ReminderKeys.roseOn), !roses.isEmpty {
+            let (hour, minute) = time(ReminderKeys.roseTime, default: ReminderKeys.defaultRoseTime)
+
+            let daily = UNMutableNotificationContent()
+            daily.title = "Pray"
+            daily.body = loc.string("notif_rose_daily")
+            daily.sound = .default
+            let everyDay = UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: hour, minute: minute),
+                                                         repeats: true)
+            requests.append(UNNotificationRequest(identifier: roseDailyId, content: daily, trigger: everyDay))
+
+            let calendar = Calendar.current
+            for rose in roses {
+                let change = rose.nextChange()
+                guard let fireDate = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: change) else {
+                    continue
+                }
+                let notice = UNMutableNotificationContent()
+                notice.title = "Pray"
+                let mystery = loc.roseMysteryFullTitle(rose.mystery(at: change))
+                let text = loc.string("notif_rose_change").replacingOccurrences(of: "%@", with: mystery)
+                notice.body = roses.count > 1 ? "\(loc.roseName(rose, in: roses)): \(text)" : text
+                notice.sound = .default
+                let onChangeDay = UNCalendarNotificationTrigger(
+                    dateMatching: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate),
+                    repeats: false)
+                requests.append(UNNotificationRequest(identifier: "\(roseChangeId).\(rose.id)", content: notice,
+                                                      trigger: onChangeDay))
+            }
+        }
+
+        // Remove the rose notifications scheduled last time (also of roses left since then),
+        // then add the current ones and remember their identifiers for next time
+        let previous = defaults.stringArray(forKey: scheduledRoseIdsKey) ?? [roseDailyId, roseChangeId]
+        center.removePendingNotificationRequests(withIdentifiers: previous)
+        for request in requests { center.add(request, withCompletionHandler: nil) }
+        defaults.set(requests.map(\.identifier), forKey: scheduledRoseIdsKey)
+    }
+
+    /// Daily reminder at the chosen time.
+    static func scheduleDaily(_ loc: Localizer) {
+        // UI tests must not change the real scheduled reminders
+        guard !AppDefaults.isUITesting else { return }
+        center.removePendingNotificationRequests(withIdentifiers: [dailyId])
+        guard defaults.bool(forKey: ReminderKeys.dailyOn) else { return }
+
+        let (hour, minute) = time(ReminderKeys.dailyTime, default: ReminderKeys.defaultDailyTime)
+        var components = DateComponents()
+        components.hour = hour
+        components.minute = minute
+
+        let content = UNMutableNotificationContent()
+        // The app name as the title, so it is clear where the notification comes from
+        content.title = "Pray"
+        content.body = loc.string("notif_daily_body")
+        content.sound = .default
+
+        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: true)
+        center.add(UNNotificationRequest(identifier: dailyId, content: content, trigger: trigger),
+                   withCompletionHandler: nil)
+    }
+
+    /// Evening reminder if a prayer started today has not been finished.
+    /// Called after every step, after finishing a prayer and when the app opens.
+    static func refreshUnfinished(_ loc: Localizer) {
+        // UI tests must not change the real scheduled reminders
+        guard !AppDefaults.isUITesting else { return }
+        center.removePendingNotificationRequests(withIdentifiers: [unfinishedId])
+        guard defaults.bool(forKey: ReminderKeys.unfinishedOn) else { return }
+
+        let calendar = Calendar.current
+        let now = Date.now
+
+        // Paused prayers (step > 0) that changed today
+        let unfinished = (SessionInfo.allIds + RoseMembership.loadAll(from: defaults).map(\.sessionId)).filter { id in
+            guard SessionProgress.index(id) > 0, let last = SessionProgress.lastActivity(id) else { return false }
+            return calendar.isDateInToday(last)
+        }
+        guard let latest = unfinished.max(by: {
+            (SessionProgress.lastActivity($0) ?? .distantPast) < (SessionProgress.lastActivity($1) ?? .distantPast)
+        }) else { return }
+
+        let (hour, minute) = time(ReminderKeys.unfinishedTime, default: ReminderKeys.defaultUnfinishedTime)
+        guard var fireDate = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: now) else { return }
+
+        // The chosen time has already passed – remind once more at 23:30 if that is still before midnight
+        if fireDate <= now {
+            guard let late = calendar.date(bySettingHour: 23, minute: 30, second: 0, of: now),
+                  late > now.addingTimeInterval(60) else { return }
+            fireDate = late
+        }
+
+        let name = loc.sessionTitle(latest)
+        let content = UNMutableNotificationContent()
+        content.title = "Pray"
+        content.body = loc.string("notif_unfinished_body").replacingOccurrences(of: "%@", with: name)
+        content.sound = .default
+
+        let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
+        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+        center.add(UNNotificationRequest(identifier: unfinishedId, content: content, trigger: trigger),
+                   withCompletionHandler: nil)
+    }
+
+    // MARK: Helpers
+
+    private static func time(_ key: String, default value: Double) -> (Int, Int) {
+        let seconds = Int(defaults.object(forKey: key) as? Double ?? value)
+        return (seconds / 3600, (seconds % 3600) / 60)
+    }
+}
