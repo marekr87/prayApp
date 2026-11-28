@@ -21,10 +21,6 @@ struct PrayerSessionView: View {
     @State private var editing: AdditionEdit?
     /// Bumped after writing an addition, so the cards show the new text
     @State private var additionsVersion = 0
-    /// While a card is being swiped or slides to its place, the moving background stands still –
-    /// the glass then does not have to blur a changing picture on every frame
-    @State private var isPaging = false
-    @State private var pagingToken = 0
 
     init(session: PrayerSession, onFinish: @escaping (_ outsideApp: Bool) -> Void) {
         self.session = session
@@ -43,7 +39,6 @@ struct PrayerSessionView: View {
     var body: some View {
         ZStack {
             AuroraBackground(tint: session.tint)
-                .environment(\.auroraPaused, isPaging)
 
             VStack(spacing: 16) {
                 header
@@ -117,7 +112,7 @@ struct PrayerSessionView: View {
                 SoundPlayer.shared.play(PrayerSound.forTransition(from: session.steps[oldValue],
                                                                   to: session.steps[newValue]))
             }
-            SessionProgress.save(session.id, newValue)
+            SessionProgress.saveInBackground(session.id, newValue)
             // Going back to the start (e.g. the reset button) counts as a new start
             SessionProgress.markStarted(session.id, at: newValue)
             let seed = RosaryAdditions.seed(for: session.id)
@@ -160,17 +155,6 @@ struct PrayerSessionView: View {
             UIApplication.shared.isIdleTimerDisabled = false
             PrayerLiveActivity.prayerClosed(sessionId: session.id)
             Reminders.refreshUnfinished(loc)
-        }
-    }
-
-    /// Keeps the background still until the card has settled, then lets it move again
-    private func resumeBackgroundSoon() {
-        if !isPaging { isPaging = true }
-        pagingToken += 1
-        let token = pagingToken
-        Task {
-            try? await Task.sleep(for: .milliseconds(600))
-            if token == pagingToken { isPaging = false }
         }
     }
 
@@ -254,78 +238,19 @@ struct PrayerSessionView: View {
 
     // MARK: Cards (swipeable)
 
+    /// The cards, one page each. Every card is a view of its own that compares equal while its step
+    /// does not change – moving to the next step then redraws two cards, not all 81 of the rosary.
     private var pages: some View {
         TabView(selection: $index) {
             ForEach(session.steps) { step in
-                card(for: step)
+                PrayerCard(step: step, session: session, runSeed: runSeed, additionsVersion: additionsVersion)
+                    .equatable()
                     .padding(.horizontal, 20)
                     .tag(step.id)
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 8)
-                .onChanged { _ in if !isPaging { isPaging = true } }
-                .onEnded { _ in resumeBackgroundSoon() }
-        )
-        // Also after the arrow buttons and the step list
-        .onChange(of: index) { resumeBackgroundSoon() }
         .accessibilityIdentifier("session.pages")
-    }
-
-    private func card(for step: PrayerStep) -> some View {
-        let announcement = step.isAnnouncement
-
-        return ScrollView {
-            VStack(spacing: 16) {
-                if step.isOptional {
-                    Text(loc.string("ui_optional"))
-                        .font(.footnote.weight(.semibold))
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 5)
-                        .glassEffect(.regular, in: .capsule)
-                }
-
-                if announcement, let decade = step.decade {
-                    Text("\(decade) / 5")
-                        .font(.footnote.weight(.semibold))
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 5)
-                        .glassEffect(.regular, in: .capsule)
-                }
-
-                Text(content(step.titleKey))
-                    .font(.system(announcement ? .title : .title2, weight: .bold))
-                    .multilineTextAlignment(.center)
-
-                if announcement, let fruit = fruit(for: step) {
-                    Label(fruit, systemImage: "leaf.fill")
-                        .font(.subheadline.weight(.semibold))
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 6)
-                        .glassEffect(.regular.tint(session.tint.opacity(0.45)), in: .capsule)
-                }
-
-                if let parts = loc.hailMaryParts(for: step, in: session) {
-                    // Rosary with additions: the addition on its own card between the parts of the Hail Mary
-                    HailMaryWithAddition(step: step, session: session, first: parts.first,
-                                         rest: loc.includesRest(step, in: session) ? parts.rest : nil)
-                        .id("\(runSeed).\(additionsVersion)")
-                } else {
-                    Text(loc.stepBody(step, in: session))
-                        .font(.system(announcement ? .body : .title3))
-                        .lineSpacing(6)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                }
-            }
-            .padding(24)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .scrollDismissesKeyboard(.interactively)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .glassEffect(.regular, in: .rect(cornerRadius: 36))
     }
 
     // MARK: Buttons
@@ -389,6 +314,89 @@ struct PrayerSessionView: View {
         // Own additions belong to this praying only – the next one starts with empty fields
         AppDefaults.store.removeObject(forKey: RosaryAdditions.Run(sessionId: session.id, seed: 0).storageKey)
         Reminders.refreshUnfinished(loc)
+    }
+}
+
+// MARK: - One card
+
+/// One step of the prayer. A view of its own, so only cards whose content really changed are redrawn.
+private struct PrayerCard: View, Equatable {
+    @Environment(Localizer.self) private var loc
+
+    let step: PrayerStep
+    let session: PrayerSession
+    /// The current praying and the version of own additions – the additions are drawn again when they change
+    let runSeed: UInt64
+    let additionsVersion: Int
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.step == rhs.step && lhs.session.id == rhs.session.id
+            && lhs.session.additionsMode == rhs.session.additionsMode
+            && lhs.session.additionsForm == rhs.session.additionsForm
+            && lhs.runSeed == rhs.runSeed && lhs.additionsVersion == rhs.additionsVersion
+    }
+
+    private func content(_ key: String) -> String { loc.string(key, for: session.domain) }
+
+    /// "Fruit: Humility" – on the announcement of a rosary decade
+    private var fruit: String? {
+        guard let decade = step.decade, let set = session.mysterySet else { return nil }
+        return "\(content("ui_fruit")): \(content(set.fruitKey(decade)))"
+    }
+
+    var body: some View {
+        let announcement = step.isAnnouncement
+
+        ScrollView {
+            VStack(spacing: 16) {
+                if step.isOptional {
+                    Text(loc.string("ui_optional"))
+                        .font(.footnote.weight(.semibold))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 5)
+                        .glassEffect(.regular, in: .capsule)
+                }
+
+                if announcement, let decade = step.decade {
+                    Text("\(decade) / 5")
+                        .font(.footnote.weight(.semibold))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 5)
+                        .glassEffect(.regular, in: .capsule)
+                }
+
+                Text(content(step.titleKey))
+                    .font(.system(announcement ? .title : .title2, weight: .bold))
+                    .multilineTextAlignment(.center)
+
+                if announcement, let fruit {
+                    Label(fruit, systemImage: "leaf.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 6)
+                        .glassEffect(.regular.tint(session.tint.opacity(0.45)), in: .capsule)
+                }
+
+                if let parts = loc.hailMaryParts(for: step, in: session) {
+                    // Rosary with additions: the addition on its own card between the parts of the Hail Mary
+                    HailMaryWithAddition(step: step, session: session, first: parts.first,
+                                         rest: loc.includesRest(step, in: session) ? parts.rest : nil)
+                        .id("\(runSeed).\(additionsVersion)")
+                } else {
+                    Text(loc.stepBody(step, in: session))
+                        .font(.system(announcement ? .body : .title3))
+                        .lineSpacing(6)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .padding(24)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollDismissesKeyboard(.interactively)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .glassEffect(.regular, in: .rect(cornerRadius: 36))
     }
 }
 

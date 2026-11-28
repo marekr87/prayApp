@@ -1,0 +1,23 @@
+1. SCREEN RECORDING
+A screen recording made on a physical iPhone is attached to this App Review Information section (PrayApp_screen_recording.mp4, 1.5 minutes). It shows the typical flow: the home screen, the Rosary prayed step by step, the Rosary with additions, the Chaplet of Divine Mercy, the Pompeian Novena, Living Rosary, history, achievements and settings. The app has no account registration, login, user-generated content or paid content.
+
+2. PURPOSE AND AUDIENCE
+PrayApp is a prayer companion for Catholics who pray the Rosary and related devotions. It shows one prayer at a time with progress and bead indicators, so the user can focus on prayer instead of counting beads or looking up texts. It covers the Rosary (all four sets of mysteries), the Chaplet of Divine Mercy, the 54-day Pompeian Novena and Living Rosary groups (20 people who each pray one decade a day). It also keeps a private history, a day streak and achievements, and offers reminders. Target audience: Catholics of any age, in 12 languages (English, Polish, Latin, German, French, Italian, Spanish, Portuguese, Dutch, Swedish, Croatian, Turkish).
+
+3. HOW TO USE THE MAIN FEATURES
+No account, login or sample files are needed.
+- Swipe up on the title screen to open the home screen.
+- Rosary: tap "Rosary", choose a set of mysteries, then swipe left or tap the arrow to move to the next prayer.
+- Chaplet of Divine Mercy and Pompeian Novena: tap them on the home screen; they work the same way.
+- Living Rosary: tap "Living Rosary" and "Join your rosary group" to choose a mystery and change day.
+- History and Achievements: at the bottom of the home screen.
+- Settings (gear icon): languages for the app and each prayer, reminders, theme, colors, font, sounds, and "Prayer on the Lock Screen" (a Live Activity on the Lock Screen and Dynamic Island while praying).
+
+4. EXTERNAL SERVICES
+None. The app makes no network connections and uses no third-party SDKs, analytics, advertising, authentication, payment or AI services. All data is stored locally on the device. Reminders are local notifications and the Lock Screen feature uses an on-device Live Activity.
+
+5. REGIONAL DIFFERENCES
+None. The app works the same in all regions. The language is chosen by the user in the app.
+
+6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
+The app is not in a regulated industry and has no in-app purchases or paid content. The prayer texts are traditional prayers of the Catholic Church, freely prayed and published by the Church (Our Father, Hail Mary, Glory Be, the Rosary mysteries, the Chaplet of Divine Mercy). The short phrases added to the Hail Mary in the "Rosary with additions" were written for this app, based on the Gospel and Holy Scripture. No protected third-party material is used.

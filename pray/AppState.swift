@@ -460,6 +460,18 @@ enum SessionProgress {
         AppDefaults.store.set(Date.now, forKey: "progressDate.\(id)")
     }
 
+    /// Writes in the background, in order – used while moving between cards, so saving never
+    /// takes time from the card that is sliding in
+    private static let writer = DispatchQueue(label: "pray.progress", qos: .utility)
+
+    static func saveInBackground(_ id: String, _ index: Int) {
+        let now = Date.now
+        writer.async {
+            AppDefaults.store.set(index, forKey: "progress.\(id)")
+            AppDefaults.store.set(now, forKey: "progressDate.\(id)")
+        }
+    }
+
     static func clear(_ id: String) {
         AppDefaults.store.removeObject(forKey: "progress.\(id)")
         AppDefaults.store.removeObject(forKey: "progressDate.\(id)")

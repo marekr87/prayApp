@@ -134,19 +134,18 @@ final class SoundPlayer {
     }
 
     private func schedule(_ sounds: [PrayerSound]) {
+        // A new sound interrupts the previous one (“interrupts”) instead of stopping the player first –
+        // stopping waits for the audio thread and held up the card that was sliding in
         if sounds.contains(.click), let click = buffer(for: .click) {
-            clickPlayer.stop()
-            clickPlayer.scheduleBuffer(click)
-            clickPlayer.play()
+            clickPlayer.scheduleBuffer(click, at: nil, options: .interrupts)
+            if !clickPlayer.isPlaying { clickPlayer.play() }
         }
-        let tones = sounds.filter { $0 != .click }
-        guard !tones.isEmpty else { return }
+        let tones = sounds.filter { $0 != .click }.compactMap { buffer(for: $0) }
+        guard let first = tones.first else { return }
         // A new tone interrupts the previous one so tones do not pile up when moving quickly
-        tonePlayer.stop()
-        for tone in tones {
-            if let buffer = buffer(for: tone) { tonePlayer.scheduleBuffer(buffer) }
-        }
-        tonePlayer.play()
+        tonePlayer.scheduleBuffer(first, at: nil, options: .interrupts)
+        for tone in tones.dropFirst() { tonePlayer.scheduleBuffer(tone) }
+        if !tonePlayer.isPlaying { tonePlayer.play() }
     }
 
     private func buffer(for sound: PrayerSound) -> AVAudioPCMBuffer? {

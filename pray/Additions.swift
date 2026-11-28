@@ -3,7 +3,8 @@ import SwiftUI
 // MARK: - Rosary with additions (dopowiedzenia)
 
 /// The rosary with additions: after the name of Jesus in every Hail Mary a short phrase about the mystery
-/// is added. Ready additions come from o. Stanisław Przepierski OP (translated to every app language);
+/// is added. The ready additions are the app's own: three sets for every mystery (the Gospel event,
+/// what it means for us, and images from Scripture), written for every app language;
 /// in the own mode the person writes their own addition for every Hail Mary.
 enum RosaryAdditions {
     enum Mode: String, CaseIterable, Identifiable {
@@ -65,31 +66,12 @@ enum RosaryAdditions {
 
     // MARK: Ready additions
 
-    /// Sets of additions for one mystery: o. Stanisław Przepierski OP, then the long and short additions
-    /// from dolinamodlitwy.pl. A short addition is one phrase repeated on every bead.
-    private struct DolinaFile: Decodable {
-        let short: [String: String]
-        let short2: [String: String]
-        let long: [String: [String]]
-        let long2: [String: [String]]
-    }
-
     /// By language code and mystery ("joyfull_1"): the sets, each with 10 phrases
+    /// ("intro" has one set with the three additions for faith, hope and love)
     private static let table: [String: [String: [[String]]]] = {
         var result: [String: [String: [[String]]]] = [:]
         for language in AppLanguage.allCases {
-            guard let main = load([String: [String]].self, "additions_\(language.code)"),
-                  let dolina = load(DolinaFile.self, "additions_dolina_\(language.code)") else { continue }
-            var sets: [String: [[String]]] = [:]
-            for (group, phrases) in main {
-                var list = [phrases]
-                if let long = dolina.long[group] { list.append(long) }
-                if let long = dolina.long2[group] { list.append(long) }
-                if let short = dolina.short[group] { list.append(Array(repeating: short, count: 10)) }
-                if let short = dolina.short2[group] { list.append(Array(repeating: short, count: 10)) }
-                sets[group] = list
-            }
-            result[language.code] = sets
+            result[language.code] = load([String: [[String]]].self, "additions_\(language.code)")
         }
         return result
     }()
@@ -134,16 +116,22 @@ enum RosaryAdditions {
 
     /// The set drawn for a mystery. The draw depends on when the prayer was started, so it stays the same
     /// for the whole rosary (also on the Lock Screen and after coming back) and changes with the next one.
+    /// Only sets with a different addition on every bead are drawn – a short addition repeated
+    /// on all ten beads looked as if the additions did not change
     static func variant(for key: String, seed: UInt64) -> Int {
-        draw(key, seed: seed, among: Array(0..<variantCount(key)))
+        guard let group = parse(key)?.group, let choices = drawable[group] else { return 0 }
+        return draw(key, seed: seed, among: choices)
     }
 
-    /// The set for the hint in the own mode: only sets with a different addition on every bead,
-    /// so the hint is not the same short phrase on each Hail Mary
-    static func hintVariant(for key: String, seed: UInt64) -> Int {
-        guard let group = parse(key)?.group, let sets = table["en"]?[group] else { return 0 }
+    /// By mystery: the sets that can be drawn (with a different addition on every bead), worked out once
+    private static let drawable: [String: [Int]] = (table["en"] ?? [:]).mapValues { sets in
         let varied = sets.indices.filter { Set(sets[$0]).count > 1 }
-        return draw(key, seed: seed, among: varied.isEmpty ? Array(sets.indices) : varied)
+        return varied.isEmpty ? Array(sets.indices) : varied
+    }
+
+    /// The set for the hint in the own mode – the same draw as the assisted mode
+    static func hintVariant(for key: String, seed: UInt64) -> Int {
+        variant(for: key, seed: seed)
     }
 
     private static func draw(_ key: String, seed: UInt64, among choices: [Int]) -> Int {
@@ -296,12 +284,7 @@ extension Localizer {
 
     /// The ready addition from the set drawn for this mystery in this prayer
     func readyAddition(_ key: String, in session: PrayerSession) -> String? {
-        let seed = RosaryAdditions.seed(for: session.id)
-        // The short form has no “Holy Mary” on beads 1–9 – one phrase repeated ten times would be all there is,
-        // so it draws only from sets with a different addition on every bead
-        let variant = session.additionsForm == .short
-            ? RosaryAdditions.hintVariant(for: key, seed: seed)
-            : RosaryAdditions.variant(for: key, seed: seed)
+        let variant = RosaryAdditions.variant(for: key, seed: RosaryAdditions.seed(for: session.id))
         return RosaryAdditions.ready(key, language: language(for: session.domain), variant: variant)
     }
 

@@ -47,23 +47,20 @@ struct AdditionsTests {
         }
     }
 
-    @Test func polishAdditionsFollowTheSource() {
-        #expect(RosaryAdditions.ready("joyfull_1.1", language: .polish) == "który posłał archanioła do Dziewicy z Nazaretu")
-        #expect(RosaryAdditions.ready("glorious_5.10", language: .polish)
-            == "który pragnie przywrócić na naszych obliczach blask chwały Ojca")
+    @Test func polishAdditionsInEverySet() {
+        #expect(RosaryAdditions.ready("joyfull_1.1", language: .polish) == "którego zapowiedział anioł Gabriel")
+        #expect(RosaryAdditions.ready("joyfull_1.1", language: .polish, variant: 1)
+            == "który jest Słowem, przez które wszystko się stało")
+        #expect(RosaryAdditions.ready("glorious_5.10", language: .polish, variant: 2)
+            == "który będzie wszystkim we wszystkich")
     }
 
     // MARK: Sets drawn in the assisted mode
 
-    @Test func everyMysteryHasSeveralSets() {
-        // o. Przepierski, dolinamodlitwy.pl long and short
-        #expect(RosaryAdditions.variantCount("joyfull_1.1") == 3)
-        #expect(RosaryAdditions.variantCount("sorrowful_4.1") == 3)
-        // with the second short version of the luminous mysteries
-        #expect(RosaryAdditions.variantCount("luminous_1.1") == 4)
-        // with a second long version (Beatitudes, fruits of the Spirit)
-        #expect(RosaryAdditions.variantCount("luminous_3.1") == 5)
-        #expect(RosaryAdditions.variantCount("glorious_3.1") == 4)
+    @Test func everyMysteryHasThreeSets() {
+        for key in allKeys {
+            #expect(RosaryAdditions.variantCount(key) == 3, "\(key)")
+        }
     }
 
     @Test(arguments: AppLanguage.allCases)
@@ -77,25 +74,15 @@ struct AdditionsTests {
         }
     }
 
-    @Test func dolinaSetsFollowTheSource() {
-        #expect(RosaryAdditions.ready("joyfull_1.1", language: .polish, variant: 1) == "którego Bóg zapowiedział w raju")
-        // A short addition is the same on every bead
-        let short = (1...10).compactMap {
-            RosaryAdditions.ready("sorrowful_2.\($0)", language: .polish, variant: 2)
-        }
-        #expect(Set(short) == ["który za nas był ubiczowany"])
-    }
-
     @Test func drawIsStableAndChangesWithTheNextRosary() {
         let key = "luminous_3.4"
         let seeds: [UInt64] = (0..<200).map { UInt64($0) * 1_234_567 + 99 }
-        // The same start – always the same set
+        // The same start – always the same set for the whole decade
         for seed in seeds.prefix(10) {
             #expect(RosaryAdditions.variant(for: key, seed: seed) == RosaryAdditions.variant(for: "luminous_3.9", seed: seed))
         }
         // Over many rosaries every set comes up
-        let drawn = Set(seeds.map { RosaryAdditions.variant(for: key, seed: $0) })
-        #expect(drawn == Set(0..<RosaryAdditions.variantCount(key)))
+        #expect(Set(seeds.map { RosaryAdditions.variant(for: key, seed: $0) }) == [0, 1, 2])
         // Decades of one rosary are drawn on their own
         #expect(seeds.contains { seed in
             RosaryAdditions.variant(for: "joyfull_1.1", seed: seed) != RosaryAdditions.variant(for: "joyfull_2.1", seed: seed)
@@ -118,10 +105,11 @@ struct AdditionsTests {
         }
     }
 
-    @MainActor @Test func shortFormHasADifferentAdditionOnEveryBead() {
+    @MainActor @Test(arguments: RosaryAdditions.Form.allCases)
+    func everyFormHasADifferentAdditionOnEveryBead(form: RosaryAdditions.Form) {
         let loc = Localizer()
         for set in MysterySet.allCases {
-            let session = Sessions.rosaryWithAdditions(set, mode: .ready, form: .short)
+            let session = Sessions.rosaryWithAdditions(set, mode: .ready, form: form)
             for decade in 1...5 {
                 let texts = session.steps.filter { $0.decade == decade && $0.additionKey != nil }
                     .compactMap { loc.addition(for: $0, in: session) }
