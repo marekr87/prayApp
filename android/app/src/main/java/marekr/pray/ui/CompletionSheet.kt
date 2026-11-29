@@ -23,6 +23,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -97,8 +99,10 @@ fun CompletionSheet(completion: PrayerCompletion, loc: Localizer, app: AppState,
     val intention = (completion.kind as? PrayerCompletion.Kind.Rose)?.let { app.rose(it.roseId)?.intention }.orEmpty()
     val date = formatDay(loc, completion.date, FormatStyle.LONG)
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
+        val card = rememberShareCardLayer { ShareCard(icon, tint, title, subtitle, date) }
         Column(
             Modifier.fillMaxWidth().padding(24.dp).navigationBarsPadding(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -122,8 +126,11 @@ fun CompletionSheet(completion: PrayerCompletion, loc: Localizer, app: AppState,
                     Text(loc.string("ui_done"), fontWeight = FontWeight.SemiBold)
                 }
                 Button(
-                    onClick = { share(context, "🙏 $title\n$subtitle\n" +
-                        (if (intention.isNotEmpty()) "${loc.string("ui_rose_intention")}: $intention\n" else "") + "$date · Pray") },
+                    onClick = {
+                        val text = "🙏 $title\n$subtitle\n" +
+                            (if (intention.isNotEmpty()) "${loc.string("ui_rose_intention")}: $intention\n" else "") + "$date · Pray"
+                        scope.launch { shareCard(context, card, text) }
+                    },
                     modifier = Modifier.weight(1f).height(52.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = tint, contentColor = Color.White),
                 ) {

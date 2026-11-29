@@ -20,6 +20,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Shares the image of a finished prayer or an achievement -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.share"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_paths" />
+        </provider>
+
         <receiver android:name=".ReminderReceiver" android:exported="false" />
         <receiver android:name=".PrayerLockScreenReceiver" android:exported="false" />
         <receiver android:name=".RescheduleReceiver" android:exported="false">

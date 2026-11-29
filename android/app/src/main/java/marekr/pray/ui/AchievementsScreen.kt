@@ -31,6 +31,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -92,33 +94,47 @@ fun AchievementsScreen(loc: Localizer, app: AppState, onBack: () -> Unit) {
     }
 
     selected?.let { status ->
-        val context = LocalContext.current
-        AlertDialog(
-            onDismissRequest = { selected = null },
-            icon = { AchievementBadge(status.achievement, status.isUnlocked, size = 72.dp) },
-            title = { Text(loc.achievementTitle(status.achievement), textAlign = TextAlign.Center) },
-            text = {
+        AchievementDialog(status, loc, context = null) { selected = null }
+    }
+}
+
+/** An achievement with its description and – once unlocked – sharing; `context` names e.g. the rose */
+@Composable
+fun AchievementDialog(status: AchievementStatus, loc: Localizer, context: String?, onDismiss: () -> Unit) {
+    val androidContext = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val title = loc.achievementTitle(status.achievement) + (context?.let { " · $it" } ?: "")
+    val description = loc.achievementDescription(status.achievement)
+    val unlockedAt = status.unlockedAt?.let { formatDay(loc, it) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { AchievementBadge(status.achievement, status.isUnlocked, size = 72.dp) },
+        title = { Text(loc.achievementTitle(status.achievement), textAlign = TextAlign.Center) },
+        text = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    loc.achievementDescription(status.achievement) +
-                        (status.unlockedAt?.let { "\n\n${formatDay(loc, it)}" } ?: "\n\n${status.value} / ${status.achievement.target}"),
+                    listOfNotNull(context, description, unlockedAt ?: "${status.value} / ${status.achievement.target}")
+                        .joinToString("\n\n"),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(),
                 )
-            },
-            confirmButton = { TextButton(onClick = { selected = null }) { Text(loc.string("ui_done")) } },
-            dismissButton = {
-                if (status.isUnlocked) {
-                    TextButton(onClick = {
-                        share(context, "🏅 ${loc.achievementTitle(status.achievement)}\n" +
-                            "${loc.achievementDescription(status.achievement)}\n${formatDay(loc, status.unlockedAt!!)} · Pray")
-                    }) {
-                        Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Text(" ${loc.string("ui_share")}")
-                    }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(loc.string("ui_done")) } },
+        dismissButton = {
+            if (unlockedAt != null) {
+                val card = rememberShareCardLayer {
+                    ShareCard(PrayIcons.achievement(status.achievement.icon), status.achievement.tint, title, description, unlockedAt)
                 }
-            },
-        )
-    }
+                TextButton(onClick = {
+                    scope.launch { shareCard(androidContext, card, "🏅 $title\n$description\n$unlockedAt · Pray") }
+                }) {
+                    Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text(" ${loc.string("ui_share")}")
+                }
+            }
+        },
+    )
 }
 
 fun formatDay(loc: Localizer, millis: Long, style: FormatStyle = FormatStyle.MEDIUM): String =

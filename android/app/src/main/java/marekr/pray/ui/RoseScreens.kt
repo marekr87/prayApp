@@ -371,19 +371,7 @@ fun RoseScreen(
     }
 
     selectedAchievement?.let { status ->
-        AlertDialog(
-            onDismissRequest = { selectedAchievement = null },
-            icon = { AchievementBadge(status.achievement, status.isUnlocked, size = 72.dp) },
-            title = { Text(loc.achievementTitle(status.achievement)) },
-            text = { Text("${loc.roseName(rose, app.roses)}\n\n${loc.achievementDescription(status.achievement)}") },
-            confirmButton = { TextButton(onClick = { selectedAchievement = null }) { Text(loc.string("ui_done")) } },
-            dismissButton = {
-                if (status.isUnlocked) TextButton(onClick = {
-                    share(context, "🏅 ${loc.achievementTitle(status.achievement)} · ${loc.roseName(rose, app.roses)}\n" +
-                        "${loc.achievementDescription(status.achievement)}\nPray")
-                }) { Text(loc.string("ui_share")) }
-            },
-        )
+        AchievementDialog(status, loc, context = loc.roseName(rose, app.roses)) { selectedAchievement = null }
     }
 }
 
