@@ -144,3 +144,17 @@ class RoseTests {
         assertEquals(RoseMystery.all[1], rose.rosterMystery(1, LocalDate.of(2026, 12, 1)))
     }
 }
+
+class LockScreenTests {
+    @Test fun shortTextStaysWhole() {
+        assertEquals(listOf("Amen."), PrayerTextParts.split("Amen."))
+    }
+
+    @Test fun longTextSplitsIntoSimilarPartsWithoutBreakingWords() {
+        val text = (1..60).joinToString(" ") { if (it % 9 == 0) "słowo$it." else "słowo$it" }
+        val parts = PrayerTextParts.split(text)
+        assert(parts.size > 1)
+        assert(parts.all { it.length <= PrayerTextParts.MAX_LENGTH })
+        assertEquals(text, parts.joinToString(" "))
+    }
+}

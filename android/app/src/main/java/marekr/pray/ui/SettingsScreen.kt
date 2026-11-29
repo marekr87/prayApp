@@ -76,6 +76,7 @@ fun SettingsScreen(
     var confirmDefaults by remember { mutableStateOf(false) }
     var confirmFactory by remember { mutableStateOf(false) }
     var permissionDenied by remember { mutableStateOf(false) }
+    var lockScreenDenied by remember { mutableStateOf(false) }
     val version = remember {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "1.0"
     }
@@ -161,6 +162,20 @@ fun SettingsScreen(
                 }
             }
 
+            Group(footer = loc.string(if (lockScreenDenied) "ui_notifications_denied" else "ui_lock_screen_hint")) {
+                SwitchRow(loc.string("ui_lock_screen"), settings.lockScreen) { on ->
+                    if (!on) {
+                        settings.lockScreen = false
+                        lockScreenDenied = false
+                    } else {
+                        reminders.requestPermission { granted ->
+                            lockScreenDenied = !granted
+                            settings.lockScreen = granted
+                        }
+                    }
+                }
+            }
+
             Group(footer = loc.string("ui_sounds_hint")) {
                 SwitchRow(loc.title("text_haptic"), settings.haptics) { settings.haptics = it }
                 RowDivider()
@@ -212,7 +227,7 @@ fun SettingsScreen(
 @Composable
 fun GuideScreen(loc: Localizer, onBack: () -> Unit) {
     val sections = listOf("home", "rosary", "additions", "praying", "finish", "outside", "chaplet", "pompeian", "rose",
-        "history", "achievements", "languages", "appearance", "sounds", "notifications", "settings", "privacy")
+        "history", "achievements", "languages", "appearance", "sounds", "lockscreen", "notifications", "settings", "privacy")
     TintedScreen(SETTINGS_TINT, onBack) { modifier ->
         Column(
             modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 30.dp),

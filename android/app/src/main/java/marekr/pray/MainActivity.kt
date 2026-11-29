@@ -57,6 +57,8 @@ class MainActivity : ComponentActivity() {
         val app = AppState(prefs)
         val additions = RosaryAdditions(applicationContext, prefs)
         val settings = Settings(prefs)
+        // A leftover Lock Screen card from a prayer that is no longer open (the prayer screen shows it again)
+        PrayerLockScreen.end(applicationContext)
         val reminders = ReminderControls(
             requestPermission = ::requestNotifications,
             reschedule = { Reminders.rescheduleAll(applicationContext) },

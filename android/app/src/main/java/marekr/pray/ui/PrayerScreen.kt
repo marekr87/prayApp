@@ -73,7 +73,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import marekr.pray.PrayerLockScreen
 import marekr.pray.PrayerSound
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import marekr.pray.RosaryAdditions
 import marekr.pray.Settings
 import marekr.pray.SoundPlayer
@@ -104,6 +106,9 @@ fun PrayerScreen(
     val pager = rememberPagerState(initialPage = progress.index(session.id).coerceIn(0, lastIndex)) { session.steps.size }
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
+    val context = LocalContext.current
+    /** A step changed with the Lock Screen buttons is followed without a sound */
+    var followingLockScreen by remember { mutableStateOf(false) }
     var showStepPicker by remember { mutableStateOf(false) }
     var confirmOutsideApp by remember { mutableStateOf(false) }
     /** The current praying (from its start) – changes when the prayer is started again, so additions start afresh */
@@ -139,11 +144,36 @@ fun PrayerScreen(
             progress.markStarted(session.id, page)
             runSeed = progress.startDate(session.id) ?: 0L
             if (settings.haptics) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
-            if (settings.sounds) SoundPlayer.play(PrayerSound.forTransition(session.steps[previous], session.steps[page]))
+            if (settings.sounds && !followingLockScreen) {
+                SoundPlayer.play(PrayerSound.forTransition(session.steps[previous], session.steps[page]))
+            }
+            followingLockScreen = false
             previous = page
+            PrayerLockScreen.update(context, session, page)
         }
     }
-    DisposableEffect(session.id) { onDispose(onLeave) }
+
+    /** Picks up progress saved outside this screen (the Lock Screen buttons) */
+    fun syncWithSavedProgress() {
+        val saved = progress.index(session.id).coerceIn(0, lastIndex)
+        if (saved != pager.currentPage) {
+            followingLockScreen = true
+            scope.launch { pager.animateScrollToPage(saved) }
+        }
+    }
+    DisposableEffect(session.id) {
+        PrayerLockScreen.start(context, session, pager.currentPage)
+        PrayerLockScreen.onMoved = { id -> if (id == session.id) syncWithSavedProgress() }
+        onDispose {
+            PrayerLockScreen.onMoved = null
+            PrayerLockScreen.end(context)
+            onLeave()
+        }
+    }
+    LifecycleResumeEffect(session.id) {
+        syncWithSavedProgress()
+        onPauseOrDispose {}
+    }
     KeepScreenOn()
 
     TintedScreen(

@@ -57,6 +57,8 @@ class Settings(private val prefs: SharedPreferences) {
     var appearance by enumValue("appearance", AppAppearance.SYSTEM, AppAppearance.entries) { it.rawValue }
     var palette by enumValue("palette", AppPalette.COLOR, AppPalette.entries) { it.rawValue }
     var font by enumValue("font", AppFont.SYSTEM, AppFont.entries) { it.rawValue }
+    /** The prayer on the Lock Screen (off by default) */
+    var lockScreen by bool(PrayerLockScreen.ENABLED_KEY, false)
 
     var dailyOn by bool(ReminderKeys.DAILY_ON, false)
     var dailyTime by int(ReminderKeys.DAILY_TIME, ReminderKeys.DEFAULT_DAILY_TIME)
@@ -76,6 +78,7 @@ class Settings(private val prefs: SharedPreferences) {
         appearance = AppAppearance.SYSTEM
         palette = AppPalette.COLOR
         font = AppFont.SYSTEM
+        lockScreen = false
         dailyOn = false
         dailyTime = ReminderKeys.DEFAULT_DAILY_TIME
         unfinishedOn = false
