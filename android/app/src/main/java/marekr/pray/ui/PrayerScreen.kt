@@ -1,0 +1,439 @@
+package marekr.pray.ui
+
+import android.app.Activity
+import android.view.WindowManager
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
+import marekr.pray.RosaryAdditions
+import marekr.pray.hailMaryParts
+import marekr.pray.hint
+import marekr.pray.Localizer
+import marekr.pray.PrayerSession
+import marekr.pray.PrayerStep
+import marekr.pray.SessionProgress
+
+/**
+ * Prayer screen – works for the rosary, the chaplet and Pompeian novena parts.
+ * Cards can be swiped or moved with the buttons; the step is remembered between launches.
+ */
+@Composable
+fun PrayerScreen(
+    session: PrayerSession,
+    loc: Localizer,
+    progress: SessionProgress,
+    additions: RosaryAdditions,
+    onBack: () -> Unit,
+    onFinish: (outsideApp: Boolean) -> Unit,
+) {
+    val lastIndex = session.steps.lastIndex
+    val pager = rememberPagerState(initialPage = progress.index(session.id).coerceIn(0, lastIndex)) { session.steps.size }
+    val scope = rememberCoroutineScope()
+    val haptics = LocalHapticFeedback.current
+    var showStepPicker by remember { mutableStateOf(false) }
+    var confirmOutsideApp by remember { mutableStateOf(false) }
+    /** The current praying (from its start) – changes when the prayer is started again, so additions start afresh */
+    var runSeed by remember { mutableLongStateOf(progress.startDate(session.id) ?: 0L) }
+    /** The own addition being written (null when the window is closed) */
+    var editing by remember { mutableStateOf<String?>(null) }
+    /** Bumped after writing an addition, so the cards show the new text */
+    var ownVersion by remember { mutableIntStateOf(0) }
+
+    val index = pager.currentPage
+    val step = session.steps[index]
+    val isLast = index == lastIndex
+
+    fun content(key: String) = loc.string(key, session.domain)
+    fun goTo(page: Int) = scope.launch { pager.animateScrollToPage(page) }
+
+    fun finish(outsideApp: Boolean) {
+        // First write to the log (it needs the start date), then clear the progress
+        onFinish(outsideApp)
+        progress.clear(session.id)
+        additions.clearOwn(session.id)
+    }
+
+    // Saves the step and counts going back to the start as a new start
+    LaunchedEffect(session.id) {
+        progress.markStarted(session.id, pager.currentPage)
+        runSeed = progress.startDate(session.id) ?: 0L
+        snapshotFlow { pager.currentPage }.drop(1).collect { page ->
+            progress.save(session.id, page)
+            progress.markStarted(session.id, page)
+            runSeed = progress.startDate(session.id) ?: 0L
+            haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+        }
+    }
+    KeepScreenOn()
+
+    TintedScreen(
+        session.tint,
+        onBack,
+        actions = {
+            IconButton(onClick = { goTo(0) }) { Icon(Icons.Filled.Refresh, contentDescription = loc.string("ui_reset")) }
+            // Prayed elsewhere (e.g. in church) – mark it without going through the steps
+            IconButton(onClick = { confirmOutsideApp = true }) {
+                Icon(Icons.Filled.Verified, contentDescription = loc.string("ui_mark_prayed"))
+            }
+        },
+    ) { modifier ->
+        Column(
+            modifier.fillMaxSize().navigationBarsPadding().padding(bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Header(session, step, index, loc) { showStepPicker = true }
+
+            step.beadTotal?.let { total -> BeadTracker(total, step.beadFilled, session.tint) }
+
+            HorizontalPager(state = pager, modifier = Modifier.weight(1f), beyondViewportPageCount = 1) { page ->
+                StepCard(session.steps[page], session, loc) { step ->
+                    val parts = loc.hailMaryParts(step, session) ?: return@StepCard false
+                    // Reads the version, so the card redraws after writing an own addition
+                    key(ownVersion, runSeed) {
+                        HailMaryWithAddition(step, session, loc, additions, runSeed, parts,
+                            onEdit = { editing = step.additionKey })
+                    }
+                    true
+                }
+            }
+
+            Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                FilledTonalButton(
+                    onClick = { goTo(index - 1) },
+                    enabled = index > 0,
+                    modifier = Modifier.weight(1f).height(56.dp),
+                ) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = loc.string("ui_back")) }
+                Button(
+                    onClick = { if (isLast) finish(outsideApp = false) else goTo(index + 1) },
+                    modifier = Modifier.weight(1f).height(56.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = session.tint, contentColor = Color.White),
+                ) {
+                    if (isLast) {
+                        Icon(Icons.Filled.Check, contentDescription = null)
+                        Spacer(Modifier.size(6.dp))
+                        Text(loc.string("ui_finish"), fontWeight = FontWeight.SemiBold)
+                    } else {
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = loc.string("ui_next"))
+                    }
+                }
+            }
+        }
+    }
+
+    if (showStepPicker) {
+        StepPicker(session, index, loc, onDismiss = { showStepPicker = false }) { page ->
+            showStepPicker = false
+            goTo(page)
+        }
+    }
+
+    editing?.let { key ->
+        val step = session.steps.first { it.additionKey == key }
+        AdditionEditor(
+            first = loc.hailMaryParts(step, session)?.first.orEmpty(),
+            initial = additions.own(key, session.id, runSeed),
+            suggestion = additions.hint(key, session, loc, runSeed),
+            tint = session.tint,
+            loc = loc,
+            onClose = { editing = null },
+        ) { text ->
+            additions.setOwn(text, key, session.id, runSeed)
+            ownVersion++
+            editing = null
+        }
+    }
+
+    if (confirmOutsideApp) {
+        AlertDialog(
+            onDismissRequest = { confirmOutsideApp = false },
+            title = { Text(loc.string("ui_mark_prayed_title")) },
+            text = { Text(loc.string("ui_mark_prayed_message")) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmOutsideApp = false
+                    finish(outsideApp = true)
+                }) { Text(loc.string("ui_mark_prayed_confirm")) }
+            },
+            dismissButton = { TextButton(onClick = { confirmOutsideApp = false }) { Text(loc.string("ui_cancel")) } },
+        )
+    }
+}
+
+/** The screen stays on while praying */
+@Composable
+private fun KeepScreenOn() {
+    val window = (LocalContext.current as? Activity)?.window
+    DisposableEffect(window) {
+        window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        onDispose { window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+    }
+}
+
+// MARK: Header
+
+@Composable
+private fun Header(session: PrayerSession, step: PrayerStep, index: Int, loc: Localizer, onOpenSteps: () -> Unit) {
+    fun content(key: String) = loc.string(key, session.domain)
+    val set = session.mysterySet
+
+    GlassCard(Modifier.fillMaxWidth().padding(horizontal = 20.dp), tint = session.tint) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(loc.title(session.titleKey), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                // Tapping the counter opens the step list
+                Row(
+                    Modifier
+                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), CircleShape)
+                        .clickable(onClick = onOpenSteps)
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("${index + 1} / ${session.steps.size}", style = MaterialTheme.typography.titleSmall)
+                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = loc.string("ui_go_to_step"),
+                        modifier = Modifier.size(16.dp))
+                }
+            }
+            if (set != null) {
+                Text(content(set.titleKey).uppercase(), style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
+            }
+            step.decade?.let { decade ->
+                Text(
+                    if (set != null) "$decade. ${content(set.mysteryKey(decade))}" else "$decade / 5",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                )
+                if (set != null) Fruit("${content("ui_fruit")}: ${content(set.fruitKey(decade))}")
+            }
+            LinearProgressIndicator(
+                progress = { (index + 1).toFloat() / session.steps.size },
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun Fruit(text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Filled.Eco, contentDescription = null, modifier = Modifier.size(16.dp))
+        Text(" $text", style = MaterialTheme.typography.bodySmall, maxLines = 2)
+    }
+}
+
+// MARK: One card
+
+@Composable
+private fun StepCard(
+    step: PrayerStep,
+    session: PrayerSession,
+    loc: Localizer,
+    /** Draws the Hail Mary with its addition; returns false when the step has none */
+    hailMaryWithAddition: @Composable (PrayerStep) -> Boolean,
+) {
+    fun content(key: String) = loc.string(key, session.domain)
+    val announcement = step.isAnnouncement
+
+    GlassCard(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
+        Column(
+            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            if (step.isOptional) Chip(loc.string("ui_optional"))
+            if (announcement && step.decade != null) Chip("${step.decade} / 5")
+
+            Text(
+                content(step.titleKey),
+                style = if (announcement) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+            val set = session.mysterySet
+            if (announcement && step.decade != null && set != null) {
+                Box(Modifier.background(session.tint.copy(alpha = 0.35f), CircleShape).padding(horizontal = 14.dp, vertical = 6.dp)) {
+                    Fruit("${content("ui_fruit")}: ${content(set.fruitKey(step.decade))}")
+                }
+            }
+            if (!hailMaryWithAddition(step)) Text(
+                loc.stepBody(step, session),
+                style = if (announcement) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Normal,
+                textAlign = TextAlign.Center,
+                lineHeight = if (announcement) MaterialTheme.typography.bodyLarge.lineHeight * 1.25
+                    else MaterialTheme.typography.titleLarge.lineHeight * 1.3,
+            )
+        }
+    }
+}
+
+@Composable
+private fun Chip(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        modifier = Modifier
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f), CircleShape)
+            .padding(horizontal = 12.dp, vertical = 5.dp),
+    )
+}
+
+// MARK: Beads
+
+@Composable
+private fun BeadTracker(count: Int, filled: Int, tint: Color) {
+    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.padding(vertical = 4.dp)) {
+        for (number in 1..count) {
+            val isDone = number <= filled
+            val scale by animateFloatAsState(if (number == filled) 1.25f else 1f, label = "bead")
+            Box(
+                Modifier
+                    .size(24.dp)
+                    .scale(scale)
+                    .background(if (isDone) tint else Color.Transparent, CircleShape)
+                    .border(1.dp, if (isDone) tint else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f), CircleShape),
+            )
+        }
+    }
+}
+
+// MARK: Step list
+
+/** All prayer steps in sections; tapping one jumps to that step */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun StepPicker(session: PrayerSession, current: Int, loc: Localizer, onDismiss: () -> Unit, onSelect: (Int) -> Unit) {
+    // Rows: section headers and steps, scrolled to the current step
+    val rows = remember(session) {
+        session.sections.flatMap { section -> listOf<Any>(section.kind) + section.steps }
+    }
+    val listState = rememberLazyListState(
+        initialFirstVisibleItemIndex = (rows.indexOfFirst { it is PrayerStep && it.id == current } - 3).coerceAtLeast(0),
+    )
+
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Text(
+            loc.string("ui_go_to_step"),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+        )
+        LazyColumn(state = listState) {
+            items(rows) { row ->
+                if (row is PrayerStep) {
+                    StepRow(row, session, current, loc) { onSelect(row.id) }
+                } else {
+                    Text(
+                        loc.sectionTitle(row as marekr.pray.StepSection.Kind, session),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 6.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StepRow(step: PrayerStep, session: PrayerSession, current: Int, loc: Localizer, onClick: () -> Unit) {
+    val isCurrent = step.id == current
+    val isDone = step.id < current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(if (isCurrent) session.tint.copy(alpha = 0.25f) else Color.Transparent, RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(
+            when {
+                isCurrent -> Icons.AutoMirrored.Filled.ArrowForward
+                isDone -> Icons.Filled.CheckCircle
+                else -> Icons.Filled.RadioButtonUnchecked
+            },
+            contentDescription = null,
+            tint = if (isCurrent || isDone) session.tint else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f),
+        )
+        Column(Modifier.weight(1f)) {
+            Text(loc.string(step.titleKey, session.domain), fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal)
+            session.beadLabel(step)?.let {
+                Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+            }
+        }
+        Text("${step.id + 1}", style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+    }
+}

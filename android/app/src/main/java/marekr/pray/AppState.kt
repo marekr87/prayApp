@@ -1,0 +1,311 @@
+package marekr.pray
+
+import android.content.SharedPreferences
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.content.edit
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.UUID
+
+// MARK: - Pompeian novena progress (54 days)
+
+@Serializable
+data class PompeianProgress(
+    val day: Int = 1,
+    /** Rosary parts prayed today (MysterySet rawValue) */
+    val done: List<String> = emptyList(),
+) {
+    val isFinished: Boolean get() = day > TOTAL_DAYS
+    val isPetition: Boolean get() = day <= PETITION_DAYS
+    val displayDay: Int get() = minOf(day, TOTAL_DAYS)
+
+    /** 0…1 – a whole day counts as three parts */
+    val fraction: Float
+        get() {
+            val completedDays = minOf(day - 1, TOTAL_DAYS).toFloat()
+            val partial = if (isFinished) 0f else done.size.toFloat() / MysterySet.pompeianParts.size
+            return (completedDays + partial) / TOTAL_DAYS
+        }
+
+    /** Records a finished part; a day is complete when all three parts are prayed */
+    fun completing(set: MysterySet): PompeianProgress = completingWithKind(set).first
+
+    /** The new progress and what was completed (a part or the whole day) */
+    fun completingWithKind(set: MysterySet): Pair<PompeianProgress, PrayerCompletion.Kind> {
+        if (isFinished) return this to PrayerCompletion.Kind.PompeianPart(set, TOTAL_DAYS, MysterySet.pompeianParts.size)
+        val newDone = if (set.rawValue in done) done else done + set.rawValue
+        return if (newDone.containsAll(MysterySet.pompeianParts.map { it.rawValue })) {
+            PompeianProgress(day = day + 1) to PrayerCompletion.Kind.PompeianDay(day)
+        } else {
+            copy(done = newDone) to PrayerCompletion.Kind.PompeianPart(set, day, newDone.size)
+        }
+    }
+
+    companion object {
+        const val TOTAL_DAYS = 54
+        const val PETITION_DAYS = 27
+    }
+}
+
+// MARK: - Finished prayer (for the summary and sharing)
+
+data class PrayerCompletion(val kind: Kind, val date: Long = System.currentTimeMillis()) {
+    sealed interface Kind {
+        data class Rosary(val set: MysterySet) : Kind
+        /** The rosary with additions */
+        data class Additions(val set: MysterySet) : Kind
+        data object Chaplet : Kind
+        /** A novena part; the day and how many parts of that day have been prayed */
+        data class PompeianPart(val set: MysterySet, val day: Int, val partsDone: Int) : Kind
+        /** A whole novena day completed (all three parts) */
+        data class PompeianDay(val day: Int) : Kind
+    }
+
+    /** Prayer identifier as in the log (for name, icon and color) */
+    val sessionId: String
+        get() = when (kind) {
+            is Kind.Rosary -> "rosary.${kind.set.rawValue}"
+            is Kind.Additions -> "${SessionInfo.ADDITIONS_PREFIX}${kind.set.rawValue}"
+            Kind.Chaplet -> "chaplet"
+            is Kind.PompeianPart -> "pompeian.${kind.set.rawValue}"
+            is Kind.PompeianDay -> "pompeian.glorious"
+        }
+}
+
+// MARK: - Log of finished prayers
+
+@Serializable
+data class PrayerLogEntry(
+    val id: String = UUID.randomUUID().toString(),
+    /** Epoch milliseconds */
+    val date: Long,
+    /** e.g. "rosary.glorious", "chaplet", "pompeian.joyfull" */
+    val sessionId: String,
+    /** When the prayer was started */
+    val startedAt: Long? = null,
+    /** Marked as prayed outside the app (e.g. in church) instead of going through the steps */
+    val outsideApp: Boolean? = null,
+    /** Added afterwards to an earlier day – the time of day is not known (stored as midday) */
+    val timeUnknown: Boolean? = null,
+    /** For the decade of the Living Rosary: which mystery it was (e.g. "sorrowful.3") */
+    val roseMystery: String? = null,
+) {
+    val day: LocalDate get() = Instant.ofEpochMilli(date).atZone(ZoneId.systemDefault()).toLocalDate()
+
+    /** A prayer started and finished on the same day – counts towards prayer days */
+    val countsAsPrayerDay: Boolean
+        get() = startedAt == null ||
+            Instant.ofEpochMilli(startedAt).atZone(ZoneId.systemDefault()).toLocalDate() == day
+}
+
+// MARK: - Calculations on the log
+
+object PrayerLog {
+    /** Days on which at least one prayer was started and finished on the same day */
+    fun prayerDays(log: List<PrayerLogEntry>): Set<LocalDate> =
+        log.filter { it.countsAsPrayerDay }.map { it.day }.toSet()
+
+    /** Number of consecutive prayer days (up to today or yesterday) */
+    fun streak(days: Set<LocalDate>, today: LocalDate = LocalDate.now()): Int {
+        var day = if (today in days) today else today.minusDays(1)
+        var length = 0
+        while (day in days) {
+            length++
+            day = day.minusDays(1)
+        }
+        return length
+    }
+}
+
+// MARK: - App state
+
+/** Counters, the novena progress and the log of finished prayers – stored like on iOS (the same keys). */
+class AppState(private val prefs: SharedPreferences) {
+
+    var completedRosaries by mutableIntStateOf(prefs.getInt("completedRosaries", 0))
+        private set
+    var completedChaplets by mutableIntStateOf(prefs.getInt("completedChaplets", 0))
+        private set
+    var pompeian by mutableStateOf(load("pompeian") ?: PompeianProgress())
+        private set
+    var log by mutableStateOf(load<List<PrayerLogEntry>>("prayerLog") ?: emptyList())
+        private set
+
+    /** The most recently finished prayer – shows a summary with sharing */
+    var completion by mutableStateOf<PrayerCompletion?>(null)
+    /** Achievements unlocked by the latest prayers – shown as a toast */
+    var newlyUnlocked by mutableStateOf<List<String>>(emptyList())
+        private set
+
+    // Computed once whenever the log changes – screens read them on every redraw
+    val achievements: Map<String, AchievementStatus> by derivedStateOf { Achievements.evaluate(log) }
+    val prayerDays: Set<LocalDate> by derivedStateOf { PrayerLog.prayerDays(log) }
+    val streak: Int get() = PrayerLog.streak(prayerDays)
+    val isTodayPrayerDay: Boolean get() = LocalDate.now() in prayerDays
+
+    fun dismissFirstUnlocked() {
+        newlyUnlocked = newlyUnlocked.drop(1)
+    }
+
+    fun entries(day: LocalDate): List<PrayerLogEntry> = log.filter { it.day == day }.sortedBy { it.date }
+
+    // MARK: Finishing prayers
+
+    fun finishRosary(set: MysterySet, outsideApp: Boolean) {
+        completedRosaries++
+        prefs.edit { putInt("completedRosaries", completedRosaries) }
+        record("rosary.${set.rawValue}", outsideApp)
+        completion = PrayerCompletion(PrayerCompletion.Kind.Rosary(set))
+    }
+
+    /** The rosary with additions – counted as a rosary too */
+    fun finishRosaryWithAdditions(set: MysterySet, outsideApp: Boolean) {
+        completedRosaries++
+        prefs.edit { putInt("completedRosaries", completedRosaries) }
+        record("${SessionInfo.ADDITIONS_PREFIX}${set.rawValue}", outsideApp)
+        completion = PrayerCompletion(PrayerCompletion.Kind.Additions(set))
+    }
+
+    fun finishChaplet(outsideApp: Boolean) {
+        completedChaplets++
+        prefs.edit { putInt("completedChaplets", completedChaplets) }
+        record("chaplet", outsideApp)
+        completion = PrayerCompletion(PrayerCompletion.Kind.Chaplet)
+    }
+
+    fun finishPompeianPart(set: MysterySet, outsideApp: Boolean) {
+        record("pompeian.${set.rawValue}", outsideApp)
+        val wasFinished = pompeian.isFinished
+        val (newProgress, kind) = pompeian.completingWithKind(set)
+        pompeian = newProgress
+        if (!wasFinished) save("pompeian", pompeian)
+        completion = PrayerCompletion(kind)
+    }
+
+    fun isPompeianPartDone(set: MysterySet) = set.rawValue in pompeian.done
+
+    fun resetPompeian() {
+        pompeian = PompeianProgress()
+        MysterySet.pompeianParts.forEach { progress.clear("pompeian.${it.rawValue}") }
+        save("pompeian", pompeian)
+    }
+
+    // MARK: Prayers added afterwards
+
+    /** Prayers can be added to today and to past days, never to the future */
+    fun canAddPrayer(day: LocalDate) = !day.isAfter(LocalDate.now())
+
+    /**
+     * Records a prayer prayed outside the app on an earlier day (or today).
+     * Prayer days, the streak and the achievements are computed from the log, so they update by themselves.
+     */
+    fun addPrayerAfterwards(sessionId: String, day: LocalDate) {
+        if (sessionId !in ADDABLE_SESSION_IDS || !canAddPrayer(day)) return
+        val isToday = day == LocalDate.now()
+        // Today: the current time; an earlier day: midday (the real time is not known)
+        val date = if (isToday) System.currentTimeMillis()
+            else day.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        adjustCounter(sessionId, 1)
+        record(sessionId, outsideApp = true, at = date, timeUnknown = !isToday)
+    }
+
+    /** Only entries marked outside the app can be removed – prayers finished in the app stay */
+    fun canRemove(entry: PrayerLogEntry) = entry.outsideApp == true && entry.sessionId in ADDABLE_SESSION_IDS
+
+    fun remove(entry: PrayerLogEntry) {
+        if (!canRemove(entry)) return
+        log = log.filter { it.id != entry.id }
+        adjustCounter(entry.sessionId, -1)
+        save("prayerLog", log)
+    }
+
+    private fun adjustCounter(sessionId: String, delta: Int) {
+        if (sessionId == "chaplet") {
+            completedChaplets = maxOf(completedChaplets + delta, 0)
+            prefs.edit { putInt("completedChaplets", completedChaplets) }
+        } else if (SessionInfo.isRosary(sessionId)) {
+            completedRosaries = maxOf(completedRosaries + delta, 0)
+            prefs.edit { putInt("completedRosaries", completedRosaries) }
+        }
+    }
+
+    private fun record(
+        sessionId: String,
+        outsideApp: Boolean,
+        at: Long = System.currentTimeMillis(),
+        timeUnknown: Boolean = false,
+        roseMystery: String? = null,
+    ) {
+        val before = unlockedIds(achievements)
+        // A prayer marked as prayed elsewhere was prayed at that time, whenever it was opened in the app
+        val startedAt = if (outsideApp) at else progress.startDate(sessionId)
+        log = log + PrayerLogEntry(date = at, sessionId = sessionId, startedAt = startedAt,
+            outsideApp = if (outsideApp) true else null, timeUnknown = if (timeUnknown) true else null,
+            roseMystery = roseMystery)
+        val after = unlockedIds(achievements)
+        newlyUnlocked = newlyUnlocked + Achievements.all.map { it.id }.filter { it in after && it !in before }
+        save("prayerLog", log)
+    }
+
+    private fun unlockedIds(statuses: Map<String, AchievementStatus>) =
+        statuses.values.filter { it.isUnlocked }.map { it.achievement.id }.toSet()
+
+    // MARK: Remembered step within a prayer
+
+    val progress = SessionProgress(prefs)
+
+    // MARK: Storage
+
+    private inline fun <reified T> load(key: String): T? =
+        prefs.getString(key, null)?.let { runCatching { json.decodeFromString<T>(it) }.getOrNull() }
+
+    private inline fun <reified T> save(key: String, value: T) {
+        prefs.edit { putString(key, json.encodeToString(value)) }
+    }
+
+    companion object {
+        private val json = Json { ignoreUnknownKeys = true }
+
+        /**
+         * Prayers that can be added to a past day. The Pompeian novena is left out:
+         * its progress is a day count of its own, which an entry added later would not match.
+         */
+        val ADDABLE_SESSION_IDS: List<String> = MysterySet.entries.map { "rosary.${it.rawValue}" } +
+            MysterySet.entries.map { "${SessionInfo.ADDITIONS_PREFIX}${it.rawValue}" } + "chaplet"
+    }
+}
+
+/** The step the user stopped at in each prayer, and when the current run was started */
+class SessionProgress(private val prefs: SharedPreferences) {
+    fun index(id: String): Int = prefs.getInt("progress.$id", 0)
+
+    fun startDate(id: String): Long? = prefs.getLong("progressStart.$id", -1).takeIf { it >= 0 }
+
+    /** Records the start; at step 0 the start is set to now, so a prayer left untouched does not break the day counter */
+    fun markStarted(id: String, index: Int) {
+        if (index == 0 || startDate(id) == null) prefs.edit { putLong("progressStart.$id", System.currentTimeMillis()) }
+    }
+
+    fun save(id: String, index: Int) {
+        prefs.edit {
+            putInt("progress.$id", index)
+            putLong("progressDate.$id", System.currentTimeMillis())
+        }
+    }
+
+    fun clear(id: String) {
+        prefs.edit {
+            remove("progress.$id")
+            remove("progressDate.$id")
+            remove("progressStart.$id")
+        }
+    }
+}

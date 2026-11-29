@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.Pray" parent="android:Theme.Material.Light.NoActionBar" />
+</resources>
