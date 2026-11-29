@@ -85,13 +85,12 @@ fun HomeScreen(loc: Localizer, app: AppState, onOpen: (String) -> Unit) {
                 }
             }
 
-            Text(
-                "Pray",
-                fontSize = 34.sp,
-                fontWeight = FontWeight.Medium,
-                letterSpacing = 2.5.sp,
-                modifier = Modifier.align(Alignment.CenterHorizontally),
-            )
+            // The same cross and name as on the title screen, at a smaller scale
+            Column(Modifier.align(Alignment.CenterHorizontally), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                GlowingCross(SessionInfo.ROSARY_TINT, 46.dp, 80.dp, glow = 14.dp, heartbeat = true)
+                AppName(SessionInfo.ROSARY_TINT, 34, 2.5f)
+            }
 
             PrayerCard(Icons.Filled.Workspaces, loc.title("text_rosary"), daySubtitle, SessionInfo.ROSARY_TINT) {
                 onOpen(Routes.MYSTERIES)

@@ -130,24 +130,13 @@ private fun duotone(shadow: FloatArray, highlight: FloatArray): ColorMatrix {
     return ColorMatrix(values)
 }
 
-/** A soft glow in the prayer color – the counterpart of the moving aurora on iOS */
+/** The moving aurora in the prayer color behind a screen */
 @Composable
 fun TintedBackground(tint: Color = SessionInfo.ROSARY_TINT, content: @Composable BoxScope.() -> Unit) {
-    val base = MaterialTheme.colorScheme.background
-    val strength = if (LocalDarkTheme.current) 0.45f else 0.30f
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(base)
-            .background(
-                Brush.verticalGradient(
-                    0f to tint.copy(alpha = strength),
-                    0.55f to tint.copy(alpha = strength * 0.25f),
-                    1f to Color.Transparent,
-                )
-            ),
-        content = content,
-    )
+    Box(Modifier.fillMaxSize()) {
+        AuroraBackground(tint)
+        content()
+    }
 }
 
 /** Translucent rounded card – the counterpart of the glass cards */

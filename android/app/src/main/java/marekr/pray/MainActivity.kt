@@ -10,6 +10,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import marekr.pray.ui.TitleScreen
 import androidx.core.content.ContextCompat
 import marekr.pray.ui.GuideScreen
 import marekr.pray.ui.LocalDarkTheme
@@ -139,6 +148,9 @@ private fun PrayNavigation(
     // The rose reminders follow the roses (joining, leaving, a new mystery or change day)
     LaunchedEffect(app.roses) { reminders.reschedule() }
 
+    /** The title screen on every launch (not again after rotating the phone) */
+    var showTitle by rememberSaveable { mutableStateOf(true) }
+
     Box(Modifier.fillMaxSize()) {
         NavHost(navController = nav, startDestination = Routes.HOME) {
             composable(Routes.SETTINGS) {
@@ -228,6 +240,10 @@ private fun PrayNavigation(
 
         AchievementToast(app, loc) {
             if (nav.currentDestination?.route != Routes.ACHIEVEMENTS) nav.navigate(Routes.ACHIEVEMENTS)
+        }
+
+        AnimatedVisibility(showTitle, enter = EnterTransition.None, exit = fadeOut(tween(300))) {
+            TitleScreen(loc) { showTitle = false }
         }
     }
 }
