@@ -19,6 +19,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.FormatQuote
 import androidx.compose.material.icons.filled.LocalFireDepartment
@@ -74,6 +77,12 @@ fun HomeScreen(loc: Localizer, app: AppState, onOpen: (String) -> Unit) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 LanguageMenu(loc)
                 Spacer(Modifier.weight(1f))
+                IconButton(onClick = { onOpen(Routes.GUIDE) }) {
+                    Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = loc.string("ui_guide"))
+                }
+                IconButton(onClick = { onOpen(Routes.SETTINGS) }) {
+                    Icon(Icons.Filled.Settings, contentDescription = loc.title("text_settings"))
+                }
             }
 
             Text(

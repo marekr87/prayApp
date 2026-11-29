@@ -16,12 +16,42 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.ProvideTextStyle
+import androidx.compose.material3.Typography
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import marekr.pray.AppAppearance
+import marekr.pray.AppFont
+import marekr.pray.AppPalette
+import marekr.pray.Settings
 import marekr.pray.SessionInfo
 
-/** Grayscale palette like on iOS – the color comes from the tint of each prayer */
+/** Whether the app is drawn dark – the chosen appearance, or the system setting */
+val LocalDarkTheme = staticCompositionLocalOf { false }
+
+/**
+ * Grayscale palette like on iOS – the color comes from the tint of each prayer.
+ * Applies the chosen appearance, font and color palette.
+ */
 @Composable
-fun PrayTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+fun PrayTheme(settings: Settings, content: @Composable () -> Unit) {
+    val dark = when (settings.appearance) {
+        AppAppearance.SYSTEM -> isSystemInDarkTheme()
+        AppAppearance.LIGHT -> false
+        AppAppearance.DARK -> true
+    }
     val colors = if (dark) {
         darkColorScheme(
             primary = Color.White, onPrimary = Color.Black,
@@ -33,14 +63,78 @@ fun PrayTheme(content: @Composable () -> Unit) {
             background = Color(0xFFF6F6F9), surface = Color.White,
         )
     }
-    MaterialTheme(colorScheme = colors, content = content)
+    val family = when (settings.font) {
+        AppFont.SYSTEM -> FontFamily.Default
+        AppFont.SERIF -> FontFamily.Serif
+        AppFont.MONOSPACED -> FontFamily.Monospace
+    }
+    val base = Typography()
+    val typography = remember(family) {
+        fun TextStyle.withFont() = copy(fontFamily = family)
+        base.copy(
+            displayLarge = base.displayLarge.withFont(), displayMedium = base.displayMedium.withFont(),
+            displaySmall = base.displaySmall.withFont(), headlineLarge = base.headlineLarge.withFont(),
+            headlineMedium = base.headlineMedium.withFont(), headlineSmall = base.headlineSmall.withFont(),
+            titleLarge = base.titleLarge.withFont(), titleMedium = base.titleMedium.withFont(),
+            titleSmall = base.titleSmall.withFont(), bodyLarge = base.bodyLarge.withFont(),
+            bodyMedium = base.bodyMedium.withFont(), bodySmall = base.bodySmall.withFont(),
+            labelLarge = base.labelLarge.withFont(), labelMedium = base.labelMedium.withFont(),
+            labelSmall = base.labelSmall.withFont(),
+        )
+    }
+    CompositionLocalProvider(LocalDarkTheme provides dark) {
+        MaterialTheme(colorScheme = colors, typography = typography) {
+            // Text and icons outside of cards follow light/dark too, and text outside of
+            // the typography styles (e.g. the app name) uses the chosen font
+            CompositionLocalProvider(LocalContentColor provides colors.onBackground) {
+                ProvideTextStyle(LocalTextStyle.current.copy(fontFamily = family)) {
+                    Box(Modifier.fillMaxSize().paletteFilter(settings.palette, dark)) { content() }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * The grayscale and sand palettes: the whole screen is drawn through a color matrix.
+ * Sand maps the gray picture onto a brown-to-sand scale – black becomes the shadow color, white the highlight.
+ */
+fun Modifier.paletteFilter(palette: AppPalette, dark: Boolean): Modifier {
+    val matrix = when (palette) {
+        AppPalette.COLOR -> return this
+        AppPalette.GRAYSCALE -> duotone(floatArrayOf(0f, 0f, 0f), floatArrayOf(1f, 1f, 1f))
+        AppPalette.SAND -> if (dark) duotone(floatArrayOf(0.13f, 0.085f, 0.05f), floatArrayOf(1f, 0.975f, 0.92f))
+            else duotone(floatArrayOf(0.26f, 0.16f, 0.08f), floatArrayOf(1f, 0.94f, 0.82f))
+    }
+    val paint = Paint().apply { colorFilter = ColorFilter.colorMatrix(matrix) }
+    return drawWithContent {
+        drawIntoCanvas { canvas ->
+            canvas.saveLayer(Rect(Offset.Zero, size), paint)
+            drawContent()
+            canvas.restore()
+        }
+    }
+}
+
+/** Luminance → shadow + (highlight − shadow) × luminance, for each channel */
+private fun duotone(shadow: FloatArray, highlight: FloatArray): ColorMatrix {
+    val values = FloatArray(20)
+    for (c in 0..2) {
+        val range = highlight[c] - shadow[c]
+        values[c * 5] = 0.299f * range
+        values[c * 5 + 1] = 0.587f * range
+        values[c * 5 + 2] = 0.114f * range
+        values[c * 5 + 4] = shadow[c] * 255f
+    }
+    values[18] = 1f
+    return ColorMatrix(values)
 }
 
 /** A soft glow in the prayer color – the counterpart of the moving aurora on iOS */
 @Composable
 fun TintedBackground(tint: Color = SessionInfo.ROSARY_TINT, content: @Composable BoxScope.() -> Unit) {
     val base = MaterialTheme.colorScheme.background
-    val strength = if (isSystemInDarkTheme()) 0.45f else 0.30f
+    val strength = if (LocalDarkTheme.current) 0.45f else 0.30f
     Box(
         Modifier
             .fillMaxSize()
@@ -66,7 +160,7 @@ fun GlassCard(
 ) {
     val surface = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
     val color = tint?.let { androidx.compose.ui.graphics.lerp(surface, it.copy(alpha = 0.72f), 0.18f) } ?: surface
-    val colors = CardDefaults.cardColors(containerColor = color)
+    val colors = CardDefaults.cardColors(containerColor = color, contentColor = MaterialTheme.colorScheme.onSurface)
     val shape = RoundedCornerShape(28.dp)
     if (onClick != null) {
         Card(onClick = onClick, modifier = modifier, shape = shape, colors = colors) { content() }

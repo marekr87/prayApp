@@ -333,6 +333,9 @@ class AppState(private val prefs: SharedPreferences) {
 class SessionProgress(private val prefs: SharedPreferences) {
     fun index(id: String): Int = prefs.getInt("progress.$id", 0)
 
+    /** When the user last moved within this prayer */
+    fun lastActivity(id: String): Long? = prefs.getLong("progressDate.$id", -1).takeIf { it >= 0 }
+
     fun startDate(id: String): Long? = prefs.getLong("progressStart.$id", -1).takeIf { it >= 0 }
 
     /** Records the start; at step 0 the start is set to now, so a prayer left untouched does not break the day counter */

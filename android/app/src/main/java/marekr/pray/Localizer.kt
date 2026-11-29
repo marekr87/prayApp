@@ -54,7 +54,9 @@ enum class LanguageDomain(val titleKey: String) {
 class Localizer(context: Context, private val prefs: SharedPreferences) {
 
     private val table: Map<String, Map<String, String>> = readTable(context, "prayers.json")
-    private val extras: Map<String, Map<String, String>> = readTable(context, "extras.json")
+    /** Texts written for Android (e.g. “Android settings” instead of “iOS Settings”) come first */
+    private val extras: Map<String, Map<String, String>> =
+        readTable(context, "extras.json") + readTable(context, "extras_android.json")
 
     private val languages = mutableStateMapOf<LanguageDomain, AppLanguage>().apply {
         for (domain in LanguageDomain.entries) {
@@ -76,6 +78,9 @@ class Localizer(context: Context, private val prefs: SharedPreferences) {
     fun selectAll(language: AppLanguage) {
         LanguageDomain.entries.forEach { select(language, it) }
     }
+
+    /** Defaults: everything in English */
+    fun resetLanguages() = selectAll(DEFAULT_LANGUAGE)
 
     /** Whether all areas use the same language */
     val usesSingleLanguage: Boolean get() = LanguageDomain.entries.map { language(it) }.toSet().size == 1

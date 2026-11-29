@@ -233,6 +233,11 @@ object SessionInfo {
     val ROSE_TINT = Color(0.90f, 0.40f, 0.55f)
     const val ADDITIONS_PREFIX = "additions."
 
+    /** All prayers that can be started and paused (the roses come from the memberships) */
+    val allIds: List<String> = MysterySet.entries.map { "rosary.${it.rawValue}" } +
+        MysterySet.entries.map { "$ADDITIONS_PREFIX${it.rawValue}" } + "chaplet" +
+        MysterySet.pompeianParts.map { "pompeian.${it.rawValue}" }
+
     /** A whole rosary – also the rosary with additions (both count as rosaries) */
     fun isRosary(id: String) = id.startsWith("rosary.") || id.startsWith(ADDITIONS_PREFIX)
 

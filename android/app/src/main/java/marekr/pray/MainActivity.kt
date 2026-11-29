@@ -1,8 +1,20 @@
 package marekr.pray
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import android.graphics.Color as AndroidColor
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
+import androidx.core.content.ContextCompat
+import marekr.pray.ui.GuideScreen
+import marekr.pray.ui.LocalDarkTheme
+import marekr.pray.ui.ReminderControls
+import marekr.pray.ui.SettingsScreen
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
@@ -31,18 +43,55 @@ import marekr.pray.ui.RoseMembersScreen
 import marekr.pray.ui.RoseScreen
 
 class MainActivity : ComponentActivity() {
+    /** Where the answer to the notification permission question goes */
+    private var onPermission: ((Boolean) -> Unit)? = null
+    private val permissionRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        onPermission?.invoke(granted)
+        onPermission = null
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         val prefs = getSharedPreferences("pray", Context.MODE_PRIVATE)
         val loc = Localizer(applicationContext, prefs)
         val app = AppState(prefs)
         val additions = RosaryAdditions(applicationContext, prefs)
+        val settings = Settings(prefs)
+        val reminders = ReminderControls(
+            requestPermission = ::requestNotifications,
+            reschedule = { Reminders.rescheduleAll(applicationContext) },
+        )
         setContent {
-            PrayTheme {
-                PrayNavigation(loc, app, additions)
+            PrayTheme(settings) {
+                // Status bar icons follow the chosen appearance, not only the system one
+                val dark = LocalDarkTheme.current
+                LaunchedEffect(dark) {
+                    enableEdgeToEdge(
+                        statusBarStyle = SystemBarStyle.auto(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT) { dark },
+                        navigationBarStyle = SystemBarStyle.auto(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT) { dark },
+                    )
+                }
+                PrayNavigation(loc, app, additions, settings, reminders)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Refreshes the reminders (e.g. removes yesterday's unfinished prayer, sets the next rose change)
+        Reminders.rescheduleAll(applicationContext)
+    }
+
+    /** Asks for the notification permission (Android 13+); earlier versions allow notifications by default */
+    private fun requestNotifications(onResult: (Boolean) -> Unit) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        ) {
+            onResult(Reminders.notificationsAllowed(this))
+            return
+        }
+        onPermission = onResult
+        permissionRequest.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 }
 
@@ -63,6 +112,8 @@ object Routes {
     const val ROSE_DECADE = "rose/decade/{id}"
     const val ROSE_MEMBERS = "rose/members/{id}"
     const val ACHIEVEMENTS = "achievements"
+    const val SETTINGS = "settings"
+    const val GUIDE = "guide"
 
     fun rosary(set: MysterySet) = "rosary/${set.rawValue}"
     fun additions(set: MysterySet) = "additions/${set.rawValue}"
@@ -73,13 +124,26 @@ object Routes {
 }
 
 @Composable
-private fun PrayNavigation(loc: Localizer, app: AppState, additions: RosaryAdditions) {
+private fun PrayNavigation(
+    loc: Localizer,
+    app: AppState,
+    additions: RosaryAdditions,
+    settings: Settings,
+    reminders: ReminderControls,
+) {
     val nav = rememberNavController()
     val setArgument = listOf(navArgument("set") { type = NavType.StringType })
 
+    // The rose reminders follow the roses (joining, leaving, a new mystery or change day)
+    LaunchedEffect(app.roses) { reminders.reschedule() }
+
     Box(Modifier.fillMaxSize()) {
         NavHost(navController = nav, startDestination = Routes.HOME) {
-            composable(Routes.HISTORY) { HistoryScreen(loc, app, onBack = { nav.popBackStack() }) }
+            composable(Routes.SETTINGS) {
+            SettingsScreen(loc, settings, reminders, onGuide = { nav.navigate(Routes.GUIDE) }, onBack = { nav.popBackStack() })
+        }
+        composable(Routes.GUIDE) { GuideScreen(loc, onBack = { nav.popBackStack() }) }
+        composable(Routes.HISTORY) { HistoryScreen(loc, app, onBack = { nav.popBackStack() }) }
             composable(Routes.ACHIEVEMENTS) { AchievementsScreen(loc, app, onBack = { nav.popBackStack() }) }
         val roseActions = RoseActions(
             openRose = { nav.navigate(Routes.roseDetail(it)) },
@@ -89,10 +153,10 @@ private fun PrayNavigation(loc: Localizer, app: AppState, additions: RosaryAddit
             back = { nav.popBackStack() },
         )
         val idArgument = listOf(navArgument("id") { type = NavType.StringType })
-        composable(Routes.ROSE) { RoseHubScreen(loc, app, app.progress, roseActions) }
+        composable(Routes.ROSE) { RoseHubScreen(loc, app, app.progress, settings, reminders, roseActions) }
         composable(Routes.ROSE_JOIN) { RoseJoinScreen(loc, app, addsAnother = true, onBack = { nav.popBackStack() }) }
         composable(Routes.ROSE_DETAIL, idArgument) { entry ->
-            RoseScreen(loc, app, app.progress, entry.arguments?.getString("id").orEmpty(), roseActions)
+            RoseScreen(loc, app, app.progress, settings, reminders, entry.arguments?.getString("id").orEmpty(), roseActions)
         }
         composable(Routes.ROSE_MEMBERS, idArgument) { entry ->
             RoseMembersScreen(loc, app, entry.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() })
@@ -102,7 +166,7 @@ private fun PrayNavigation(loc: Localizer, app: AppState, additions: RosaryAddit
             val rose = app.rose(id)
             if (rose != null) {
                 val session = remember(id) { Sessions.rose(rose) }
-                PrayerScreen(session, loc, app.progress, additions, onBack = { nav.popBackStack() }) { outsideApp ->
+                PrayerScreen(session, loc, app.progress, additions, settings, onLeave = reminders.reschedule, onBack = { nav.popBackStack() }) { outsideApp ->
                     app.finishRose(id, outsideApp)
                     // Back to the rose, where the counter has just gone up
                     nav.popBackStack()
@@ -123,7 +187,7 @@ private fun PrayNavigation(loc: Localizer, app: AppState, additions: RosaryAddit
             composable(Routes.ADDITIONS, setArgument) { entry ->
                 val set = MysterySet.fromRaw(entry.arguments?.getString("set").orEmpty()) ?: MysterySet.forDay()
                 val session = remember(set) { Sessions.rosaryWithAdditions(set, additions.mode, additions.form) }
-                PrayerScreen(session, loc, app.progress, additions, onBack = { nav.popBackStack() }) { outsideApp ->
+                PrayerScreen(session, loc, app.progress, additions, settings, onLeave = reminders.reschedule, onBack = { nav.popBackStack() }) { outsideApp ->
                     app.finishRosaryWithAdditions(set, outsideApp)
                     nav.popBackStack(Routes.HOME, inclusive = false)
                 }
@@ -131,7 +195,7 @@ private fun PrayNavigation(loc: Localizer, app: AppState, additions: RosaryAddit
             composable(Routes.ROSARY, setArgument) { entry ->
                 val set = MysterySet.fromRaw(entry.arguments?.getString("set").orEmpty()) ?: MysterySet.forDay()
                 val session = remember(set) { Sessions.rosary(set) }
-                PrayerScreen(session, loc, app.progress, additions, onBack = { nav.popBackStack() }) { outsideApp ->
+                PrayerScreen(session, loc, app.progress, additions, settings, onLeave = reminders.reschedule, onBack = { nav.popBackStack() }) { outsideApp ->
                     app.finishRosary(set, outsideApp)
                     nav.popBackStack(Routes.HOME, inclusive = false)
                 }
@@ -139,7 +203,7 @@ private fun PrayNavigation(loc: Localizer, app: AppState, additions: RosaryAddit
             composable(Routes.CHAPLET) {
                 val language = loc.language(LanguageDomain.CHAPLET)
                 val session = remember(language) { Sessions.chaplet(language, loc) }
-                PrayerScreen(session, loc, app.progress, additions, onBack = { nav.popBackStack() }) { outsideApp ->
+                PrayerScreen(session, loc, app.progress, additions, settings, onLeave = reminders.reschedule, onBack = { nav.popBackStack() }) { outsideApp ->
                     app.finishChaplet(outsideApp)
                     nav.popBackStack(Routes.HOME, inclusive = false)
                 }
@@ -150,7 +214,7 @@ private fun PrayNavigation(loc: Localizer, app: AppState, additions: RosaryAddit
             composable(Routes.POMPEIAN_PART, setArgument) { entry ->
                 val set = MysterySet.fromRaw(entry.arguments?.getString("set").orEmpty()) ?: MysterySet.JOYFULL
                 val session = remember(set) { Sessions.pompeianPart(set) }
-                PrayerScreen(session, loc, app.progress, additions, onBack = { nav.popBackStack() }) { outsideApp ->
+                PrayerScreen(session, loc, app.progress, additions, settings, onLeave = reminders.reschedule, onBack = { nav.popBackStack() }) { outsideApp ->
                     app.finishPompeianPart(set, outsideApp)
                     nav.popBackStack()
                 }

@@ -66,6 +66,7 @@ import marekr.pray.RoseMystery
 import marekr.pray.RoseSummary
 import marekr.pray.SessionInfo
 import marekr.pray.SessionProgress
+import marekr.pray.Settings
 import marekr.pray.achievementDescription
 import marekr.pray.achievementTitle
 import marekr.pray.roseMysteryFullTitle
@@ -91,10 +92,17 @@ class RoseActions(
 
 /** With no rose it shows joining, with one rose that rose directly, with several roses the list */
 @Composable
-fun RoseHubScreen(loc: Localizer, app: AppState, progress: SessionProgress, actions: RoseActions) {
+fun RoseHubScreen(
+    loc: Localizer,
+    app: AppState,
+    progress: SessionProgress,
+    settings: Settings,
+    reminders: ReminderControls,
+    actions: RoseActions,
+) {
     when (app.roses.size) {
         0 -> RoseJoinScreen(loc, app, addsAnother = false, onBack = actions.back)
-        1 -> RoseScreen(loc, app, progress, app.roses[0].id, actions, showsAdd = true)
+        1 -> RoseScreen(loc, app, progress, settings, reminders, app.roses[0].id, actions, showsAdd = true)
         else -> RoseListScreen(loc, app, actions)
     }
 }
@@ -180,6 +188,8 @@ fun RoseScreen(
     loc: Localizer,
     app: AppState,
     progress: SessionProgress,
+    settings: Settings,
+    reminders: ReminderControls,
     roseId: String,
     actions: RoseActions,
     showsAdd: Boolean = false,
@@ -192,6 +202,7 @@ fun RoseScreen(
     val inProgress = progress.index(rose.sessionId) > 0
     val context = LocalContext.current
     var confirmLeave by remember { mutableStateOf(false) }
+    var permissionDenied by remember { mutableStateOf(false) }
     var selectedAchievement by remember { mutableStateOf<AchievementStatus?>(null) }
     // Texts are edited here and saved when leaving the screen – not on every keystroke
     var intentionDraft by remember(roseId) { mutableStateOf(rose.intention) }
@@ -297,6 +308,32 @@ fun RoseScreen(
                     Switch(rose.includesIntroduction, { on -> app.updateRose(roseId) { it.copy(includesIntroduction = on) } })
                 }
                 Footer(loc.string("ui_rose_introduction_hint"))
+            }
+
+            // One daily reminder for all roses, and a notice with the new mystery on the change day
+            Section {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(loc.string("ui_rose_reminder"), modifier = Modifier.weight(1f))
+                    Switch(settings.roseOn, { on ->
+                        if (!on) {
+                            settings.roseOn = false
+                            reminders.reschedule()
+                        } else {
+                            reminders.requestPermission { granted ->
+                                permissionDenied = !granted
+                                settings.roseOn = granted
+                                reminders.reschedule()
+                            }
+                        }
+                    })
+                }
+                if (settings.roseOn) {
+                    ReminderTimeRow(loc, settings.roseTime) {
+                        settings.roseTime = it
+                        reminders.reschedule()
+                    }
+                }
+                Footer(loc.string(if (permissionDenied) "ui_notifications_denied" else "ui_rose_reminder_hint"))
             }
 
             Section {

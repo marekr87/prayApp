@@ -1,0 +1,16 @@
+{
+ "ui_notifications_denied": {
+  "pl": "Powiadomienia są wyłączone w ustawieniach Androida.",
+  "en": "Notifications are turned off in Android settings.",
+  "la": "Nuntii in optionibus Android exstincti sunt.",
+  "de": "Mitteilungen sind in den Android-Einstellungen ausgeschaltet.",
+  "fr": "Les notifications sont désactivées dans les paramètres Android.",
+  "it": "Le notifiche sono disattivate nelle impostazioni di Android.",
+  "es": "Las notificaciones están desactivadas en los ajustes de Android.",
+  "pt": "As notificações estão desativadas nas definições do Android.",
+  "nl": "Meldingen staan uit in de Android-instellingen.",
+  "sv": "Aviseringar är avstängda i Android-inställningarna.",
+  "hr": "Obavijesti su isključene u postavkama Androida.",
+  "tr": "Bildirimler Android ayarlarında kapalı."
+ }
+}

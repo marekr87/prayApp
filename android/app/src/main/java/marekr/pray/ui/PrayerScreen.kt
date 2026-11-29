@@ -73,7 +73,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import marekr.pray.PrayerSound
 import marekr.pray.RosaryAdditions
+import marekr.pray.Settings
+import marekr.pray.SoundPlayer
 import marekr.pray.hailMaryParts
 import marekr.pray.hint
 import marekr.pray.Localizer
@@ -91,6 +94,9 @@ fun PrayerScreen(
     loc: Localizer,
     progress: SessionProgress,
     additions: RosaryAdditions,
+    settings: Settings,
+    /** Called when the prayer screen is left – the reminder about an unfinished prayer is scheduled then */
+    onLeave: () -> Unit,
     onBack: () -> Unit,
     onFinish: (outsideApp: Boolean) -> Unit,
 ) {
@@ -115,6 +121,7 @@ fun PrayerScreen(
     fun goTo(page: Int) = scope.launch { pager.animateScrollToPage(page) }
 
     fun finish(outsideApp: Boolean) {
+        if (settings.sounds) SoundPlayer.play(PrayerSound.FINISH)
         // First write to the log (it needs the start date), then clear the progress
         onFinish(outsideApp)
         progress.clear(session.id)
@@ -125,13 +132,18 @@ fun PrayerScreen(
     LaunchedEffect(session.id) {
         progress.markStarted(session.id, pager.currentPage)
         runSeed = progress.startDate(session.id) ?: 0L
+        if (settings.sounds) SoundPlayer.prepare()
+        var previous = pager.currentPage
         snapshotFlow { pager.currentPage }.drop(1).collect { page ->
             progress.save(session.id, page)
             progress.markStarted(session.id, page)
             runSeed = progress.startDate(session.id) ?: 0L
-            haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+            if (settings.haptics) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+            if (settings.sounds) SoundPlayer.play(PrayerSound.forTransition(session.steps[previous], session.steps[page]))
+            previous = page
         }
     }
+    DisposableEffect(session.id) { onDispose(onLeave) }
     KeepScreenOn()
 
     TintedScreen(
