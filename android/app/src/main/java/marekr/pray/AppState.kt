@@ -67,6 +67,8 @@ data class PrayerCompletion(val kind: Kind, val date: Long = System.currentTimeM
         data class PompeianPart(val set: MysterySet, val day: Int, val partsDone: Int) : Kind
         /** A whole novena day completed (all three parts) */
         data class PompeianDay(val day: Int) : Kind
+        /** The daily decade of a rose of the Living Rosary */
+        data class Rose(val mystery: RoseMystery, val roseId: String) : Kind
     }
 
     /** Prayer identifier as in the log (for name, icon and color) */
@@ -77,6 +79,7 @@ data class PrayerCompletion(val kind: Kind, val date: Long = System.currentTimeM
             Kind.Chaplet -> "chaplet"
             is Kind.PompeianPart -> "pompeian.${kind.set.rawValue}"
             is Kind.PompeianDay -> "pompeian.glorious"
+            is Kind.Rose -> "rose.${kind.roseId}"
         }
 }
 
@@ -151,6 +154,46 @@ class AppState(private val prefs: SharedPreferences) {
     val streak: Int get() = PrayerLog.streak(prayerDays)
     val isTodayPrayerDay: Boolean get() = LocalDate.now() in prayerDays
 
+    // MARK: Roses of the Living Rosary
+
+    /** The roses the user belongs to (in the order they were added) */
+    var roses by mutableStateOf(load<List<RoseMembership>>(RoseMembership.LIST_KEY) ?: emptyList())
+        private set
+
+    /** The counter and achievements of each rose, recomputed when the log or the roses change */
+    private val roseSummaries: Map<String, RoseSummary> by derivedStateOf {
+        roses.associate { it.id to RoseSummary.of(log, it.id) }
+    }
+
+    fun rose(id: String): RoseMembership? = roses.firstOrNull { it.id == id }
+
+    fun roseSummary(id: String): RoseSummary = roseSummaries[id] ?: RoseSummary()
+
+    fun addRose(rose: RoseMembership) = saveRoses(roses + rose)
+
+    /** Changes one rose in place */
+    fun updateRose(id: String, change: (RoseMembership) -> RoseMembership) =
+        saveRoses(roses.map { if (it.id == id) change(it) else it })
+
+    /** Leaving a rose keeps its decades in the history */
+    fun removeRose(id: String) {
+        saveRoses(roses.filter { it.id != id })
+        progress.clear("rose.$id")
+    }
+
+    private fun saveRoses(newRoses: List<RoseMembership>) {
+        if (newRoses == roses) return
+        roses = newRoses
+        save(RoseMembership.LIST_KEY, roses)
+    }
+
+    fun finishRose(id: String, outsideApp: Boolean) {
+        val rose = rose(id) ?: return
+        val mystery = rose.mystery()
+        record(rose.sessionId, outsideApp, roseMystery = mystery.id)
+        completion = PrayerCompletion(PrayerCompletion.Kind.Rose(mystery, id))
+    }
+
     fun dismissFirstUnlocked() {
         newlyUnlocked = newlyUnlocked.drop(1)
     }
@@ -208,17 +251,20 @@ class AppState(private val prefs: SharedPreferences) {
      * Prayer days, the streak and the achievements are computed from the log, so they update by themselves.
      */
     fun addPrayerAfterwards(sessionId: String, day: LocalDate) {
-        if (sessionId !in ADDABLE_SESSION_IDS || !canAddPrayer(day)) return
+        val roseOfEntry = SessionInfo.roseId(sessionId)?.let { rose(it) }
+        if ((sessionId !in ADDABLE_SESSION_IDS && roseOfEntry == null) || !canAddPrayer(day)) return
         val isToday = day == LocalDate.now()
         // Today: the current time; an earlier day: midday (the real time is not known)
         val date = if (isToday) System.currentTimeMillis()
             else day.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         adjustCounter(sessionId, 1)
-        record(sessionId, outsideApp = true, at = date, timeUnknown = !isToday)
+        // The decade of the rose keeps the mystery that was prayed on that day
+        record(sessionId, outsideApp = true, at = date, timeUnknown = !isToday, roseMystery = roseOfEntry?.mystery(day)?.id)
     }
 
     /** Only entries marked outside the app can be removed – prayers finished in the app stay */
-    fun canRemove(entry: PrayerLogEntry) = entry.outsideApp == true && entry.sessionId in ADDABLE_SESSION_IDS
+    fun canRemove(entry: PrayerLogEntry) =
+        entry.outsideApp == true && (entry.sessionId in ADDABLE_SESSION_IDS || SessionInfo.isRose(entry.sessionId))
 
     fun remove(entry: PrayerLogEntry) {
         if (!canRemove(entry)) return

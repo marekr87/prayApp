@@ -53,6 +53,7 @@ import marekr.pray.PompeianProgress
 import marekr.pray.RosaryAdditions
 import marekr.pray.Routes
 import marekr.pray.SessionInfo
+import marekr.pray.roseMysteryFullTitle
 import java.time.LocalDate
 
 @Composable
@@ -102,9 +103,24 @@ fun HomeScreen(loc: Localizer, app: AppState, onOpen: (String) -> Unit) {
                 SessionInfo.POMPEIAN_TINT,
             ) { onOpen(Routes.POMPEIAN) }
 
+            // Only the mystery of the month here – the counter is inside the rose
+            PrayerCard(PrayIcons.rose, loc.title("text_rose"), roseSubtitle(loc, app), SessionInfo.ROSE_TINT) {
+                onOpen(Routes.ROSE)
+            }
+
             WeekStrip(loc, app) { onOpen(Routes.HISTORY) }
             AchievementsRow(loc, app) { onOpen(Routes.ACHIEVEMENTS) }
         }
+    }
+}
+
+/** One rose: its mystery; several: how many there are and how many decades are prayed today */
+private fun roseSubtitle(loc: Localizer, app: AppState): String = when (app.roses.size) {
+    0 -> loc.string("ui_rose_join_hint")
+    1 -> loc.roseMysteryFullTitle(app.roses[0].mystery())
+    else -> {
+        val prayed = app.roses.count { app.roseSummary(it.id).prayedToday() }
+        "${loc.string("ui_rose_roses")}: ${app.roses.size} · ${loc.string("ui_rose_today")}: $prayed / ${app.roses.size}"
     }
 }
 

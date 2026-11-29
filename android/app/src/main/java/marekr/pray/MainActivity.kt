@@ -24,6 +24,11 @@ import marekr.pray.ui.MysteriesScreen
 import marekr.pray.ui.PompeianScreen
 import marekr.pray.ui.PrayTheme
 import marekr.pray.ui.PrayerScreen
+import marekr.pray.ui.RoseActions
+import marekr.pray.ui.RoseHubScreen
+import marekr.pray.ui.RoseJoinScreen
+import marekr.pray.ui.RoseMembersScreen
+import marekr.pray.ui.RoseScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,11 +57,19 @@ object Routes {
     const val POMPEIAN = "pompeian"
     const val POMPEIAN_PART = "pompeian/{set}"
     const val HISTORY = "history"
+    const val ROSE = "rose"
+    const val ROSE_JOIN = "rose/join"
+    const val ROSE_DETAIL = "rose/detail/{id}"
+    const val ROSE_DECADE = "rose/decade/{id}"
+    const val ROSE_MEMBERS = "rose/members/{id}"
     const val ACHIEVEMENTS = "achievements"
 
     fun rosary(set: MysterySet) = "rosary/${set.rawValue}"
     fun additions(set: MysterySet) = "additions/${set.rawValue}"
     fun pompeianPart(set: MysterySet) = "pompeian/${set.rawValue}"
+    fun roseDetail(id: String) = "rose/detail/$id"
+    fun roseDecade(id: String) = "rose/decade/$id"
+    fun roseMembers(id: String) = "rose/members/$id"
 }
 
 @Composable
@@ -68,6 +81,34 @@ private fun PrayNavigation(loc: Localizer, app: AppState, additions: RosaryAddit
         NavHost(navController = nav, startDestination = Routes.HOME) {
             composable(Routes.HISTORY) { HistoryScreen(loc, app, onBack = { nav.popBackStack() }) }
             composable(Routes.ACHIEVEMENTS) { AchievementsScreen(loc, app, onBack = { nav.popBackStack() }) }
+        val roseActions = RoseActions(
+            openRose = { nav.navigate(Routes.roseDetail(it)) },
+            pray = { nav.navigate(Routes.roseDecade(it)) },
+            openMembers = { nav.navigate(Routes.roseMembers(it)) },
+            join = { nav.navigate(Routes.ROSE_JOIN) },
+            back = { nav.popBackStack() },
+        )
+        val idArgument = listOf(navArgument("id") { type = NavType.StringType })
+        composable(Routes.ROSE) { RoseHubScreen(loc, app, app.progress, roseActions) }
+        composable(Routes.ROSE_JOIN) { RoseJoinScreen(loc, app, addsAnother = true, onBack = { nav.popBackStack() }) }
+        composable(Routes.ROSE_DETAIL, idArgument) { entry ->
+            RoseScreen(loc, app, app.progress, entry.arguments?.getString("id").orEmpty(), roseActions)
+        }
+        composable(Routes.ROSE_MEMBERS, idArgument) { entry ->
+            RoseMembersScreen(loc, app, entry.arguments?.getString("id").orEmpty(), onBack = { nav.popBackStack() })
+        }
+        composable(Routes.ROSE_DECADE, idArgument) { entry ->
+            val id = entry.arguments?.getString("id").orEmpty()
+            val rose = app.rose(id)
+            if (rose != null) {
+                val session = remember(id) { Sessions.rose(rose) }
+                PrayerScreen(session, loc, app.progress, additions, onBack = { nav.popBackStack() }) { outsideApp ->
+                    app.finishRose(id, outsideApp)
+                    // Back to the rose, where the counter has just gone up
+                    nav.popBackStack()
+                }
+            }
+        }
             composable(Routes.HOME) {
                 HomeScreen(loc, app, onOpen = { nav.navigate(it) })
             }

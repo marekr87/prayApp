@@ -238,6 +238,9 @@ object SessionInfo {
 
     fun isRose(id: String) = id == "rose" || id.startsWith("rose.")
 
+    /** The decade of a rose: "rose.<id>" */
+    fun roseId(id: String): String? = if (id.startsWith("rose.")) id.removePrefix("rose.") else null
+
     fun mysterySet(id: String): MysterySet? {
         if (isRose(id)) return null
         return id.split(".").getOrNull(1)?.let { MysterySet.fromRaw(it) }

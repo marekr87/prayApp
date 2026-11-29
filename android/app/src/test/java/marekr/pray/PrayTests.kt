@@ -102,3 +102,45 @@ class AchievementsTests {
         assertEquals(2, result.getValue("trio").value)
     }
 }
+
+class RoseTests {
+    @Test fun twentyMysteriesAroundTheCircle() {
+        assertEquals(20, RoseMystery.all.size)
+        assertEquals(RoseMystery(MysterySet.LUMINOUS, 1), RoseMystery.all[5])
+        assertEquals(RoseMystery.all[0], RoseMystery.at(20))
+        assertEquals(RoseMystery.all[19], RoseMystery.at(-1))
+        RoseMystery.all.forEach { assertEquals(it, RoseMystery.fromId(it.id)) }
+        assertNull(RoseMystery.fromId("sorrowful.6"))
+    }
+
+    @Test fun changeDays() {
+        // November 2026 starts on a Sunday
+        assertEquals(LocalDate.of(2026, 11, 1), RoseChangeDay.FIRST_SUNDAY.dateInMonthOf(LocalDate.of(2026, 11, 20)))
+        assertEquals(LocalDate.of(2026, 11, 7), RoseChangeDay.FIRST_SATURDAY.dateInMonthOf(LocalDate.of(2026, 11, 20)))
+        // The days before the first Saturday belong to the October period
+        assertEquals(LocalDate.of(2026, 10, 3), RoseChangeDay.FIRST_SATURDAY.periodStart(LocalDate.of(2026, 11, 6)))
+        assertEquals(LocalDate.of(2026, 11, 7), RoseChangeDay.FIRST_SATURDAY.nextChange(LocalDate.of(2026, 11, 6)))
+    }
+
+    @Test fun mysteryMovesOnAtTheChangeDayAndComesBackAfterTwenty() {
+        val joined = LocalDate.of(2026, 10, 10)
+        val third = RoseMystery(MysterySet.SORROWFUL, 3)
+        val rose = RoseMembership.join(third, RoseChangeDay.FIRST_SUNDAY, "", "", joined)
+        val change = LocalDate.of(2026, 11, 1)
+        assertEquals(third, rose.mystery(change.minusDays(1)))
+        assertEquals(RoseMystery(MysterySet.SORROWFUL, 4), rose.mystery(change))
+        assertEquals(2, rose.monthInCycle(change))
+        val later = RoseChangeDay.FIRST_SUNDAY.dateInMonthOf(joined.plusMonths(20))
+        assertEquals(third, rose.mystery(later))
+        assertEquals(1, rose.monthInCycle(later))
+    }
+
+    @Test fun rosterHandsOutConsecutiveMysteries() {
+        val rose = RoseMembership.join(RoseMystery.all[0], RoseChangeDay.FIRST_DAY, "", "", LocalDate.of(2026, 11, 5))
+            .copy(roster = listOf("Anna", "Jan"))
+            .withRosterFirstMystery(RoseMystery.all[19], LocalDate.of(2026, 11, 5))
+        assertEquals(RoseMystery.all[19], rose.rosterMystery(0, LocalDate.of(2026, 11, 5)))
+        assertEquals(RoseMystery.all[0], rose.rosterMystery(1, LocalDate.of(2026, 11, 5)))
+        assertEquals(RoseMystery.all[1], rose.rosterMystery(1, LocalDate.of(2026, 12, 1)))
+    }
+}

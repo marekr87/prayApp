@@ -57,7 +57,10 @@ import marekr.pray.LanguageDomain
 import marekr.pray.Localizer
 import marekr.pray.MysterySet
 import marekr.pray.PrayerLogEntry
+import marekr.pray.RoseMystery
 import marekr.pray.SessionInfo
+import marekr.pray.roseMysteryFullTitle
+import marekr.pray.roseName
 import marekr.pray.capitalizedFirst
 import java.time.Instant
 import java.time.LocalDate
@@ -279,7 +282,7 @@ private fun DayCard(
             entries.forEach { entry ->
                 // Only entries marked outside the app can be removed (touch and hold)
                 val removable = app.canRemove(entry)
-                EntryRow(loc, entry, Modifier.combinedClickable(
+                EntryRow(loc, app, entry, Modifier.combinedClickable(
                     onClick = {},
                     onLongClick = if (removable) ({ onRemove(entry) }) else null,
                 ))
@@ -310,6 +313,10 @@ private fun DayCard(
                         }
                         HorizontalDivider()
                         item("chaplet", loc.title("text_chaplet"))()
+                        // Each rose separately – the decade is added to the right rose with that day's mystery
+                        app.roses.forEach { rose ->
+                            item(rose.sessionId, if (app.roses.size > 1) loc.roseName(rose, app.roses) else loc.title("text_rose"))()
+                        }
                     }
                 }
             }
@@ -323,15 +330,27 @@ private fun MenuHeader(text: String) {
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
 }
 
+/** The prayer name; for a rose also the name of the rose, e.g. "Living Rosary · Rose of St. Joseph" */
+private fun entryTitle(loc: Localizer, app: AppState, entry: PrayerLogEntry): String {
+    val rose = SessionInfo.roseId(entry.sessionId)?.let { app.rose(it) }
+    if (rose == null || (rose.name.isEmpty() && app.roses.size <= 1)) return loc.sessionTitle(entry.sessionId)
+    // An unnamed rose is already called "Living Rosary 2"
+    return if (rose.name.isEmpty()) loc.roseName(rose, app.roses) else "${loc.title("text_rose")} · ${rose.name}"
+}
+
 @Composable
-private fun EntryRow(loc: Localizer, entry: PrayerLogEntry, modifier: Modifier) {
+private fun EntryRow(loc: Localizer, app: AppState, entry: PrayerLogEntry, modifier: Modifier) {
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.size(38.dp).background(SessionInfo.tint(entry.sessionId).copy(alpha = 0.55f), CircleShape),
             contentAlignment = Alignment.Center) {
             Icon(PrayIcons.session(entry.sessionId), contentDescription = null, modifier = Modifier.size(20.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(loc.sessionTitle(entry.sessionId), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            Text(entryTitle(loc, app, entry), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            entry.roseMystery?.let { RoseMystery.fromId(it) }?.let {
+                Text(loc.roseMysteryFullTitle(it), style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
+            }
             if (entry.outsideApp == true) {
                 Text(loc.string("ui_outside_app"), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))

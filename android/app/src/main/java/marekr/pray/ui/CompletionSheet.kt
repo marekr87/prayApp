@@ -34,6 +34,8 @@ import marekr.pray.AppState
 import marekr.pray.Localizer
 import marekr.pray.PompeianProgress
 import marekr.pray.PrayerCompletion
+import marekr.pray.RoseSummary
+import marekr.pray.roseMysteryFullTitle
 import marekr.pray.SessionInfo
 import java.time.format.FormatStyle
 
@@ -42,14 +44,32 @@ import java.time.format.FormatStyle
 /** Title: “Prayer completed”, “Novena day 12 completed”… */
 fun Localizer.completionTitle(completion: PrayerCompletion): String = when (val kind = completion.kind) {
     is PrayerCompletion.Kind.PompeianPart -> string("ui_novena_part_finished")
+    is PrayerCompletion.Kind.Rose -> string("ui_rose_finished")
     is PrayerCompletion.Kind.PompeianDay ->
         if (kind.day >= PompeianProgress.TOTAL_DAYS) string("ui_novena_finished")
         else string("ui_novena_day_finished").replace("%d", kind.day.toString())
     else -> string("ui_prayer_finished")
 }
 
-/** Subtitle: the prayer name, for the novena also the day and part */
-fun Localizer.completionSubtitle(completion: PrayerCompletion): String = when (val kind = completion.kind) {
+/**
+ * Subtitle: the prayer name, for the novena also the day and part,
+ * for the rose the mystery and the days prayed in this period
+ */
+fun Localizer.completionSubtitle(completion: PrayerCompletion, app: AppState): String = when (val kind = completion.kind) {
+    is PrayerCompletion.Kind.Rose -> {
+        val rose = app.rose(kind.roseId)
+        val lines = mutableListOf(
+            rose?.takeIf { it.name.isNotEmpty() }?.let { "${title("text_rose")} · ${it.name}" } ?: title("text_rose"),
+            roseMysteryFullTitle(kind.mystery),
+        )
+        if (rose != null) {
+            val start = rose.periodStart()
+            val end = rose.nextChange()
+            val done = app.roseSummary(rose.id).daysPrayed(start, end)
+            lines += "${string("ui_rose_this_month")}: $done / ${RoseSummary.periodLength(start, end)}"
+        }
+        lines.joinToString("\n")
+    }
     is PrayerCompletion.Kind.PompeianPart -> {
         val parts = string("ui_parts_today").replace("%d", kind.partsDone.toString())
         "${title("text_pompeian")} · ${string(kind.set.titleKey)}\n" +
@@ -72,7 +92,9 @@ fun CompletionSheet(completion: PrayerCompletion, loc: Localizer, app: AppState,
     val tint = if (isNovenaDay) SessionInfo.POMPEIAN_TINT else SessionInfo.tint(completion.sessionId)
     val icon = if (isNovenaDay) Icons.Filled.Verified else PrayIcons.session(completion.sessionId)
     val title = loc.completionTitle(completion)
-    val subtitle = loc.completionSubtitle(completion)
+    val subtitle = loc.completionSubtitle(completion, app)
+    // The rose prays in a common intention – members sharing their decade mention it
+    val intention = (completion.kind as? PrayerCompletion.Kind.Rose)?.let { app.rose(it.roseId)?.intention }.orEmpty()
     val date = formatDay(loc, completion.date, FormatStyle.LONG)
     val context = LocalContext.current
 
@@ -100,7 +122,8 @@ fun CompletionSheet(completion: PrayerCompletion, loc: Localizer, app: AppState,
                     Text(loc.string("ui_done"), fontWeight = FontWeight.SemiBold)
                 }
                 Button(
-                    onClick = { share(context, "🙏 $title\n$subtitle\n$date · Pray") },
+                    onClick = { share(context, "🙏 $title\n$subtitle\n" +
+                        (if (intention.isNotEmpty()) "${loc.string("ui_rose_intention")}: $intention\n" else "") + "$date · Pray") },
                     modifier = Modifier.weight(1f).height(52.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = tint, contentColor = Color.White),
                 ) {
