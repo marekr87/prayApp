@@ -20,7 +20,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
@@ -101,7 +100,7 @@ fun CompletionSheet(completion: PrayerCompletion, loc: Localizer, app: AppState,
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    PraySheet(onDismissRequest = onDismiss) {
         val card = rememberShareCardLayer { ShareCard(icon, tint, title, subtitle, date) }
         Column(
             Modifier.fillMaxWidth().padding(24.dp).navigationBarsPadding(),

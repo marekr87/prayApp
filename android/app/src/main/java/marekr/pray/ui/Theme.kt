@@ -82,7 +82,7 @@ fun PrayTheme(settings: Settings, content: @Composable () -> Unit) {
             labelSmall = base.labelSmall.withFont(),
         )
     }
-    CompositionLocalProvider(LocalDarkTheme provides dark) {
+    CompositionLocalProvider(LocalDarkTheme provides dark, LocalPalette provides settings.palette) {
         MaterialTheme(colorScheme = colors, typography = typography) {
             // Text and icons outside of cards follow light/dark too, and text outside of
             // the typography styles (e.g. the app name) uses the chosen font
@@ -100,12 +100,9 @@ fun PrayTheme(settings: Settings, content: @Composable () -> Unit) {
  * Sand maps the gray picture onto a brown-to-sand scale – black becomes the shadow color, white the highlight.
  */
 fun Modifier.paletteFilter(palette: AppPalette, dark: Boolean): Modifier {
-    val matrix = when (palette) {
-        AppPalette.COLOR -> return this
-        AppPalette.GRAYSCALE -> duotone(floatArrayOf(0f, 0f, 0f), floatArrayOf(1f, 1f, 1f))
-        AppPalette.SAND -> if (dark) duotone(floatArrayOf(0.13f, 0.085f, 0.05f), floatArrayOf(1f, 0.975f, 0.92f))
-            else duotone(floatArrayOf(0.26f, 0.16f, 0.08f), floatArrayOf(1f, 0.94f, 0.82f))
-    }
+    if (palette == AppPalette.COLOR) return this
+    val (shadow, highlight) = paletteTones(palette, dark)
+    val matrix = duotone(shadow, highlight)
     val paint = Paint().apply { colorFilter = ColorFilter.colorMatrix(matrix) }
     return drawWithContent {
         drawIntoCanvas { canvas ->
@@ -114,6 +111,13 @@ fun Modifier.paletteFilter(palette: AppPalette, dark: Boolean): Modifier {
             canvas.restore()
         }
     }
+}
+
+/** The colors black and white turn into in a palette */
+fun paletteTones(palette: AppPalette, dark: Boolean): Pair<FloatArray, FloatArray> = when (palette) {
+    AppPalette.COLOR, AppPalette.GRAYSCALE -> floatArrayOf(0f, 0f, 0f) to floatArrayOf(1f, 1f, 1f)
+    AppPalette.SAND -> if (dark) floatArrayOf(0.13f, 0.085f, 0.05f) to floatArrayOf(1f, 0.975f, 0.92f)
+        else floatArrayOf(0.26f, 0.16f, 0.08f) to floatArrayOf(1f, 0.94f, 0.82f)
 }
 
 /** Luminance → shadow + (highlight − shadow) × luminance, for each channel */

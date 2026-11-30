@@ -144,7 +144,7 @@ fun AdditionEditor(
 
     Dialog(onDismissRequest = onClose) {
         // Opaque, so the card underneath does not show through
-        Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(30.dp),
+        Card(Modifier.fillMaxWidth().appPalette(), shape = RoundedCornerShape(30.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
             Column(
                 Modifier.padding(20.dp),

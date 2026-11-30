@@ -37,7 +37,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -46,7 +45,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -255,7 +253,7 @@ fun PrayerScreen(
     }
 
     if (confirmOutsideApp) {
-        AlertDialog(
+        PrayAlertDialog(
             onDismissRequest = { confirmOutsideApp = false },
             title = { Text(loc.string("ui_mark_prayed_title")) },
             text = { Text(loc.string("ui_mark_prayed_message")) },
@@ -424,7 +422,7 @@ private fun StepPicker(session: PrayerSession, current: Int, loc: Localizer, onD
         initialFirstVisibleItemIndex = (rows.indexOfFirst { it is PrayerStep && it.id == current } - 3).coerceAtLeast(0),
     )
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    PraySheet(onDismissRequest = onDismiss) {
         Text(
             loc.string("ui_go_to_step"),
             style = MaterialTheme.typography.titleMedium,

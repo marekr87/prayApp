@@ -18,8 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -297,7 +295,7 @@ private fun <T> ChoiceRow(label: String, options: List<T>, selected: T, title: (
             Text(label, modifier = Modifier.weight(1f))
             Text(title(selected), color = secondaryText())
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.align(Alignment.CenterEnd)) {
+        PrayDropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.align(Alignment.CenterEnd)) {
             options.forEach { option ->
                 DropdownMenuItem(
                     text = { Text(title(option)) },
@@ -331,7 +329,7 @@ private fun TimeRow(loc: Localizer, seconds: Int, onChange: (Int) -> Unit) {
     }
     if (open) {
         val state = rememberTimePickerState(time.hour, time.minute, is24Hour = android.text.format.DateFormat.is24HourFormat(LocalContext.current))
-        AlertDialog(
+        PrayAlertDialog(
             onDismissRequest = { open = false },
             text = { TimePicker(state) },
             confirmButton = {
@@ -347,7 +345,7 @@ private fun TimeRow(loc: Localizer, seconds: Int, onChange: (Int) -> Unit) {
 
 @Composable
 private fun Confirm(title: String, message: String?, action: String, loc: Localizer, onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    AlertDialog(
+    PrayAlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = message?.let { { Text(it) } },

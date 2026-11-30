@@ -30,10 +30,8 @@ import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -353,7 +351,7 @@ fun RoseScreen(
     }
 
     if (confirmLeave) {
-        AlertDialog(
+        PrayAlertDialog(
             onDismissRequest = { confirmLeave = false },
             title = { Text(loc.string("ui_rose_leave_title")) },
             text = { Text(loc.string("ui_rose_leave_message")) },
@@ -495,7 +493,7 @@ private fun MysteryPickerRow(loc: Localizer, title: String, selection: RoseMyste
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = secondary())
     }
     if (open) {
-        AlertDialog(
+        PrayAlertDialog(
             onDismissRequest = { open = false },
             title = { Text(title) },
             text = {
@@ -535,7 +533,7 @@ private fun ChangeDayRow(loc: Localizer, selection: RoseChangeDay, onSelect: (Ro
             Text(loc.string("ui_rose_change_day"), modifier = Modifier.weight(1f))
             Text(loc.string(selection.titleKey), color = secondary())
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        PrayDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             RoseChangeDay.entries.forEach { day ->
                 DropdownMenuItem(text = { Text(loc.string(day.titleKey)) }, onClick = {
                     onSelect(day)

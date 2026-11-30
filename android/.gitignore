@@ -6,3 +6,5 @@ local.properties
 *.iml
 captures/
 build.nosync/
+# Signed bundles and R8 mappings made in Android Studio (keep mapping.txt for crash reports)
+app/release/

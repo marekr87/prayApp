@@ -27,8 +27,6 @@ import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.outlined.Verified
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -106,7 +104,7 @@ fun HistoryScreen(loc: Localizer, app: AppState, onBack: () -> Unit) {
     }
 
     pendingAdd?.let { id ->
-        AlertDialog(
+        PrayAlertDialog(
             onDismissRequest = { pendingAdd = null },
             title = { Text(loc.string("ui_mark_prayed_title")) },
             text = { Text(loc.string("ui_mark_prayed_message")) },
@@ -120,7 +118,7 @@ fun HistoryScreen(loc: Localizer, app: AppState, onBack: () -> Unit) {
         )
     }
     pendingRemoval?.let { entry ->
-        AlertDialog(
+        PrayAlertDialog(
             onDismissRequest = { pendingRemoval = null },
             title = { Text(loc.string("ui_delete_entry_title")) },
             text = { Text(loc.string("ui_delete_entry_message")) },
@@ -293,7 +291,7 @@ private fun DayCard(
                         Icon(Icons.Filled.AddCircleOutline, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text(" ${loc.string("ui_add_prayer")}", fontWeight = FontWeight.SemiBold)
                     }
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    PrayDropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                         fun item(id: String, label: String) = @Composable {
                             DropdownMenuItem(
                                 text = { Text(label) },

@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -291,7 +290,7 @@ fun PompeianScreen(loc: Localizer, app: AppState, onBack: () -> Unit, onSelect: 
     }
 
     if (confirmReset) {
-        AlertDialog(
+        PrayAlertDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text(loc.string("ui_reset")) },
             confirmButton = {

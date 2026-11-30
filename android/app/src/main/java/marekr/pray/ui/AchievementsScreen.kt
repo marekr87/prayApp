@@ -24,7 +24,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -106,7 +105,7 @@ fun AchievementDialog(status: AchievementStatus, loc: Localizer, context: String
     val title = loc.achievementTitle(status.achievement) + (context?.let { " · $it" } ?: "")
     val description = loc.achievementDescription(status.achievement)
     val unlockedAt = status.unlockedAt?.let { formatDay(loc, it) }
-    AlertDialog(
+    PrayAlertDialog(
         onDismissRequest = onDismiss,
         icon = { AchievementBadge(status.achievement, status.isUnlocked, size = 72.dp) },
         title = { Text(loc.achievementTitle(status.achievement), textAlign = TextAlign.Center) },
