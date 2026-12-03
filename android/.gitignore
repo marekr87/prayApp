@@ -8,3 +8,5 @@ captures/
 build.nosync/
 # Signed bundles and R8 mappings made in Android Studio (keep mapping.txt for crash reports)
 app/release/
+# Upload key for Google Play – never commit (holds the passwords)
+keystore.properties
