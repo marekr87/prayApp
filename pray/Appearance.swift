@@ -41,6 +41,25 @@ enum AppAppearance: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Alternate Home Screen icon; nil is the main icon, which has light and dark variants
+    /// and so follows the system like the theme does
+    var iconName: String? {
+        switch self {
+        case .system: nil
+        case .light: "AppIconLight"
+        case .dark: "AppIconDark"
+        }
+    }
+
+    /// Switches the Home Screen icon to match the theme. Only on a change, because iOS shows
+    /// an alert every time the icon changes.
+    @MainActor
+    func applyIcon() {
+        let app = UIApplication.shared
+        guard app.supportsAlternateIcons, app.alternateIconName != iconName else { return }
+        app.setAlternateIconName(iconName) { _ in }
+    }
+
     var titleKey: String { "ui_appearance_\(rawValue)" }
 
     var symbol: String {

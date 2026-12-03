@@ -171,7 +171,23 @@ struct FactorySettingsTests {
         #expect(AppFont(rawValue: store.string(forKey: AppFont.storageKey) ?? "system") == .system)
         #expect(store.bool(forKey: PrayerLiveActivity.enabledKey) == false)
         #expect(store.bool(forKey: ReminderKeys.dailyOn) == false)
-        #expect(Localizer.defaultLanguage == .english)
+        #expect(Localizer.defaultLanguage == AppLanguage.fromSystem())
+    }
+
+    /// The default language is the first supported one from the phone settings, otherwise English
+    @Test func defaultLanguageFollowsSystem() {
+        #expect(AppLanguage.fromSystem(["pl-PL"]) == .polish)
+        #expect(AppLanguage.fromSystem(["pt-BR", "en-US"]) == .portuguese)
+        #expect(AppLanguage.fromSystem(["ja-JP", "de-DE"]) == .german)
+        #expect(AppLanguage.fromSystem(["ja-JP"]) == .english)
+        #expect(AppLanguage.fromSystem([]) == .english)
+    }
+
+    /// The system language comes first in the lists, every language exactly once
+    @Test func systemLanguageIsFirst() {
+        #expect(AppLanguage.ordered.first == Localizer.defaultLanguage)
+        #expect(Set(AppLanguage.ordered) == Set(AppLanguage.allCases))
+        #expect(AppLanguage.ordered.count == AppLanguage.allCases.count)
     }
 
     @Test func factoryResetTextsExistInEveryLanguage() {

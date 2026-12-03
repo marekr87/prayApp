@@ -15,7 +15,10 @@ struct PrayApp: App {
                 // Grayscale palette
                 .appStyle()
                 .onAppear { appearance.apply() }
-                .onChange(of: appearance) { _, newValue in newValue.apply() }
+                .onChange(of: appearance) { _, newValue in
+                    newValue.apply()
+                    newValue.applyIcon()
+                }
         }
         .onChange(of: scenePhase) { _, phase in
             // Refreshes notifications (e.g. removes yesterday's prayer reminder)

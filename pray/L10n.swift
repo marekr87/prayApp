@@ -42,13 +42,19 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The first supported language from the phone settings (English by default).
-    static func fromSystem() -> AppLanguage {
-        for identifier in Locale.preferredLanguages {
+    /// The first supported language from the phone settings (English when none is supported).
+    static func fromSystem(_ preferred: [String] = Locale.preferredLanguages) -> AppLanguage {
+        for identifier in preferred {
             let code = Locale(identifier: identifier).language.languageCode?.identifier ?? ""
             if let match = allCases.first(where: { $0.code == code }) { return match }
         }
         return .english
+    }
+
+    /// Order of the language lists: the system language first (under "System"), then the rest.
+    static var ordered: [AppLanguage] {
+        let system = Localizer.defaultLanguage
+        return [system] + allCases.filter { $0 != system }
     }
 }
 
@@ -88,9 +94,12 @@ enum LanguageDomain: String, CaseIterable, Identifiable {
 @MainActor
 @Observable
 final class Localizer {
-    static let defaultLanguage: AppLanguage = .english
+    /// The phone's language (English if the app does not have it), like the system theme.
+    /// Read once – iOS restarts the app when the system language changes.
+    nonisolated static let defaultLanguage = AppLanguage.fromSystem()
 
-    /// Last selected languages – persisted, reset only manually.
+    /// Last selected languages – persisted, reset only manually. A domain without a stored
+    /// choice follows the system language.
     private(set) var languages: [LanguageDomain: AppLanguage]
     private let table: [String: [String: String]]
 
@@ -125,8 +134,7 @@ final class Localizer {
 
     func select(_ newLanguage: AppLanguage, for domain: LanguageDomain = .app) {
         guard domain.availableLanguages.contains(newLanguage) else { return }
-        languages[domain] = newLanguage
-        AppDefaults.store.set(newLanguage.rawValue, forKey: domain.storageKey)
+        store(newLanguage, for: domain)
         if domain == .app {
             // Scheduled notification texts in the new language
             Reminders.rescheduleAll(self)
@@ -137,8 +145,7 @@ final class Localizer {
     /// Separate languages for individual prayers can then be set in settings.
     func selectAll(_ newLanguage: AppLanguage) {
         for domain in LanguageDomain.allCases where domain.availableLanguages.contains(newLanguage) {
-            languages[domain] = newLanguage
-            AppDefaults.store.set(newLanguage.rawValue, forKey: domain.storageKey)
+            store(newLanguage, for: domain)
         }
         // Scheduled notification texts in the new language
         Reminders.rescheduleAll(self)
@@ -149,13 +156,22 @@ final class Localizer {
         Set(LanguageDomain.allCases.map { language(for: $0) }).count == 1
     }
 
-    /// Defaults: everything in English.
+    /// Defaults: everything follows the system language.
     func resetLanguages() {
         for domain in LanguageDomain.allCases {
-            languages[domain] = Self.defaultLanguage
-            AppDefaults.store.set(Self.defaultLanguage.rawValue, forKey: domain.storageKey)
+            store(Self.defaultLanguage, for: domain)
         }
         Reminders.rescheduleAll(self)
+    }
+
+    /// Choosing the system language removes the stored choice, so the domain follows the system again.
+    private func store(_ newLanguage: AppLanguage, for domain: LanguageDomain) {
+        languages[domain] = newLanguage
+        if newLanguage == Self.defaultLanguage {
+            AppDefaults.store.removeObject(forKey: domain.storageKey)
+        } else {
+            AppDefaults.store.set(newLanguage.rawValue, forKey: domain.storageKey)
+        }
     }
 
     /// Prayer name from the log, e.g. "Rosary · Joyful Mysteries" (in the app language)
@@ -568,18 +584,18 @@ enum Extras {
             "tr": "Fabrika ayarlarına dönülsün mü?"
         ]
         t["ui_factory_reset_message"] = [
-            "pl": "Wszystkie języki: angielski, motyw systemowy, kolory, czcionka systemowa, dźwięki i wibracje włączone, przypomnienia i ekran blokady wyłączone. Historia modlitw, postęp i osiągnięcia zostaną zachowane.",
-            "en": "All languages: English, system theme, color, system font, sounds and haptics on, reminders and Lock Screen off. Your prayer history, progress and achievements are kept.",
-            "la": "Omnes linguae: Anglica, thema systematis, colorata, typus litterarum systematis, soni et vibrationes accensi, admonitiones et pagina clausa exstinctae. Historia orationum, progressus et praemia servantur.",
-            "de": "Alle Sprachen: Englisch, System-Thema, farbig, Systemschrift, Töne und Vibration an, Erinnerungen und Sperrbildschirm aus. Dein Gebetsverlauf, Fortschritt und deine Erfolge bleiben erhalten.",
-            "fr": "Toutes les langues : anglais, thème du système, couleur, police du système, sons et vibrations activés, rappels et écran verrouillé désactivés. Ton historique de prière, ta progression et tes succès sont conservés.",
-            "it": "Tutte le lingue: inglese, tema di sistema, a colori, carattere di sistema, suoni e vibrazioni attivi, promemoria e schermata di blocco disattivati. La cronologia delle preghiere, i progressi e i traguardi vengono mantenuti.",
-            "es": "Todos los idiomas: inglés, tema del sistema, en color, fuente del sistema, sonidos y vibración activados, recordatorios y pantalla bloqueada desactivados. Tu historial de oración, tu progreso y tus logros se conservan.",
-            "pt": "Todos os idiomas: inglês, tema do sistema, coloridas, fonte do sistema, sons e vibração ligados, lembretes e tela bloqueada desligados. Seu histórico de oração, progresso e conquistas são mantidos.",
-            "nl": "Alle talen: Engels, systeemthema, kleur, systeemlettertype, geluiden en trillingen aan, herinneringen en toegangsscherm uit. Je gebedsgeschiedenis, voortgang en prestaties blijven bewaard.",
-            "sv": "Alla språk: engelska, systemtema, färg, systemtypsnitt, ljud och vibrationer på, påminnelser och låsskärm av. Din bönehistorik, dina framsteg och utmärkelser behålls.",
-            "hr": "Svi jezici: engleski, sustavska tema, u boji, sustavski font, zvukovi i vibracija uključeni, podsjetnici i zaključani zaslon isključeni. Povijest molitava, napredak i postignuća ostaju sačuvani.",
-            "tr": "Tüm diller: İngilizce, sistem teması, renkli, sistem yazı tipi, sesler ve titreşim açık, hatırlatıcılar ve kilit ekranı kapalı. Dua geçmişin, ilerlemen ve başarıların korunur."
+            "pl": "Wszystkie języki: język systemu, motyw systemowy, kolory, czcionka systemowa, dźwięki i wibracje włączone, przypomnienia i ekran blokady wyłączone. Historia modlitw, postęp i osiągnięcia zostaną zachowane.",
+            "en": "All languages: system language, system theme, color, system font, sounds and haptics on, reminders and Lock Screen off. Your prayer history, progress and achievements are kept.",
+            "la": "Omnes linguae: lingua systematis, thema systematis, colorata, typus litterarum systematis, soni et vibrationes accensi, admonitiones et pagina clausa exstinctae. Historia orationum, progressus et praemia servantur.",
+            "de": "Alle Sprachen: Systemsprache, System-Thema, farbig, Systemschrift, Töne und Vibration an, Erinnerungen und Sperrbildschirm aus. Dein Gebetsverlauf, Fortschritt und deine Erfolge bleiben erhalten.",
+            "fr": "Toutes les langues : langue du système, thème du système, couleur, police du système, sons et vibrations activés, rappels et écran verrouillé désactivés. Ton historique de prière, ta progression et tes succès sont conservés.",
+            "it": "Tutte le lingue: lingua di sistema, tema di sistema, a colori, carattere di sistema, suoni e vibrazioni attivi, promemoria e schermata di blocco disattivati. La cronologia delle preghiere, i progressi e i traguardi vengono mantenuti.",
+            "es": "Todos los idiomas: idioma del sistema, tema del sistema, en color, fuente del sistema, sonidos y vibración activados, recordatorios y pantalla bloqueada desactivados. Tu historial de oración, tu progreso y tus logros se conservan.",
+            "pt": "Todos os idiomas: idioma do sistema, tema do sistema, coloridas, fonte do sistema, sons e vibração ligados, lembretes e tela bloqueada desligados. Seu histórico de oração, progresso e conquistas são mantidos.",
+            "nl": "Alle talen: systeemtaal, systeemthema, kleur, systeemlettertype, geluiden en trillingen aan, herinneringen en toegangsscherm uit. Je gebedsgeschiedenis, voortgang en prestaties blijven bewaard.",
+            "sv": "Alla språk: systemspråket, systemtema, färg, systemtypsnitt, ljud och vibrationer på, påminnelser och låsskärm av. Din bönehistorik, dina framsteg och utmärkelser behålls.",
+            "hr": "Svi jezici: jezik sustava, sustavska tema, u boji, sustavski font, zvukovi i vibracija uključeni, podsjetnici i zaključani zaslon isključeni. Povijest molitava, napredak i postignuća ostaju sačuvani.",
+            "tr": "Tüm diller: sistem dili, sistem teması, renkli, sistem yazı tipi, sesler ve titreşim açık, hatırlatıcılar ve kilit ekranı kapalı. Dua geçmişin, ilerlemen ve başarıların korunur."
         ]
         t["ui_default_language"] = [
             "pl": "Przywróć język domyślny",
@@ -596,18 +612,18 @@ enum Extras {
             "tr": "Varsayılan dili geri yükle"
         ]
         t["ui_default_language_question"] = [
-            "pl": "Zmienić wszystkie języki na angielski?",
-            "en": "Change all languages to English?",
-            "la": "Omnesne linguas in Anglicam mutare?",
-            "de": "Alle Sprachen auf Englisch umstellen?",
-            "fr": "Passer toutes les langues en anglais ?",
-            "it": "Impostare tutte le lingue in inglese?",
-            "es": "¿Cambiar todos los idiomas a inglés?",
-            "pt": "Mudar todos os idiomas para inglês?",
-            "nl": "Alle talen naar Engels wijzigen?",
-            "sv": "Byta alla språk till engelska?",
-            "hr": "Promijeniti sve jezike na engleski?",
-            "tr": "Tüm diller İngilizceye çevrilsin mi?"
+            "pl": "Zmienić wszystkie języki na język systemu?",
+            "en": "Change all languages to the system language?",
+            "la": "Omnesne linguas in linguam systematis mutare?",
+            "de": "Alle Sprachen auf die Systemsprache umstellen?",
+            "fr": "Passer toutes les langues à la langue du système ?",
+            "it": "Impostare tutte le lingue sulla lingua di sistema?",
+            "es": "¿Cambiar todos los idiomas al idioma del sistema?",
+            "pt": "Mudar todos os idiomas para o idioma do sistema?",
+            "nl": "Alle talen naar de systeemtaal wijzigen?",
+            "sv": "Byta alla språk till systemspråket?",
+            "hr": "Promijeniti sve jezike na jezik sustava?",
+            "tr": "Tüm diller sistem diline çevrilsin mi?"
         ]
         t["ui_font_expanded"] = [
             "pl": "Szeroka",
@@ -1414,18 +1430,18 @@ enum Extras {
                        "it": "App", "es": "Aplicación", "pt": "Aplicativo", "nl": "App", "sv": "App",
                        "hr": "Aplikacija", "tr": "Uygulama"]
         t["ui_defaults_hint"] = [
-            "pl": "Język domyślny: angielski – dla aplikacji i wszystkich modlitw.",
-            "en": "Default language: English – for the app and all prayers.",
-            "la": "Lingua praedefinita: Anglica – applicationi et omnibus orationibus.",
-            "de": "Standardsprache: Englisch – für die App und alle Gebete.",
-            "fr": "Langue par défaut : anglais – pour l’app et toutes les prières.",
-            "it": "Lingua predefinita: inglese – per l’app e tutte le preghiere.",
-            "es": "Idioma predeterminado: inglés – para la app y todas las oraciones.",
-            "pt": "Idioma padrão: inglês – para o app e todas as orações.",
-            "nl": "Standaardtaal: Engels – voor de app en alle gebeden.",
-            "sv": "Standardspråk: engelska – för appen och alla böner.",
-            "hr": "Zadani jezik: engleski – za aplikaciju i sve molitve.",
-            "tr": "Varsayılan dil: İngilizce – uygulama ve tüm dualar için."
+            "pl": "Język domyślny: język systemu (angielski, jeśli aplikacja go nie obsługuje) – dla aplikacji i wszystkich modlitw. Jest na górze listy, pod nagłówkiem „Systemowy”.",
+            "en": "Default language: the system language (English if the app doesn’t support it) – for the app and all prayers. It is at the top of the list, under “System”.",
+            "la": "Lingua praedefinita: lingua systematis (Anglica, si applicatio eam non habet) – applicationi et omnibus orationibus. In summo indice est, sub titulo «Systematis».",
+            "de": "Standardsprache: die Systemsprache (Englisch, falls die App sie nicht unterstützt) – für die App und alle Gebete. Sie steht ganz oben in der Liste, unter „System“.",
+            "fr": "Langue par défaut : la langue du système (l’anglais si l’app ne la prend pas en charge) – pour l’app et toutes les prières. Elle est en haut de la liste, sous « Système ».",
+            "it": "Lingua predefinita: la lingua di sistema (inglese se l’app non la supporta) – per l’app e tutte le preghiere. È in cima alla lista, sotto «Sistema».",
+            "es": "Idioma predeterminado: el idioma del sistema (inglés si la app no lo admite) – para la app y todas las oraciones. Aparece arriba en la lista, bajo «Sistema».",
+            "pt": "Idioma padrão: o idioma do sistema (inglês se o app não o suportar) – para o app e todas as orações. Aparece no topo da lista, em «Sistema».",
+            "nl": "Standaardtaal: de systeemtaal (Engels als de app die niet ondersteunt) – voor de app en alle gebeden. Ze staat bovenaan de lijst, onder ‘Systeem’.",
+            "sv": "Standardspråk: systemspråket (engelska om appen inte stöder det) – för appen och alla böner. Det står överst i listan, under ”System”.",
+            "hr": "Zadani jezik: jezik sustava (engleski ako ga aplikacija ne podržava) – za aplikaciju i sve molitve. Nalazi se na vrhu popisa, pod „Sustav”.",
+            "tr": "Varsayılan dil: sistem dili (uygulama desteklemiyorsa İngilizce) – uygulama ve tüm dualar için. Listenin en üstünde, “Sistem” başlığı altında yer alır."
         ]
 
         // History and notifications – 12 languages
@@ -1703,18 +1719,18 @@ enum Extras {
             "tr": "Fabrika ayarları"
         ]
         t["guide_settings_b"] = [
-            "pl": "Na dole ustawień przycisk „Przywróć ustawienia fabryczne” przywraca wszystko jak po instalacji: wszystkie języki angielski, motyw systemowy, kolorowe kolory, czcionkę systemową, włączone dźwięki i wibracje oraz wyłączone przypomnienia i ekran blokady. Historia modlitw, postęp i osiągnięcia zostają nietknięte.",
-            "en": "At the bottom of settings, “Restore factory settings” puts everything back as after installing: all languages English, system theme, color, system font, sounds and haptics on, reminders and Lock Screen off. Your prayer history, progress and achievements stay untouched.",
-            "la": "In imo optionum globulus «Optiones primigenias restitue» omnia ut post installationem reponit: omnes linguas Anglicas, thema systematis, colorata, typum litterarum systematis, sonos et vibrationes accensos, admonitiones et paginam clausam exstinctas. Historia orationum, progressus et praemia intacta manent.",
-            "de": "Unten in den Einstellungen setzt „Werkseinstellungen wiederherstellen“ alles wie nach der Installation zurück: alle Sprachen Englisch, System-Thema, farbig, Systemschrift, Töne und Vibration an, Erinnerungen und Sperrbildschirm aus. Gebetsverlauf, Fortschritt und Erfolge bleiben unberührt.",
-            "fr": "En bas des réglages, « Restaurer les réglages d’usine » remet tout comme après l’installation : toutes les langues en anglais, thème du système, couleur, police du système, sons et vibrations activés, rappels et écran verrouillé désactivés. L’historique de prière, la progression et les succès restent intacts.",
-            "it": "In fondo alle impostazioni, «Ripristina le impostazioni di fabbrica» riporta tutto come dopo l’installazione: tutte le lingue in inglese, tema di sistema, a colori, carattere di sistema, suoni e vibrazioni attivi, promemoria e schermata di blocco disattivati. Cronologia, progressi e traguardi restano intatti.",
-            "es": "Al final de los ajustes, «Restaurar los ajustes de fábrica» deja todo como tras la instalación: todos los idiomas en inglés, tema del sistema, en color, fuente del sistema, sonidos y vibración activados, recordatorios y pantalla bloqueada desactivados. El historial, el progreso y los logros quedan intactos.",
-            "pt": "No fim dos ajustes, «Restaurar os ajustes de fábrica» deixa tudo como após a instalação: todos os idiomas em inglês, tema do sistema, coloridas, fonte do sistema, sons e vibração ligados, lembretes e tela bloqueada desligados. O histórico, o progresso e as conquistas ficam intactos.",
-            "nl": "Onderaan de instellingen zet ‘Fabrieksinstellingen herstellen’ alles terug zoals na de installatie: alle talen Engels, systeemthema, kleur, systeemlettertype, geluiden en trillingen aan, herinneringen en toegangsscherm uit. Je geschiedenis, voortgang en prestaties blijven onaangeroerd.",
-            "sv": "Längst ned i inställningarna återställer ”Återställ fabriksinställningar” allt som efter installationen: alla språk engelska, systemtema, färg, systemtypsnitt, ljud och vibrationer på, påminnelser och låsskärm av. Bönehistorik, framsteg och utmärkelser lämnas orörda.",
-            "hr": "Na dnu postavki gumb „Vrati tvorničke postavke” vraća sve kao nakon instalacije: svi jezici engleski, sustavska tema, u boji, sustavski font, zvukovi i vibracija uključeni, podsjetnici i zaključani zaslon isključeni. Povijest molitava, napredak i postignuća ostaju netaknuti.",
-            "tr": "Ayarların en altındaki “Fabrika ayarlarına dön” her şeyi kurulumdan sonraki haline getirir: tüm diller İngilizce, sistem teması, renkli, sistem yazı tipi, sesler ve titreşim açık, hatırlatıcılar ve kilit ekranı kapalı. Dua geçmişin, ilerlemen ve başarıların dokunulmadan kalır."
+            "pl": "Na dole ustawień przycisk „Przywróć ustawienia fabryczne” przywraca wszystko jak po instalacji: wszędzie język systemu, motyw systemowy, kolorowe kolory, czcionkę systemową, włączone dźwięki i wibracje oraz wyłączone przypomnienia i ekran blokady. Historia modlitw, postęp i osiągnięcia zostają nietknięte.",
+            "en": "At the bottom of settings, “Restore factory settings” puts everything back as after installing: the system language everywhere, system theme, color, system font, sounds and haptics on, reminders and Lock Screen off. Your prayer history, progress and achievements stay untouched.",
+            "la": "In imo optionum globulus «Optiones primigenias restitue» omnia ut post installationem reponit: linguam systematis ubique, thema systematis, colorata, typum litterarum systematis, sonos et vibrationes accensos, admonitiones et paginam clausam exstinctas. Historia orationum, progressus et praemia intacta manent.",
+            "de": "Unten in den Einstellungen setzt „Werkseinstellungen wiederherstellen“ alles wie nach der Installation zurück: überall die Systemsprache, System-Thema, farbig, Systemschrift, Töne und Vibration an, Erinnerungen und Sperrbildschirm aus. Gebetsverlauf, Fortschritt und Erfolge bleiben unberührt.",
+            "fr": "En bas des réglages, « Restaurer les réglages d’usine » remet tout comme après l’installation : la langue du système partout, thème du système, couleur, police du système, sons et vibrations activés, rappels et écran verrouillé désactivés. L’historique de prière, la progression et les succès restent intacts.",
+            "it": "In fondo alle impostazioni, «Ripristina le impostazioni di fabbrica» riporta tutto come dopo l’installazione: la lingua di sistema ovunque, tema di sistema, a colori, carattere di sistema, suoni e vibrazioni attivi, promemoria e schermata di blocco disattivati. Cronologia, progressi e traguardi restano intatti.",
+            "es": "Al final de los ajustes, «Restaurar los ajustes de fábrica» deja todo como tras la instalación: el idioma del sistema en todo, tema del sistema, en color, fuente del sistema, sonidos y vibración activados, recordatorios y pantalla bloqueada desactivados. El historial, el progreso y los logros quedan intactos.",
+            "pt": "No fim dos ajustes, «Restaurar os ajustes de fábrica» deixa tudo como após a instalação: o idioma do sistema em tudo, tema do sistema, coloridas, fonte do sistema, sons e vibração ligados, lembretes e tela bloqueada desligados. O histórico, o progresso e as conquistas ficam intactos.",
+            "nl": "Onderaan de instellingen zet ‘Fabrieksinstellingen herstellen’ alles terug zoals na de installatie: overal de systeemtaal, systeemthema, kleur, systeemlettertype, geluiden en trillingen aan, herinneringen en toegangsscherm uit. Je geschiedenis, voortgang en prestaties blijven onaangeroerd.",
+            "sv": "Längst ned i inställningarna återställer ”Återställ fabriksinställningar” allt som efter installationen: systemspråket överallt, systemtema, färg, systemtypsnitt, ljud och vibrationer på, påminnelser och låsskärm av. Bönehistorik, framsteg och utmärkelser lämnas orörda.",
+            "hr": "Na dnu postavki gumb „Vrati tvorničke postavke” vraća sve kao nakon instalacije: jezik sustava posvuda, sustavska tema, u boji, sustavski font, zvukovi i vibracija uključeni, podsjetnici i zaključani zaslon isključeni. Povijest molitava, napredak i postignuća ostaju netaknuti.",
+            "tr": "Ayarların en altındaki “Fabrika ayarlarına dön” her şeyi kurulumdan sonraki haline getirir: her yerde sistem dili, sistem teması, renkli, sistem yazı tipi, sesler ve titreşim açık, hatırlatıcılar ve kilit ekranı kapalı. Dua geçmişin, ilerlemen ve başarıların dokunulmadan kalır."
         ]
         t["guide_chaplet_t"] = [
             "pl": "Koronka do Miłosierdzia Bożego",
@@ -1843,18 +1859,18 @@ enum Extras {
             "tr": "Diller"
         ]
         t["guide_languages_b"] = [
-            "pl": "Globus na ekranie głównym zmienia naraz wszystkie języki. W ustawieniach wybierzesz osobno język aplikacji, różańca, nowenny i koronki. Wybór zostaje po ponownym uruchomieniu. „Ustawienia domyślne” przywracają angielski.",
-            "en": "The globe on the home screen changes all languages at once. In settings you can choose the language of the app, the rosary, the novena and the chaplet separately. Your choice stays after restarting. “Defaults” brings back English.",
-            "la": "Globus in pagina prima omnes linguas simul mutat. In optionibus separatim eligis linguam applicationis, rosarii, novenae et coronae. Electio post iteratam initiationem manet. «Praedefinita» linguam Anglicam restituit.",
-            "de": "Der Globus auf dem Startbildschirm ändert alle Sprachen auf einmal. In den Einstellungen wählst du die Sprache der App, des Rosenkranzes, der Novene und des Barmherzigkeitsrosenkranzes getrennt. Die Auswahl bleibt nach dem Neustart erhalten. „Standard“ stellt Englisch wieder her.",
-            "fr": "Le globe de l’écran d’accueil change toutes les langues en une fois. Dans les réglages, tu choisis séparément la langue de l’app, du rosaire, de la neuvaine et du chapelet. Ton choix est conservé après redémarrage. « Par défaut » remet l’anglais.",
-            "it": "Il globo nella schermata iniziale cambia tutte le lingue in una volta. Nelle impostazioni scegli separatamente la lingua dell’app, del rosario, della novena e della coroncina. La scelta resta anche dopo il riavvio. «Predefiniti» ripristina l’inglese.",
-            "es": "El globo de la pantalla de inicio cambia todos los idiomas a la vez. En los ajustes eliges por separado el idioma de la app, del rosario, de la novena y de la coronilla. La elección se mantiene al reiniciar. «Predeterminados» vuelve al inglés.",
-            "pt": "O globo da tela inicial muda todos os idiomas de uma vez. Nos ajustes você escolhe separadamente o idioma do app, do rosário, da novena e do terço. A escolha continua após reiniciar. «Padrões» volta ao inglês.",
-            "nl": "De wereldbol op het startscherm wijzigt alle talen in één keer. In de instellingen kies je apart de taal van de app, de rozenkrans, de noveen en de rozenkrans van de barmhartigheid. Je keuze blijft na herstarten. ‘Standaard’ zet alles terug op Engels.",
-            "sv": "Jordgloben på startskärmen ändrar alla språk på en gång. I inställningarna väljer du separat språk för appen, rosenkransen, novenan och barmhärtighetens rosenkrans. Valet sparas efter omstart. ”Standard” återställer engelska.",
-            "hr": "Globus na početnom zaslonu odjednom mijenja sve jezike. U postavkama zasebno biraš jezik aplikacije, krunice, devetnice i krunice milosrđa. Izbor ostaje i nakon ponovnog pokretanja. „Zadano” vraća engleski.",
-            "tr": "Ana ekrandaki küre tüm dilleri tek seferde değiştirir. Ayarlarda uygulama, tesbih, novena ve merhamet tespih duası dilini ayrı ayrı seçersin. Seçimin yeniden başlatınca da kalır. “Varsayılanlar” İngilizceye döndürür."
+            "pl": "Globus na ekranie głównym zmienia naraz wszystkie języki. W ustawieniach wybierzesz osobno język aplikacji, różańca, nowenny i koronki. Wybór zostaje po ponownym uruchomieniu. Domyślnie aplikacja używa języka systemu – na górze listy, pod nagłówkiem „Systemowy” – a jeśli go nie obsługuje, angielskiego. Wybranie języka systemu sprawia, że aplikacja znów podąża za telefonem, tak jak motyw systemowy. „Przywróć język domyślny” ustawia go wszędzie.",
+            "en": "The globe on the home screen changes all languages at once. In settings you can choose the language of the app, the rosary, the novena and the chaplet separately. Your choice stays after restarting. By default the app uses the system language – at the top of the list, under “System” – or English if the app doesn’t support it. Choosing the system language makes the app follow the phone again, like the system theme. “Restore default language” brings it back everywhere.",
+            "la": "Globus in pagina prima omnes linguas simul mutat. In optionibus separatim eligis linguam applicationis, rosarii, novenae et coronae. Electio post iteratam initiationem manet. Ex praedefinito applicatio lingua systematis utitur – in summo indice, sub titulo «Systematis» – aut Anglica, si eam non habet. Lingua systematis electa, applicatio iterum telephonum sequitur, sicut thema systematis. «Linguam praedefinitam restitue» eam ubique reponit.",
+            "de": "Der Globus auf dem Startbildschirm ändert alle Sprachen auf einmal. In den Einstellungen wählst du die Sprache der App, des Rosenkranzes, der Novene und des Barmherzigkeitsrosenkranzes getrennt. Die Auswahl bleibt nach dem Neustart erhalten. Standardmäßig nutzt die App die Systemsprache – ganz oben in der Liste, unter „System“ – oder Englisch, wenn sie diese nicht unterstützt. Wählst du die Systemsprache, folgt die App wieder dem iPhone, wie beim System-Thema. „Standardsprache wiederherstellen“ stellt sie überall wieder her.",
+            "fr": "Le globe de l’écran d’accueil change toutes les langues en une fois. Dans les réglages, tu choisis séparément la langue de l’app, du rosaire, de la neuvaine et du chapelet. Ton choix est conservé après redémarrage. Par défaut, l’app utilise la langue du système – en haut de la liste, sous « Système » – ou l’anglais si elle ne la prend pas en charge. En choisissant la langue du système, l’app suit de nouveau le téléphone, comme avec le thème du système. « Rétablir la langue par défaut » la remet partout.",
+            "it": "Il globo nella schermata iniziale cambia tutte le lingue in una volta. Nelle impostazioni scegli separatamente la lingua dell’app, del rosario, della novena e della coroncina. La scelta resta anche dopo il riavvio. Di norma l’app usa la lingua di sistema – in cima alla lista, sotto «Sistema» – oppure l’inglese se non la supporta. Scegliendo la lingua di sistema, l’app torna a seguire il telefono, come con il tema di sistema. «Ripristina la lingua predefinita» la reimposta ovunque.",
+            "es": "El globo de la pantalla de inicio cambia todos los idiomas a la vez. En los ajustes eliges por separado el idioma de la app, del rosario, de la novena y de la coronilla. La elección se mantiene al reiniciar. Por defecto, la app usa el idioma del sistema – arriba en la lista, bajo «Sistema» – o el inglés si no lo admite. Al elegir el idioma del sistema, la app vuelve a seguir al teléfono, como con el tema del sistema. «Restaurar el idioma predeterminado» lo vuelve a poner en todo.",
+            "pt": "O globo da tela inicial muda todos os idiomas de uma vez. Nos ajustes você escolhe separadamente o idioma do app, do rosário, da novena e do terço. A escolha continua após reiniciar. Por padrão, o app usa o idioma do sistema – no topo da lista, em «Sistema» – ou o inglês, se não o suportar. Ao escolher o idioma do sistema, o app volta a seguir o telefone, como no tema do sistema. «Restaurar o idioma padrão» o coloca de volta em tudo.",
+            "nl": "De wereldbol op het startscherm wijzigt alle talen in één keer. In de instellingen kies je apart de taal van de app, de rozenkrans, de noveen en de rozenkrans van de barmhartigheid. Je keuze blijft na herstarten. Standaard gebruikt de app de systeemtaal – bovenaan de lijst, onder ‘Systeem’ – of Engels als de app die niet ondersteunt. Kies je de systeemtaal, dan volgt de app weer je telefoon, net als bij het systeemthema. ‘Standaardtaal herstellen’ zet die overal terug.",
+            "sv": "Jordgloben på startskärmen ändrar alla språk på en gång. I inställningarna väljer du separat språk för appen, rosenkransen, novenan och barmhärtighetens rosenkrans. Valet sparas efter omstart. Som standard använder appen systemspråket – överst i listan, under ”System” – eller engelska om appen inte stöder det. Väljer du systemspråket följer appen telefonen igen, som med systemtemat. ”Återställ standardspråk” sätter tillbaka det överallt.",
+            "hr": "Globus na početnom zaslonu odjednom mijenja sve jezike. U postavkama zasebno biraš jezik aplikacije, krunice, devetnice i krunice milosrđa. Izbor ostaje i nakon ponovnog pokretanja. Zadano aplikacija koristi jezik sustava – na vrhu popisa, pod „Sustav” – ili engleski ako ga ne podržava. Odabirom jezika sustava aplikacija ponovno prati telefon, kao i kod sustavske teme. „Vrati zadani jezik” vraća ga posvuda.",
+            "tr": "Ana ekrandaki küre tüm dilleri tek seferde değiştirir. Ayarlarda uygulama, tesbih, novena ve merhamet tespih duası dilini ayrı ayrı seçersin. Seçimin yeniden başlatınca da kalır. Uygulama varsayılan olarak sistem dilini kullanır – listenin en üstünde, “Sistem” başlığı altında – desteklemiyorsa İngilizceyi. Sistem dilini seçtiğinde uygulama, sistem temasında olduğu gibi yeniden telefonu izler. “Varsayılan dili geri yükle” onu her yerde geri getirir."
         ]
         t["guide_appearance_t"] = [
             "pl": "Wygląd",
@@ -1871,18 +1887,18 @@ enum Extras {
             "tr": "Görünüm"
         ]
         t["guide_appearance_b"] = [
-            "pl": "W ustawieniach, w sekcji „Motyw”, wybierzesz wygląd jasny, ciemny albo systemowy – zgodny z ustawieniem telefonu – oraz kolory: kolorowe, odcienie szarości lub odcienie piasku (brązy i kremy). Czcionkę – systemową, szeryfową, zaokrągloną, wąską, szeroką lub maszynową – wybierzesz w sekcji „Czcionka”; po rozwinięciu listy każda opcja jest pokazana na przykładzie modlitwy.",
-            "en": "In settings, under “Theme”, you can choose a light or dark appearance, or the system one that follows your phone, and the colors: color, grayscale or sand (browns and creams). Under “Font” you can choose the system, serif, rounded, condensed, expanded or monospaced font; when the list is open, each option is shown with a sample of a prayer.",
-            "la": "In optionibus, sub «Thema», speciem claram, obscuram aut systematis eligis, quae telephonum tuum sequitur, et colores: coloratos, gradus cinerei aut colores arenae. Sub «Typus litterarum» typum systematis, cum apicibus, rotundum, angustum, latum vel machinalem eligis; indice aperto quisque exemplo orationis ostenditur.",
-            "de": "In den Einstellungen wählst du unter „Thema“ ein helles oder dunkles Erscheinungsbild oder das des Systems, das deinem Telefon folgt, und die Farben: farbig, Graustufen oder Sandtöne (Braun- und Cremetöne). Unter „Schrift“ wählst du die System-, Serifen-, abgerundete, schmale, breite oder Schreibmaschinenschrift; in der geöffneten Liste wird jede an einem Gebetsbeispiel gezeigt.",
-            "fr": "Dans les réglages, sous « Thème », tu choisis une apparence claire, sombre ou celle du système, qui suit ton téléphone, ainsi que les couleurs : couleur, niveaux de gris ou tons sable (bruns et crèmes). Sous « Police », tu choisis la police du système, avec empattements, arrondie, étroite, large ou machine à écrire ; liste ouverte, chacune est montrée avec un extrait de prière.",
-            "it": "Nelle impostazioni, in «Tema», scegli un aspetto chiaro, scuro o quello di sistema, che segue il telefono, e i colori: a colori, scala di grigi o toni sabbia (marroni e crema). In «Carattere» scegli il carattere di sistema, graziato, arrotondato, stretto, largo o da macchina da scrivere; con l’elenco aperto ognuno è mostrato con un esempio di preghiera.",
-            "es": "En los ajustes, en «Tema», eliges una apariencia clara, oscura o la del sistema, que sigue a tu teléfono, y los colores: en color, escala de grises o tonos arena (marrones y cremas). En «Fuente» eliges la fuente del sistema, con serifa, redondeada, estrecha, ancha o de máquina de escribir; con la lista abierta, cada una se muestra con un ejemplo de oración.",
-            "pt": "Nos ajustes, em «Tema», você escolhe uma aparência clara, escura ou a do sistema, que acompanha o telefone, e as cores: coloridas, tons de cinza ou tons de areia (marrons e cremes). Em «Fonte» você escolhe a fonte do sistema, serifada, arredondada, estreita, larga ou de máquina de escrever; com a lista aberta, cada uma aparece com um exemplo de oração.",
-            "nl": "In de instellingen kies je bij ‘Thema’ een lichte of donkere weergave, of die van het systeem, die je telefoon volgt, en de kleuren: kleur, grijstinten of zandtinten (bruin en crème). Bij ‘Lettertype’ kies je het systeem-, schreef-, afgeronde, smalle, brede of typemachinelettertype; in de geopende lijst zie je elk met een voorbeeld van een gebed.",
-            "sv": "I inställningarna under ”Tema” väljer du ljust eller mörkt utseende, eller systemets som följer telefonen, och färgerna: färg, gråskala eller sandtoner (bruna och krämiga toner). Under ”Typsnitt” väljer du system-, seriff-, rundat, smalt, brett eller skrivmaskinstypsnitt; i den öppna listan visas vart och ett med ett exempel på en bön.",
-            "hr": "U postavkama, pod „Tema”, biraš svijetli ili tamni izgled ili sustavski, koji prati telefon, te boje: u boji, nijanse sive ili nijanse pijeska (smeđe i krem). Pod „Font” biraš sustavski, serifni, zaobljeni, uski, široki ili font pisaćeg stroja; u otvorenom popisu svaki je prikazan na primjeru molitve.",
-            "tr": "Ayarlarda “Tema” altında açık, koyu ya da telefonunu izleyen sistem görünümünü ve renkleri seçersin: renkli, gri tonlamalı ya da kum tonları (kahverengi ve krem). “Yazı tipi” altında sistem, tırnaklı, yuvarlak, dar, geniş ya da daktilo yazı tipini seçersin; liste açıkken her biri bir dua örneğiyle gösterilir."
+            "pl": "W ustawieniach, w sekcji „Motyw”, wybierzesz wygląd jasny, ciemny albo systemowy – zgodny z ustawieniem telefonu – oraz kolory: kolorowe, odcienie szarości lub odcienie piasku (brązy i kremy). Czcionkę – systemową, szeryfową, zaokrągloną, wąską, szeroką lub maszynową – wybierzesz w sekcji „Czcionka”; po rozwinięciu listy każda opcja jest pokazana na przykładzie modlitwy. Ikona aplikacji też podąża za motywem: przy „Systemowy” zmienia się razem z telefonem, przy „Jasny” jest jasna, a przy „Ciemny” ciemna (iOS potwierdza zmianę ikony komunikatem).",
+            "en": "In settings, under “Theme”, you can choose a light or dark appearance, or the system one that follows your phone, and the colors: color, grayscale or sand (browns and creams). Under “Font” you can choose the system, serif, rounded, condensed, expanded or monospaced font; when the list is open, each option is shown with a sample of a prayer. The app icon follows the theme too: with “System” it changes with your phone, with “Light” it is light and with “Dark” it is dark (iOS confirms an icon change with a message).",
+            "la": "In optionibus, sub «Thema», speciem claram, obscuram aut systematis eligis, quae telephonum tuum sequitur, et colores: coloratos, gradus cinerei aut colores arenae. Sub «Typus litterarum» typum systematis, cum apicibus, rotundum, angustum, latum vel machinalem eligis; indice aperto quisque exemplo orationis ostenditur. Icon applicationis quoque thema sequitur: cum «Systematis» cum telephono mutatur, cum «Clarus» clara est, cum «Obscurus» obscura (iOS mutationem iconis nuntio confirmat).",
+            "de": "In den Einstellungen wählst du unter „Thema“ ein helles oder dunkles Erscheinungsbild oder das des Systems, das deinem Telefon folgt, und die Farben: farbig, Graustufen oder Sandtöne (Braun- und Cremetöne). Unter „Schrift“ wählst du die System-, Serifen-, abgerundete, schmale, breite oder Schreibmaschinenschrift; in der geöffneten Liste wird jede an einem Gebetsbeispiel gezeigt. Auch das App-Symbol folgt dem Thema: bei „System“ wechselt es mit dem iPhone, bei „Hell“ ist es hell und bei „Dunkel“ dunkel (iOS bestätigt den Wechsel mit einer Meldung).",
+            "fr": "Dans les réglages, sous « Thème », tu choisis une apparence claire, sombre ou celle du système, qui suit ton téléphone, ainsi que les couleurs : couleur, niveaux de gris ou tons sable (bruns et crèmes). Sous « Police », tu choisis la police du système, avec empattements, arrondie, étroite, large ou machine à écrire ; liste ouverte, chacune est montrée avec un extrait de prière. L’icône de l’app suit aussi le thème : avec « Système » elle change avec le téléphone, avec « Clair » elle est claire et avec « Sombre » elle est sombre (iOS confirme le changement d’icône par un message).",
+            "it": "Nelle impostazioni, in «Tema», scegli un aspetto chiaro, scuro o quello di sistema, che segue il telefono, e i colori: a colori, scala di grigi o toni sabbia (marroni e crema). In «Carattere» scegli il carattere di sistema, graziato, arrotondato, stretto, largo o da macchina da scrivere; con l’elenco aperto ognuno è mostrato con un esempio di preghiera. Anche l’icona dell’app segue il tema: con «Sistema» cambia insieme al telefono, con «Chiaro» è chiara e con «Scuro» è scura (iOS conferma il cambio di icona con un messaggio).",
+            "es": "En los ajustes, en «Tema», eliges una apariencia clara, oscura o la del sistema, que sigue a tu teléfono, y los colores: en color, escala de grises o tonos arena (marrones y cremas). En «Fuente» eliges la fuente del sistema, con serifa, redondeada, estrecha, ancha o de máquina de escribir; con la lista abierta, cada una se muestra con un ejemplo de oración. El icono de la app también sigue el tema: con «Sistema» cambia con el teléfono, con «Claro» es claro y con «Oscuro» es oscuro (iOS confirma el cambio de icono con un mensaje).",
+            "pt": "Nos ajustes, em «Tema», você escolhe uma aparência clara, escura ou a do sistema, que acompanha o telefone, e as cores: coloridas, tons de cinza ou tons de areia (marrons e cremes). Em «Fonte» você escolhe a fonte do sistema, serifada, arredondada, estreita, larga ou de máquina de escrever; com a lista aberta, cada uma aparece com um exemplo de oração. O ícone do app também acompanha o tema: com «Sistema» muda junto com o telefone, com «Claro» fica claro e com «Escuro» fica escuro (o iOS confirma a troca de ícone com uma mensagem).",
+            "nl": "In de instellingen kies je bij ‘Thema’ een lichte of donkere weergave, of die van het systeem, die je telefoon volgt, en de kleuren: kleur, grijstinten of zandtinten (bruin en crème). Bij ‘Lettertype’ kies je het systeem-, schreef-, afgeronde, smalle, brede of typemachinelettertype; in de geopende lijst zie je elk met een voorbeeld van een gebed. Ook het app-symbool volgt het thema: bij ‘Systeem’ wisselt het mee met je telefoon, bij ‘Licht’ is het licht en bij ‘Donker’ donker (iOS bevestigt de wijziging met een melding).",
+            "sv": "I inställningarna under ”Tema” väljer du ljust eller mörkt utseende, eller systemets som följer telefonen, och färgerna: färg, gråskala eller sandtoner (bruna och krämiga toner). Under ”Typsnitt” väljer du system-, seriff-, rundat, smalt, brett eller skrivmaskinstypsnitt; i den öppna listan visas vart och ett med ett exempel på en bön. Även appsymbolen följer temat: med ”System” byts den med telefonen, med ”Ljust” är den ljus och med ”Mörkt” mörk (iOS bekräftar bytet med ett meddelande).",
+            "hr": "U postavkama, pod „Tema”, biraš svijetli ili tamni izgled ili sustavski, koji prati telefon, te boje: u boji, nijanse sive ili nijanse pijeska (smeđe i krem). Pod „Font” biraš sustavski, serifni, zaobljeni, uski, široki ili font pisaćeg stroja; u otvorenom popisu svaki je prikazan na primjeru molitve. I ikona aplikacije prati temu: uz „Sustav” mijenja se s telefonom, uz „Svijetlo” je svijetla, a uz „Tamno” tamna (iOS potvrđuje promjenu ikone porukom).",
+            "tr": "Ayarlarda “Tema” altında açık, koyu ya da telefonunu izleyen sistem görünümünü ve renkleri seçersin: renkli, gri tonlamalı ya da kum tonları (kahverengi ve krem). “Yazı tipi” altında sistem, tırnaklı, yuvarlak, dar, geniş ya da daktilo yazı tipini seçersin; liste açıkken her biri bir dua örneğiyle gösterilir. Uygulama simgesi de temayı izler: “Sistem”de telefonla birlikte değişir, “Açık”ta açık, “Koyu”da koyu olur (iOS simge değişikliğini bir mesajla onaylar)."
         ]
         t["guide_sounds_t"] = [
             "pl": "Dźwięki i wibracje",
