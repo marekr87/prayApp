@@ -2,7 +2,11 @@ package marekr.pray
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.LocaleList
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import kotlinx.serialization.json.Json
 import java.time.LocalDate
@@ -31,6 +35,23 @@ enum class AppLanguage(val code: String, val nativeName: String) {
 
     companion object {
         fun fromRaw(raw: String?): AppLanguage? = entries.firstOrNull { it.rawValue == raw }
+
+        /** The first supported language from the phone settings (English when none is supported) */
+        fun fromSystem(tags: List<String> = systemLanguageTags()): AppLanguage {
+            for (tag in tags) {
+                val code = Locale.forLanguageTag(tag).language
+                entries.firstOrNull { it.code == code }?.let { return it }
+            }
+            return ENGLISH
+        }
+
+        /** Order of the language lists: the system language first (under "System"), then the rest */
+        fun ordered(system: AppLanguage = fromSystem()): List<AppLanguage> = listOf(system) + entries.filter { it != system }
+
+        private fun systemLanguageTags(): List<String> {
+            val list = LocaleList.getDefault()
+            return (0 until list.size()).map { list[it].toLanguageTag() }
+        }
     }
 }
 
@@ -58,20 +79,44 @@ class Localizer(context: Context, private val prefs: SharedPreferences) {
     private val extras: Map<String, Map<String, String>> =
         readTable(context, "extras.json") + readTable(context, "extras_android.json")
 
+    /**
+     * The phone's language (English if the app does not have it), like the system theme.
+     * Compose state, so the lists redraw when it changes while the app is open.
+     */
+    var defaultLanguage by mutableStateOf(AppLanguage.fromSystem())
+        private set
+
+    /** Last selected languages. A domain without a stored choice follows the system language. */
     private val languages = mutableStateMapOf<LanguageDomain, AppLanguage>().apply {
         for (domain in LanguageDomain.entries) {
-            put(domain, AppLanguage.fromRaw(prefs.getString(domain.storageKey, null)) ?: DEFAULT_LANGUAGE)
+            put(domain, AppLanguage.fromRaw(prefs.getString(domain.storageKey, null)) ?: defaultLanguage)
         }
     }
 
     /** App language (interface, notifications, history) */
     val language: AppLanguage get() = language(LanguageDomain.APP)
 
-    fun language(domain: LanguageDomain): AppLanguage = languages[domain] ?: DEFAULT_LANGUAGE
+    fun language(domain: LanguageDomain): AppLanguage = languages[domain] ?: defaultLanguage
 
+    /** Choosing the system language removes the stored choice, so the domain follows the system again */
     fun select(language: AppLanguage, domain: LanguageDomain = LanguageDomain.APP) {
         languages[domain] = language
-        prefs.edit { putString(domain.storageKey, language.rawValue) }
+        prefs.edit {
+            if (language == defaultLanguage) remove(domain.storageKey) else putString(domain.storageKey, language.rawValue)
+        }
+    }
+
+    /**
+     * Reads the system language again (Android does not always restart the app after it changes)
+     * and moves the domains without a stored choice to it. Returns whether the app language changed.
+     */
+    fun refreshSystemLanguage(): Boolean {
+        val appBefore = language
+        defaultLanguage = AppLanguage.fromSystem()
+        for (domain in LanguageDomain.entries) {
+            if (!prefs.contains(domain.storageKey)) languages[domain] = defaultLanguage
+        }
+        return language != appBefore
     }
 
     /** One choice for the whole app and all prayers (the globe on the home screen) */
@@ -79,8 +124,8 @@ class Localizer(context: Context, private val prefs: SharedPreferences) {
         LanguageDomain.entries.forEach { select(language, it) }
     }
 
-    /** Defaults: everything in English */
-    fun resetLanguages() = selectAll(DEFAULT_LANGUAGE)
+    /** Defaults: everything follows the system language */
+    fun resetLanguages() = selectAll(defaultLanguage)
 
     /** Whether all areas use the same language */
     val usesSingleLanguage: Boolean get() = LanguageDomain.entries.map { language(it) }.toSet().size == 1
@@ -140,8 +185,6 @@ class Localizer(context: Context, private val prefs: SharedPreferences) {
         step.literalBody ?: string(step.bodyKey, session.domain)
 
     companion object {
-        val DEFAULT_LANGUAGE = AppLanguage.ENGLISH
-
         private val PRAYER_NAME_KEYS = setOf("text_rosary", "text_chaplet", "text_pompeian", "text_rose")
 
         /** Short connecting words that stay lowercase inside a name */

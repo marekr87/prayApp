@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The cross alone, for themed icons (Android 13+); same shape and place as in the full icon -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <group
+        android:translateX="256"
+        android:translateY="256"
+        android:scaleX="0.5"
+        android:scaleY="0.5">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M491,223 h42 a12,12 0 0 1 12,12 v128 h120 a12,12 0 0 1 12,12 v42 a12,12 0 0 1 -12,12 h-120 v359 a12,12 0 0 1 -12,12 h-42 a12,12 0 0 1 -12,-12 v-359 h-120 a12,12 0 0 1 -12,-12 v-42 a12,12 0 0 1 12,-12 h120 v-128 a12,12 0 0 1 12,-12 z" />
+    </group>
+</vector>

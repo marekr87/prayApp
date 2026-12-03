@@ -30,7 +30,7 @@ NOWENNA POMPEJAŃSKA
 
 12 JĘZYKÓW
 Polski, angielski, łaciński, niemiecki, francuski, włoski, hiszpański, portugalski, niderlandzki, szwedzki, chorwacki i turecki.
-Możesz wybrać osobny język dla aplikacji i dla każdej modlitwy – np. aplikacja po polsku, a różaniec po łacinie.
+Aplikacja startuje w języku telefonu (albo po angielsku, jeśli go nie obsługuje) i podąża za nim, tak jak motyw systemowy. Możesz też wybrać osobny język dla aplikacji i dla każdej modlitwy – np. aplikacja po polsku, a różaniec po łacinie.
 
 HISTORIA I OSIĄGNIĘCIA
 • Kalendarz dni modlitwy i licznik dni z rzędu
@@ -42,7 +42,7 @@ STWORZONA DO MODLITWY
 • Modlitwa na ekranie blokady: bieżąca modlitwa i przejście do następnej bez otwierania aplikacji
 • Delikatne dźwięki i wibracje: stuknięcie przy kolejnej modlitwie i dzwonek na początku i końcu dziesiątki
 • Codzienne przypomnienie oraz wieczorne – jeśli zaczęta modlitwa nie została dokończona
-• Jasny, ciemny lub systemowy motyw, trzy palety kolorów (Kolor, Szarości, Piasek) i wybór czcionki
+• Jasny, ciemny lub systemowy motyw – ikona aplikacji też za nim podąża – trzy palety kolorów (Kolor, Szarości, Piasek) i wybór czcionki
 • Bez reklam, bez konta i bez internetu. Historia modlitw zostaje na Twoim telefonie.
 
 ## Kategoria

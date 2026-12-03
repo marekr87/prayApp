@@ -322,8 +322,9 @@ private fun DayCard(
     }
 }
 
+/** Small grey title of a group of menu items, like a section header in an iOS menu */
 @Composable
-private fun MenuHeader(text: String) {
+fun MenuHeader(text: String) {
     Text(text, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
 }

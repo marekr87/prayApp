@@ -103,13 +103,15 @@ fun SettingsScreen(
             Group(loc.title("text_language"), footer = loc.string("ui_defaults_hint")) {
                 LanguageDomain.entries.forEachIndexed { index, domain ->
                     if (index > 0) RowDivider()
-                    ChoiceRow(loc.title(domain.titleKey), AppLanguage.entries, loc.language(domain), { it.nativeName }) {
+                    // The system language first, under "System"
+                    ChoiceRow(loc.title(domain.titleKey), AppLanguage.ordered(loc.defaultLanguage), loc.language(domain), { it.nativeName },
+                        firstHeader = loc.string("ui_appearance_system")) {
                         loc.select(it, domain)
                         if (domain == LanguageDomain.APP) reminders.reschedule()
                     }
                 }
                 RowDivider()
-                val allDefault = LanguageDomain.entries.all { loc.language(it) == Localizer.DEFAULT_LANGUAGE }
+                val allDefault = LanguageDomain.entries.all { loc.language(it) == loc.defaultLanguage }
                 ActionRow(loc.string("ui_default_language"), destructive = true, enabled = !allDefault) { confirmDefaults = true }
             }
 
@@ -288,7 +290,15 @@ private fun ActionRow(label: String, destructive: Boolean = false, enabled: Bool
 }
 
 @Composable
-private fun <T> ChoiceRow(label: String, options: List<T>, selected: T, title: (T) -> String, onSelect: (T) -> Unit) {
+private fun <T> ChoiceRow(
+    label: String,
+    options: List<T>,
+    selected: T,
+    title: (T) -> String,
+    /** A header above the first option, which is then set apart from the rest by a divider */
+    firstHeader: String? = null,
+    onSelect: (T) -> Unit,
+) {
     var open by remember { mutableStateOf(false) }
     Box {
         Row(Modifier.fillMaxWidth().clickable { open = true }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -296,7 +306,9 @@ private fun <T> ChoiceRow(label: String, options: List<T>, selected: T, title: (
             Text(title(selected), color = secondaryText())
         }
         PrayDropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.align(Alignment.CenterEnd)) {
-            options.forEach { option ->
+            options.forEachIndexed { index, option ->
+                if (firstHeader != null && index == 0) MenuHeader(firstHeader)
+                if (firstHeader != null && index == 1) HorizontalDivider()
                 DropdownMenuItem(
                     text = { Text(title(option)) },
                     trailingIcon = { if (option == selected) Icon(Icons.Filled.Check, contentDescription = null) },

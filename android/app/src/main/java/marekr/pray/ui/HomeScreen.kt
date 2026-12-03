@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.Workspaces
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -148,7 +149,10 @@ private fun LanguageMenu(loc: Localizer) {
             Text(loc.language.nativeName, color = MaterialTheme.colorScheme.onBackground)
         }
         PrayDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            AppLanguage.entries.forEach { language ->
+            // The system language first, under "System" (like the system theme), then the rest
+            AppLanguage.ordered(loc.defaultLanguage).forEachIndexed { index, language ->
+                if (index == 0) MenuHeader(loc.string("ui_appearance_system"))
+                if (index == 1) HorizontalDivider()
                 DropdownMenuItem(
                     text = { Text(language.nativeName) },
                     trailingIcon = {

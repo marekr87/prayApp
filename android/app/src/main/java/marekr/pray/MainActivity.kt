@@ -2,6 +2,7 @@ package marekr.pray
 
 import android.Manifest
 import android.content.Context
+import android.content.res.Configuration
 import android.content.pm.PackageManager
 import android.graphics.Color as AndroidColor
 import android.os.Build
@@ -52,6 +53,9 @@ import marekr.pray.ui.RoseMembersScreen
 import marekr.pray.ui.RoseScreen
 
 class MainActivity : ComponentActivity() {
+    private lateinit var loc: Localizer
+    private lateinit var settings: Settings
+
     /** Where the answer to the notification permission question goes */
     private var onPermission: ((Boolean) -> Unit)? = null
     private val permissionRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -62,10 +66,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("pray", Context.MODE_PRIVATE)
-        val loc = Localizer(applicationContext, prefs)
+        loc = Localizer(applicationContext, prefs)
         val app = AppState(prefs)
         val additions = RosaryAdditions(applicationContext, prefs)
-        val settings = Settings(prefs)
+        settings = Settings(prefs)
         // A leftover Lock Screen card from a prayer that is no longer open (the prayer screen shows it again)
         PrayerLockScreen.end(applicationContext)
         val reminders = ReminderControls(
@@ -89,8 +93,18 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // The system language may have changed while the app was in the background
+        loc.refreshSystemLanguage()
         // Refreshes the reminders (e.g. removes yesterday's unfinished prayer, sets the next rose change)
         Reminders.rescheduleAll(applicationContext)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // The Home Screen icon follows the theme. Switched only once the app is in the background:
+        // disabling the icon the app was opened with closes the app.
+        val systemDark = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        LauncherIcon.apply(applicationContext, settings.appearance, systemDark)
     }
 
     /** Asks for the notification permission (Android 13+); earlier versions allow notifications by default */

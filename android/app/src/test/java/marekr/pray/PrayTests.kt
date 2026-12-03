@@ -72,6 +72,23 @@ class ModelsTests {
         assertEquals(0, PrayerLog.streak(setOf(today.minusDays(2)), today))
     }
 
+    /** The default language is the first supported one from the phone settings, otherwise English */
+    @Test fun defaultLanguageFollowsSystem() {
+        assertEquals(AppLanguage.POLISH, AppLanguage.fromSystem(listOf("pl-PL")))
+        assertEquals(AppLanguage.PORTUGUESE, AppLanguage.fromSystem(listOf("pt-BR", "en-US")))
+        assertEquals(AppLanguage.GERMAN, AppLanguage.fromSystem(listOf("ja-JP", "de-DE")))
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.fromSystem(listOf("ja-JP")))
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.fromSystem(emptyList()))
+    }
+
+    /** The system language comes first in the lists, every language exactly once */
+    @Test fun systemLanguageIsFirst() {
+        val ordered = AppLanguage.ordered(AppLanguage.GERMAN)
+        assertEquals(AppLanguage.GERMAN, ordered.first())
+        assertEquals(AppLanguage.entries.toSet(), ordered.toSet())
+        assertEquals(AppLanguage.entries.size, ordered.size)
+    }
+
     @Test fun titleCasing() {
         assertEquals("Koronka do Miłosierdzia Bożego", Localizer.titleCased("koronka do miłosierdzia bożego", AppLanguage.POLISH))
         assertEquals("İsa", Localizer.titleCased("isa", AppLanguage.TURKISH))
