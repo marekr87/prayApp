@@ -136,21 +136,31 @@ struct HomeView: View {
     private var languageMenu: some View {
         Menu {
             // One choice changes the language of the app and all prayers; separate languages – in settings
-            ForEach(AppLanguage.allCases) { language in
-                Button {
-                    loc.selectAll(language)
-                } label: {
-                    if language == loc.language && loc.usesSingleLanguage {
-                        Label(language.nativeName, systemImage: "checkmark")
-                    } else {
-                        Text(language.nativeName)
-                    }
+            // The system language first, in its own section titled "System" (like the system theme)
+            Section(loc.string("ui_appearance_system")) {
+                languageButton(Localizer.defaultLanguage)
+            }
+            Section {
+                ForEach(AppLanguage.ordered.dropFirst()) { language in
+                    languageButton(language)
                 }
             }
         } label: {
             Label(loc.language.nativeName, systemImage: "globe")
         }
         .accessibilityLabel(loc.title("text_language"))
+    }
+
+    private func languageButton(_ language: AppLanguage) -> some View {
+        Button {
+            loc.selectAll(language)
+        } label: {
+            if language == loc.language && loc.usesSingleLanguage {
+                Label(language.nativeName, systemImage: "checkmark")
+            } else {
+                Text(language.nativeName)
+            }
+        }
     }
 
     /// One rose: its mystery; several: how many there are and how many decades are prayed today

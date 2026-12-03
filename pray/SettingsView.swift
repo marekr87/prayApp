@@ -39,8 +39,14 @@ struct SettingsView: View {
                 Section {
                     ForEach(LanguageDomain.allCases) { domain in
                         Picker(selection: languageBinding(for: domain)) {
-                            ForEach(domain.availableLanguages) { language in
-                                Text(language.nativeName).tag(language)
+                            // The system language first, in its own section titled "System"
+                            Section(loc.string("ui_appearance_system")) {
+                                Text(Localizer.defaultLanguage.nativeName).tag(Localizer.defaultLanguage)
+                            }
+                            Section {
+                                ForEach(AppLanguage.ordered.dropFirst().filter(domain.availableLanguages.contains)) { language in
+                                    Text(language.nativeName).tag(language)
+                                }
                             }
                         } label: {
                             Label(loc.title(domain.titleKey), systemImage: domain.symbol)
@@ -273,10 +279,11 @@ enum FactorySettings {
     static func restore(_ loc: Localizer) {
         clearSettings(in: .standard)
         if AppDefaults.store !== UserDefaults.standard { clearSettings(in: AppDefaults.store) }
-        // All languages back to English (this also reschedules the reminders – now off)
+        // All languages back to the system one (this also reschedules the reminders – now off)
         loc.resetLanguages()
         PrayerLiveActivity.endAll()
         AppAppearance.system.apply()
+        AppAppearance.system.applyIcon()
     }
 
     /// Removes the settings only – separate so the tests can check it on their own store
