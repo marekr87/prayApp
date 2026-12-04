@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(Localizer.self) private var loc
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
 
     @AppStorage("haptics") private var haptics = true
     @AppStorage("sounds") private var sounds = true
@@ -12,6 +13,8 @@ struct SettingsView: View {
     @AppStorage(AppPalette.storageKey) private var palette: AppPalette = .color
     @AppStorage(AppFont.storageKey) private var font: AppFont = .system
     @State private var showFonts = false
+    /// The Home Screen icon – read from the system when settings open
+    @State private var icon = AppIconChoice.current
     @State private var confirmFactoryReset = false
     @AppStorage(ReminderKeys.dailyOn) private var dailyOn = false
     @AppStorage(ReminderKeys.dailyTime) private var dailyTime = ReminderKeys.defaultDailyTime
@@ -108,6 +111,8 @@ struct SettingsView: View {
                         Label(loc.string("ui_palette"), systemImage: "paintpalette")
                     }
                     .pickerStyle(.menu)
+
+                    iconChooser
                 }
 
                 Section {
@@ -163,6 +168,7 @@ struct SettingsView: View {
                         Button(loc.string("ui_factory_reset"), role: .destructive) {
                             FactorySettings.restore(loc)
                             showFonts = false
+                            icon = .purple
                         }
                     } message: {
                         Text(loc.string("ui_factory_reset_message"))
@@ -195,8 +201,60 @@ struct SettingsView: View {
             }
             .onChange(of: dailyTime) { Reminders.rescheduleAll(loc) }
             .onChange(of: unfinishedTime) { Reminders.rescheduleAll(loc) }
+            // The icon may have changed while the app was away (e.g. leaving during the iOS alert)
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { icon = .current }
+            }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    /// The Home Screen icon: the four icons side by side, the chosen one marked
+    private var iconChooser: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label(loc.string("ui_icon"), systemImage: "app")
+            HStack(alignment: .top, spacing: 8) {
+                ForEach(AppIconChoice.allCases) { option in
+                    iconButton(option)
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func iconButton(_ option: AppIconChoice) -> some View {
+        let selected = option == icon
+        return Button {
+            selectIcon(option)
+        } label: {
+            VStack(spacing: 6) {
+                Image(option.previewName)
+                    .resizable()
+                    .frame(width: 56, height: 56)
+                    .clipShape(.rect(cornerRadius: 13, style: .continuous))
+                    .padding(3)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .strokeBorder(selected ? Color.accentColor : .clear, lineWidth: 2.5)
+                    }
+                Text(loc.string(option.titleKey))
+                    .font(.caption)
+                    .foregroundStyle(selected ? .primary : .secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(loc.string(option.titleKey))
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /// Marks the choice right away, then shows the icon the system actually has
+    private func selectIcon(_ option: AppIconChoice) {
+        icon = option
+        option.apply { icon = .current }
     }
 
     /// A font option: its name and the beginning of the Our Father, both in that font
@@ -283,7 +341,7 @@ enum FactorySettings {
         loc.resetLanguages()
         PrayerLiveActivity.endAll()
         AppAppearance.system.apply()
-        AppAppearance.system.applyIcon()
+        AppIconChoice.purple.apply()
     }
 
     /// Removes the settings only – separate so the tests can check it on their own store
