@@ -11,4 +11,4 @@ Native Android version (Kotlin + Jetpack Compose). Open this `android/` folder i
 - `app/src/main/assets/extras_android.json` replaces whole texts (all 12 languages) where Android differs from iOS, e.g. the guide on languages and appearance. Update it too when those texts change in `L10n.swift`.
 
 ## App icon
-The Home Screen icon follows the theme through three activity aliases (`LauncherIcon.kt`): light, dark, and the default one. Launchers keep the icon they loaded, so with the System theme the app picks the light or dark icon itself when it goes to the background.
+The Home Screen icon is chosen in settings (purple – the default, light, sand, gray), like on iOS. Each icon is an activity alias in the manifest (`LauncherIcon.kt`); the app switches them when it goes to the background, because disabling the alias the app was opened with closes it.

@@ -42,7 +42,7 @@ STWORZONA DO MODLITWY
 • Modlitwa na ekranie blokady: bieżąca modlitwa i przejście do następnej bez otwierania aplikacji
 • Delikatne dźwięki i wibracje: stuknięcie przy kolejnej modlitwie i dzwonek na początku i końcu dziesiątki
 • Codzienne przypomnienie oraz wieczorne – jeśli zaczęta modlitwa nie została dokończona
-• Jasny, ciemny lub systemowy motyw – ikona aplikacji też za nim podąża – trzy palety kolorów (Kolor, Szarości, Piasek) i wybór czcionki
+• Jasny, ciemny lub systemowy motyw, cztery ikony aplikacji (Fioletowa, Jasna, Piaskowa, Szara), trzy palety kolorów (Kolor, Szarości, Piasek) i wybór czcionki
 • Bez reklam, bez konta i bez internetu. Historia modlitw zostaje na Twoim telefonie.
 
 ## Kategoria

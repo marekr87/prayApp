@@ -15,10 +15,10 @@
             android:exported="true"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Home Screen icons, one per theme (see LauncherIcon); only one is enabled at a time.
-             System: light, or dark in dark mode (mipmap-night). -->
+        <!-- Home Screen icons chosen in settings (see LauncherIcon); only one is enabled at a time.
+             The purple one is the default. -->
         <activity-alias
-            android:name=".LauncherSystem"
+            android:name=".LauncherPurple"
             android:targetActivity=".MainActivity"
             android:icon="@mipmap/ic_launcher"
             android:exported="true"
@@ -40,9 +40,20 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name=".LauncherDark"
+            android:name=".LauncherSand"
             android:targetActivity=".MainActivity"
-            android:icon="@mipmap/ic_launcher_dark"
+            android:icon="@mipmap/ic_launcher_sand"
+            android:exported="true"
+            android:enabled="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherGray"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_gray"
             android:exported="true"
             android:enabled="false">
             <intent-filter>

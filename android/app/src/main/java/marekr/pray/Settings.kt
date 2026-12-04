@@ -57,6 +57,8 @@ class Settings(private val prefs: SharedPreferences) {
     var appearance by enumValue("appearance", AppAppearance.SYSTEM, AppAppearance.entries) { it.rawValue }
     var palette by enumValue("palette", AppPalette.COLOR, AppPalette.entries) { it.rawValue }
     var font by enumValue("font", AppFont.SYSTEM, AppFont.entries) { it.rawValue }
+    /** The Home Screen icon; switched when the app goes to the background (see LauncherIcon) */
+    var appIcon by enumValue("appIcon", AppIconChoice.PURPLE, AppIconChoice.entries) { it.rawValue }
     /** The prayer on the Lock Screen (off by default) */
     var lockScreen by bool(PrayerLockScreen.ENABLED_KEY, false)
 
@@ -78,6 +80,7 @@ class Settings(private val prefs: SharedPreferences) {
         appearance = AppAppearance.SYSTEM
         palette = AppPalette.COLOR
         font = AppFont.SYSTEM
+        appIcon = AppIconChoice.PURPLE
         lockScreen = false
         dailyOn = false
         dailyTime = ReminderKeys.DEFAULT_DAILY_TIME
@@ -111,7 +114,7 @@ class Settings(private val prefs: SharedPreferences) {
 
     companion object {
         val FACTORY_KEYS = listOf(
-            "appearance", "palette", "font", "haptics", "sounds", "lockScreen", "lockScreenText",
+            "appearance", "palette", "font", "appIcon", "haptics", "sounds", "lockScreen", "lockScreenText",
             ReminderKeys.DAILY_ON, ReminderKeys.DAILY_TIME, ReminderKeys.UNFINISHED_ON, ReminderKeys.UNFINISHED_TIME,
             ReminderKeys.ROSE_ON, ReminderKeys.ROSE_TIME, RosaryAdditions.MODE_KEY, RosaryAdditions.FORM_KEY,
         )

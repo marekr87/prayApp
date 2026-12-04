@@ -2,7 +2,6 @@ package marekr.pray
 
 import android.Manifest
 import android.content.Context
-import android.content.res.Configuration
 import android.content.pm.PackageManager
 import android.graphics.Color as AndroidColor
 import android.os.Build
@@ -101,10 +100,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        // The Home Screen icon follows the theme. Switched only once the app is in the background:
+        // The icon chosen in settings. Switched only once the app is in the background:
         // disabling the icon the app was opened with closes the app.
-        val systemDark = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-        LauncherIcon.apply(applicationContext, settings.appearance, systemDark)
+        LauncherIcon.apply(applicationContext, settings.appIcon)
     }
 
     /** Asks for the notification permission (Android 13+); earlier versions allow notifications by default */

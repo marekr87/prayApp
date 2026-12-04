@@ -1,6 +1,16 @@
 package marekr.pray.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import marekr.pray.AppIconChoice
+import marekr.pray.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -138,6 +148,8 @@ fun SettingsScreen(
                 ChoiceRow(loc.string("ui_palette"), AppPalette.entries, settings.palette, { loc.string(it.titleKey) }) {
                     settings.palette = it
                 }
+                RowDivider()
+                IconChooser(loc, settings.appIcon) { settings.appIcon = it }
             }
 
             Group(footer = loc.string("ui_font_hint")) {
@@ -266,6 +278,58 @@ private fun Group(header: String? = null, footer: String? = null, content: @Comp
         }
     }
 }
+
+/** The Home Screen icon: the four icons side by side, the chosen one ringed */
+@Composable
+private fun IconChooser(loc: Localizer, selected: AppIconChoice, onSelect: (AppIconChoice) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(loc.string("ui_icon"))
+        Row(Modifier.fillMaxWidth()) {
+            AppIconChoice.entries.forEach { option ->
+                val isSelected = option == selected
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .clickable { onSelect(option) }
+                        .semantics { this.selected = isSelected },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Box(
+                        Modifier
+                            .size(62.dp)
+                            .border(2.5.dp, if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent, CircleShape)
+                            .padding(4.dp)
+                            .clip(CircleShape),
+                    ) {
+                        // The picture fills 108dp of which launchers show the middle 72dp – the same here
+                        Image(
+                            painterResource(option.preview),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize().graphicsLayer(scaleX = 1.5f, scaleY = 1.5f),
+                        )
+                    }
+                    Text(
+                        loc.string(option.titleKey),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (isSelected) MaterialTheme.colorScheme.onSurface else secondaryText(),
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Picture of the icon for the choice in settings */
+private val AppIconChoice.preview: Int
+    get() = when (this) {
+        AppIconChoice.PURPLE -> R.mipmap.ic_launcher_purple_full
+        AppIconChoice.LIGHT -> R.mipmap.ic_launcher_light_full
+        AppIconChoice.SAND -> R.mipmap.ic_launcher_sand_full
+        AppIconChoice.GRAY -> R.mipmap.ic_launcher_gray_full
+    }
 
 @Composable
 private fun RowDivider() = HorizontalDivider(Modifier.padding(start = 16.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))

@@ -42,7 +42,7 @@ MADE FOR PRAYER
 • Prayer on the Lock Screen: see the current prayer and move to the next one without opening the app
 • Gentle sounds and haptics: a click for the next prayer and a bell at the start and end of each decade
 • Daily reminder, plus an evening reminder if you started a prayer and didn't finish it
-• Light, dark or system theme – the app icon follows it too – three color palettes (Color, Grayscale, Sand) and a choice of fonts
+• Light, dark or system theme, three color palettes (Color, Grayscale, Sand), a choice of fonts and four app icons (Purple, Light, Sand, Gray)
 • No ads, no account and no internet connection. Your prayer history stays on your phone.
 
 ## Category
