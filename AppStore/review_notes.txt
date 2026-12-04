@@ -1,5 +1,4 @@
-WHAT'S NEW IN 1.1
-- The default language is now the device language (English if it is not supported). In every language list it is shown at the top, under "System".
+WHAT'S NEW IN 1.2
 - App icon choice: Settings > Theme > App icon offers the main purple icon and three alternate icons (light, sand, gray). The icon changes only when the user taps one of them; iOS shows its standard "You have changed the icon" alert, which is expected.
 
 1. SCREEN RECORDING

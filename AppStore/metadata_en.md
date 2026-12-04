@@ -51,13 +51,19 @@ MADE FOR PRAYER
 • Light, dark or system theme, three color palettes (Color, Grayscale, Sand), a choice of fonts and four app icons (Purple, Light, Sand, Gray)
 • No ads and no account. Your prayer history stays on your device.
 
+## What's New (version 1.2)
+Choose your app icon.
+• Settings > Theme > App icon: purple (the default), light, sand or gray.
+• The icon no longer changes with the theme – it stays the one you picked.
+• The in-app guide explains the icon choice.
+
 ## What's New (version 1.1)
 The app now speaks your language from the start.
 • The default language is your iPhone's language – or English if it isn't one of the 12 supported languages.
 • Your system language is shown at the top of every language list, under “System”. Choose it to follow the system again, just like the system theme.
 • "Restore default language" and "Restore factory settings" now bring back the system language.
-• Choose your app icon in Settings: purple (the default), light, sand or gray.
-• The in-app guide explains the new default language and the icon choice.
+• New light app icon. The icon follows the theme: with System it switches between light and dark together with your iPhone, and with Light or Dark it stays that way.
+• The in-app guide explains the new default language and the icon.
 
 ## What's New (version 1.0)
 Not used for the first version.
