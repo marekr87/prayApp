@@ -41,25 +41,6 @@ enum AppAppearance: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Alternate Home Screen icon; nil is the main icon, which has light and dark variants
-    /// and so follows the system like the theme does
-    var iconName: String? {
-        switch self {
-        case .system: nil
-        case .light: "AppIconLight"
-        case .dark: "AppIconDark"
-        }
-    }
-
-    /// Switches the Home Screen icon to match the theme. Only on a change, because iOS shows
-    /// an alert every time the icon changes.
-    @MainActor
-    func applyIcon() {
-        let app = UIApplication.shared
-        guard app.supportsAlternateIcons, app.alternateIconName != iconName else { return }
-        app.setAlternateIconName(iconName) { _ in }
-    }
-
     var titleKey: String { "ui_appearance_\(rawValue)" }
 
     var symbol: String {
@@ -67,6 +48,50 @@ enum AppAppearance: String, CaseIterable, Identifiable {
         case .system: "circle.lefthalf.filled"
         case .light: "sun.max"
         case .dark: "moon"
+        }
+    }
+}
+
+// MARK: - App icon
+
+/// The Home Screen icon, chosen by the user in settings: the purple one (the main icon) or an
+/// alternate light, sand or gray one. Apple allows changing the icon only at the user's request,
+/// so it does not follow the theme on its own.
+enum AppIconChoice: String, CaseIterable, Identifiable {
+    case purple, light, sand, gray
+
+    var id: String { rawValue }
+
+    /// Alternate icon set in the asset catalog; nil is the main icon
+    var iconName: String? {
+        switch self {
+        case .purple: nil
+        case .light: "AppIconLight"
+        case .sand: "AppIconSand"
+        case .gray: "AppIconGray"
+        }
+    }
+
+    /// Small picture of the icon for the choice in settings
+    var previewName: String { "IconPreview\(rawValue.capitalized)" }
+
+    var titleKey: String { "ui_icon_\(rawValue)" }
+
+    /// The icon shown now – read from the system, so it is right even if a change failed
+    @MainActor
+    static var current: AppIconChoice {
+        let name = UIApplication.shared.alternateIconName
+        return allCases.first { $0.iconName == name } ?? .purple
+    }
+
+    /// Sets the icon; iOS confirms the change with an alert. `done` is called afterwards – the
+    /// reported error is not reliable (e.g. leaving the app during the alert), so read `current` then.
+    @MainActor
+    func apply(done: @escaping @MainActor () -> Void = {}) {
+        let app = UIApplication.shared
+        guard app.supportsAlternateIcons, app.alternateIconName != iconName else { return done() }
+        app.setAlternateIconName(iconName) { _ in
+            Task { @MainActor in done() }
         }
     }
 }

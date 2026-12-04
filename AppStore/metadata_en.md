@@ -48,8 +48,14 @@ MADE FOR PRAYER
 • Lock Screen and Dynamic Island: see the current prayer and move to the next one without unlocking your phone
 • Gentle sounds and haptics: a click for the next prayer and a bell at the start and end of each decade
 • Daily reminder, plus an evening reminder if you started a prayer and didn't finish it
-• Light, dark or system theme – the app icon follows it too – three color palettes (Color, Grayscale, Sand) and a choice of fonts
+• Light, dark or system theme, three color palettes (Color, Grayscale, Sand), a choice of fonts and four app icons (Purple, Light, Sand, Gray)
 • No ads and no account. Your prayer history stays on your device.
+
+## What's New (version 1.2)
+Choose your app icon.
+• Settings > Theme > App icon: purple (the default), light, sand or gray.
+• The icon no longer changes with the theme – it stays the one you picked.
+• The in-app guide explains the icon choice.
 
 ## What's New (version 1.1)
 The app now speaks your language from the start.

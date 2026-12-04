@@ -183,6 +183,17 @@ struct FactorySettingsTests {
         #expect(AppLanguage.fromSystem([]) == .english)
     }
 
+    /// Every icon choice has its name in every language and a preview picture
+    @MainActor @Test func iconChoicesAreComplete() {
+        for option in AppIconChoice.allCases {
+            for language in AppLanguage.allCases {
+                #expect(Extras.has(option.titleKey, code: language.code), "\(option.titleKey) [\(language.code)]")
+            }
+            #expect(UIImage(named: option.previewName) != nil, "\(option.previewName)")
+        }
+        #expect(AppIconChoice.purple.iconName == nil)
+    }
+
     /// The system language comes first in the lists, every language exactly once
     @Test func systemLanguageIsFirst() {
         #expect(AppLanguage.ordered.first == Localizer.defaultLanguage)

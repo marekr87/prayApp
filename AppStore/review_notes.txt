@@ -1,6 +1,5 @@
-WHAT'S NEW IN 1.1
-- The default language is now the device language (English if it is not supported). In every language list it is shown at the top, under "System".
-- New light app icon, with alternate icons that follow the in-app theme: Settings > Theme > Light or Dark switches the Home Screen icon to the light or dark one, System goes back to the main icon (which has light and dark variants). iOS shows its standard "You have changed the icon" alert when this happens; this is expected.
+WHAT'S NEW IN 1.2
+- App icon choice: Settings > Theme > App icon offers the main purple icon and three alternate icons (light, sand, gray). The icon changes only when the user taps one of them; iOS shows its standard "You have changed the icon" alert, which is expected.
 
 1. SCREEN RECORDING
 A screen recording made on a physical iPhone was attached to the App Review Information of version 1.0 (PrayApp_screen_recording_launch.mp4, 1.5 minutes); the flow it shows is unchanged in 1.1. It starts with launching the app from the iPhone Home Screen and shows the typical flow: the title screen, the home screen, the Rosary prayed step by step, the Rosary with additions, the Chaplet of Divine Mercy, the Pompeian Novena, Living Rosary, history, achievements and settings. The app has no account registration, login, user-generated content or paid content.
