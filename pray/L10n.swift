@@ -2270,6 +2270,76 @@ enum Extras {
             "hr": "Vrijeme je za Kraljice neba.",
             "tr": "Regina Caeli duası zamanı."
         ]
+        t["ui_icloud_sync"] = [
+            "pl": "Synchronizacja z iCloud",
+            "en": "Sync with iCloud",
+            "la": "Synchronizatio cum iCloud",
+            "de": "Mit iCloud synchronisieren",
+            "fr": "Synchroniser avec iCloud",
+            "it": "Sincronizza con iCloud",
+            "es": "Sincronizar con iCloud",
+            "pt": "Sincronizar com o iCloud",
+            "nl": "Synchroniseren met iCloud",
+            "sv": "Synka med iCloud",
+            "hr": "Sinkronizacija s iCloudom",
+            "tr": "iCloud ile eşzamanla"
+        ]
+        t["ui_icloud_hint"] = [
+            "pl": "Historia modlitw, intencje, nowenna i róże na wszystkich Twoich urządzeniach z tym samym kontem Apple. Dane trafiają tylko do Twojego iCloud. Ustawienia zostają osobno na każdym urządzeniu.",
+            "en": "Your prayer history, intentions, novena and roses on all your devices with the same Apple Account. The data goes only to your own iCloud. Settings stay separate on each device.",
+            "la": "Historia orationum, intentiones, novena et rosae in omnibus instrumentis tuis cum eadem ratione Apple. Data solum in tuum iCloud eunt. Optiones in unoquoque instrumento separatim manent.",
+            "de": "Gebetsverlauf, Anliegen, Novene und Rosen auf allen deinen Geräten mit demselben Apple Account. Die Daten gehen nur in dein eigenes iCloud. Die Einstellungen bleiben auf jedem Gerät getrennt.",
+            "fr": "Ton historique de prière, tes intentions, la neuvaine et les roses sur tous tes appareils avec le même compte Apple. Les données vont seulement dans ton iCloud. Les réglages restent propres à chaque appareil.",
+            "it": "Cronologia delle preghiere, intenzioni, novena e rose su tutti i tuoi dispositivi con lo stesso Account Apple. I dati vanno solo nel tuo iCloud. Le impostazioni restano separate su ogni dispositivo.",
+            "es": "Tu historial de oración, intenciones, novena y rosas en todos tus dispositivos con la misma cuenta de Apple. Los datos van solo a tu iCloud. Los ajustes se quedan en cada dispositivo.",
+            "pt": "Seu histórico de oração, intenções, novena e rosas em todos os seus dispositivos com a mesma Conta Apple. Os dados vão só para o seu iCloud. Os ajustes ficam separados em cada dispositivo.",
+            "nl": "Je gebedsgeschiedenis, intenties, noveen en rozen op al je apparaten met hetzelfde Apple Account. De gegevens gaan alleen naar je eigen iCloud. Instellingen blijven per apparaat apart.",
+            "sv": "Bönehistorik, böneämnen, novena och rosor på alla dina enheter med samma Apple-konto. Datan går bara till ditt eget iCloud. Inställningarna stannar separat på varje enhet.",
+            "hr": "Povijest molitava, nakane, devetnica i ruže na svim tvojim uređajima s istim Apple računom. Podaci idu samo u tvoj iCloud. Postavke ostaju zasebno na svakom uređaju.",
+            "tr": "Dua geçmişin, niyetlerin, novena ve güller aynı Apple Hesabı’na sahip tüm aygıtlarında. Veriler yalnızca kendi iCloud’una gider. Ayarlar her aygıtta ayrı kalır."
+        ]
+        t["ui_icloud_unavailable"] = [
+            "pl": "Zaloguj się do iCloud w Ustawieniach iPhone’a, aby synchronizować.",
+            "en": "Sign in to iCloud in your iPhone’s Settings to sync.",
+            "la": "In iCloud in optionibus iPhone intra, ut synchronizes.",
+            "de": "Melde dich in den iPhone-Einstellungen bei iCloud an, um zu synchronisieren.",
+            "fr": "Connecte-toi à iCloud dans les Réglages de l’iPhone pour synchroniser.",
+            "it": "Accedi a iCloud nelle Impostazioni dell’iPhone per sincronizzare.",
+            "es": "Inicia sesión en iCloud en los Ajustes del iPhone para sincronizar.",
+            "pt": "Inicie sessão no iCloud nos Ajustes do iPhone para sincronizar.",
+            "nl": "Log in bij iCloud in de iPhone-instellingen om te synchroniseren.",
+            "sv": "Logga in på iCloud i iPhones inställningar för att synka.",
+            "hr": "Prijavi se na iCloud u postavkama iPhonea za sinkronizaciju.",
+            "tr": "Eşzamanlamak için iPhone Ayarları’nda iCloud’a giriş yap."
+        ]
+        t["guide_icloud_t"] = [
+            "pl": "iCloud",
+            "en": "iCloud",
+            "la": "iCloud",
+            "de": "iCloud",
+            "fr": "iCloud",
+            "it": "iCloud",
+            "es": "iCloud",
+            "pt": "iCloud",
+            "nl": "iCloud",
+            "sv": "iCloud",
+            "hr": "iCloud",
+            "tr": "iCloud"
+        ]
+        t["guide_icloud_b"] = [
+            "pl": "Masz iPhone’a i iPada? Włącz w ustawieniach „Synchronizacja z iCloud” na obu – historia modlitw, intencje, nowenna pompejańska i róże będą wszędzie takie same. Dane trafiają tylko do Twojego iCloud, a nie do autora aplikacji. Bez włączenia wszystko zostaje na tym urządzeniu.",
+            "en": "Have an iPhone and an iPad? Turn on “Sync with iCloud” in settings on both – your prayer history, intentions, Pompeian Novena and roses will be the same everywhere. The data goes only to your own iCloud, not to the app’s author. Without it, everything stays on this device.",
+            "la": "Habes iPhone et iPad? In optionibus utriusque «Synchronizatio cum iCloud» accende – historia orationum, intentiones, novena Pompeiana et rosae ubique eaedem erunt. Data solum in tuum iCloud eunt, non ad auctorem. Sine ea omnia in hoc instrumento manent.",
+            "de": "Du hast ein iPhone und ein iPad? Schalte auf beiden „Mit iCloud synchronisieren“ ein – Gebetsverlauf, Anliegen, pompejanische Novene und Rosen sind dann überall gleich. Die Daten gehen nur in dein iCloud, nicht an den Entwickler. Ohne das bleibt alles auf diesem Gerät.",
+            "fr": "Tu as un iPhone et un iPad ? Active « Synchroniser avec iCloud » dans les réglages des deux – historique, intentions, neuvaine de Pompéi et roses seront partout les mêmes. Les données vont seulement dans ton iCloud, pas à l’auteur de l’app. Sinon, tout reste sur cet appareil.",
+            "it": "Hai un iPhone e un iPad? Attiva «Sincronizza con iCloud» nelle impostazioni di entrambi – cronologia, intenzioni, novena di Pompei e rose saranno ovunque uguali. I dati vanno solo nel tuo iCloud, non all’autore dell’app. Altrimenti tutto resta su questo dispositivo.",
+            "es": "¿Tienes iPhone y iPad? Activa «Sincronizar con iCloud» en los ajustes de ambos: historial, intenciones, novena de Pompeya y rosas serán iguales en todos. Los datos van solo a tu iCloud, no al autor de la app. Si no, todo se queda en este dispositivo.",
+            "pt": "Tem iPhone e iPad? Ative «Sincronizar com o iCloud» nos ajustes dos dois – histórico, intenções, novena de Pompeia e rosas ficarão iguais em todos. Os dados vão só para o seu iCloud, não para o autor do app. Sem isso, tudo fica neste dispositivo.",
+            "nl": "Heb je een iPhone en een iPad? Zet op beide ‘Synchroniseren met iCloud’ aan – gebedsgeschiedenis, intenties, pompejaanse noveen en rozen zijn dan overal gelijk. De gegevens gaan alleen naar je eigen iCloud, niet naar de maker van de app. Zonder dit blijft alles op dit apparaat.",
+            "sv": "Har du iPhone och iPad? Slå på ”Synka med iCloud” i inställningarna på båda – bönehistorik, böneämnen, den pompejanska novenan och rosor blir likadana överallt. Datan går bara till ditt iCloud, inte till appens skapare. Annars stannar allt på den här enheten.",
+            "hr": "Imaš iPhone i iPad? Uključi „Sinkronizacija s iCloudom” u postavkama na oba – povijest molitava, nakane, Pompejska devetnica i ruže bit će posvuda iste. Podaci idu samo u tvoj iCloud, a ne autoru aplikacije. Bez toga sve ostaje na ovom uređaju.",
+            "tr": "iPhone ve iPad’in mi var? İkisinde de ayarlardan “iCloud ile eşzamanla”yı aç – dua geçmişin, niyetlerin, Pompey novenası ve güller her yerde aynı olur. Veriler yalnızca kendi iCloud’una gider, uygulamanın yapımcısına değil. Açmazsan her şey bu aygıtta kalır."
+        ]
         t["guide_widget_t"] = ["pl": "Widżet", "en": "Widget", "la": "Instrumentum", "de": "Widget", "fr": "Widget", "it": "Widget",
                                "es": "Widget", "pt": "Widget", "nl": "Widget", "sv": "Widget", "hr": "Widget", "tr": "Widget"]
         t["guide_widget_b"] = [
@@ -2413,18 +2483,18 @@ enum Extras {
             "tr": "Verilerin"
         ]
         t["guide_privacy_b"] = [
-            "pl": "Historia i ustawienia są zapisane tylko na tym telefonie. Aplikacja nie wymaga konta ani internetu. Usunięcie aplikacji usuwa też historię.",
-            "en": "Your history and settings are stored only on this phone. The app needs no account or internet. Deleting the app also deletes your history.",
-            "la": "Historia et optiones tantum in hoc telephono servantur. Applicatio nec rationem nec interretem requirit. Deleta applicatione historia quoque deletur.",
-            "de": "Verlauf und Einstellungen werden nur auf diesem Telefon gespeichert. Die App braucht kein Konto und kein Internet. Wenn du die App löschst, wird auch der Verlauf gelöscht.",
-            "fr": "L’historique et les réglages sont enregistrés uniquement sur ce téléphone. L’app ne demande ni compte ni internet. Supprimer l’app supprime aussi l’historique.",
-            "it": "Cronologia e impostazioni sono salvate solo su questo telefono. L’app non richiede account né internet. Eliminando l’app si cancella anche la cronologia.",
-            "es": "El historial y los ajustes se guardan solo en este teléfono. La app no necesita cuenta ni internet. Al borrar la app también se borra el historial.",
-            "pt": "O histórico e os ajustes ficam salvos só neste telefone. O app não precisa de conta nem de internet. Apagar o app também apaga o histórico.",
-            "nl": "Geschiedenis en instellingen worden alleen op deze telefoon bewaard. De app heeft geen account of internet nodig. Als je de app verwijdert, verdwijnt ook de geschiedenis.",
-            "sv": "Historik och inställningar sparas bara på den här telefonen. Appen behöver inget konto eller internet. Om du tar bort appen raderas även historiken.",
-            "hr": "Povijest i postavke spremaju se samo na ovom telefonu. Aplikacija ne traži račun ni internet. Brisanjem aplikacije briše se i povijest.",
-            "tr": "Geçmiş ve ayarlar yalnızca bu telefonda saklanır. Uygulama hesap ya da internet gerektirmez. Uygulamayı silmek geçmişi de siler."
+            "pl": "Historia i ustawienia są zapisane tylko na tym telefonie. Aplikacja nie wymaga konta ani internetu. Usunięcie aplikacji usuwa też historię. Wyjątek: gdy włączysz synchronizację z iCloud, kopia historii i intencji trafia do Twojego własnego iCloud.",
+            "en": "Your history and settings are stored only on this phone. The app needs no account or internet. Deleting the app also deletes your history. The exception: if you turn on iCloud sync, a copy of your history and intentions goes to your own iCloud.",
+            "la": "Historia et optiones tantum in hoc telephono servantur. Applicatio nec rationem nec interretem requirit. Deleta applicatione historia quoque deletur. Exceptio: si synchronizationem cum iCloud accendis, exemplar historiae et intentionum in tuum iCloud it.",
+            "de": "Verlauf und Einstellungen werden nur auf diesem Telefon gespeichert. Die App braucht kein Konto und kein Internet. Wenn du die App löschst, wird auch der Verlauf gelöscht. Ausnahme: Wenn du die iCloud-Synchronisierung einschaltest, geht eine Kopie von Verlauf und Anliegen in dein eigenes iCloud.",
+            "fr": "L’historique et les réglages sont enregistrés uniquement sur ce téléphone. L’app ne demande ni compte ni internet. Supprimer l’app supprime aussi l’historique. Exception : si tu actives la synchronisation iCloud, une copie de l’historique et des intentions va dans ton propre iCloud.",
+            "it": "Cronologia e impostazioni sono salvate solo su questo telefono. L’app non richiede account né internet. Eliminando l’app si cancella anche la cronologia. Eccezione: se attivi la sincronizzazione con iCloud, una copia di cronologia e intenzioni va nel tuo iCloud.",
+            "es": "El historial y los ajustes se guardan solo en este teléfono. La app no necesita cuenta ni internet. Al borrar la app también se borra el historial. Excepción: si activas la sincronización con iCloud, una copia del historial y las intenciones va a tu propio iCloud.",
+            "pt": "O histórico e os ajustes ficam salvos só neste telefone. O app não precisa de conta nem de internet. Apagar o app também apaga o histórico. Exceção: se você ativar a sincronização com o iCloud, uma cópia do histórico e das intenções vai para o seu próprio iCloud.",
+            "nl": "Geschiedenis en instellingen worden alleen op deze telefoon bewaard. De app heeft geen account of internet nodig. Als je de app verwijdert, verdwijnt ook de geschiedenis. Uitzondering: als je iCloud-synchronisatie aanzet, gaat een kopie van je geschiedenis en intenties naar je eigen iCloud.",
+            "sv": "Historik och inställningar sparas bara på den här telefonen. Appen behöver inget konto eller internet. Om du tar bort appen raderas även historiken. Undantag: om du slår på iCloud-synkning går en kopia av historiken och böneämnena till ditt eget iCloud.",
+            "hr": "Povijest i postavke spremaju se samo na ovom telefonu. Aplikacija ne traži račun ni internet. Brisanjem aplikacije briše se i povijest. Iznimka: ako uključiš sinkronizaciju s iCloudom, kopija povijesti i nakana ide u tvoj vlastiti iCloud.",
+            "tr": "Geçmiş ve ayarlar yalnızca bu telefonda saklanır. Uygulama hesap ya da internet gerektirmez. Uygulamayı silmek geçmişi de siler. İstisna: iCloud eşzamanlamayı açarsan geçmişinin ve niyetlerinin bir kopyası kendi iCloud’una gider."
         ]
 
         // Fruits of the mysteries – 12 languages

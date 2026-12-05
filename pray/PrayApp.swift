@@ -30,6 +30,8 @@ struct PrayApp: App {
             if phase == .active || phase == .background {
                 TodayWidgetData.update(app: appState, loc: localizer)
             }
+            // Prayers from the other devices (iCloud, when turned on)
+            if phase == .active { CloudSync.shared.pull() }
         }
     }
 }
@@ -88,6 +90,9 @@ struct RootView: View {
         }
         // The widget shows the history, the novena and the mysteries in the app language
         .task(id: widgetState) { TodayWidgetData.update(app: app, loc: loc) }
+        // iCloud: start once, then send every change of the prayer data
+        .task { CloudSync.shared.start(app) }
+        .task(id: syncState) { CloudSync.shared.push() }
     }
 
     /// Everything the widget shows depends on; a change saves new data for it
@@ -95,6 +100,13 @@ struct RootView: View {
         [String(app.log.count), String(app.prayerDays), String(app.pompeian.day), app.pompeian.done.joined(),
          loc.language.rawValue, loc.language(for: .rosary).rawValue,
          appearance.rawValue, palette.rawValue, font.rawValue]
+    }
+
+    /// The prayer data that is synced through iCloud
+    private var syncState: [String] {
+        [String(app.log.count), String(app.log.last?.id.hashValue ?? 0), String(app.intentions.hashValue),
+         String(app.pompeian.day), app.pompeian.done.joined(), String(app.roses.count),
+         String(app.roses.map(\.id).hashValue), String(app.completedRosaries), String(app.completedChaplets)]
     }
 
     /// Opens the screens of a link, skipping the title screen

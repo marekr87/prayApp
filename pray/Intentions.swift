@@ -9,6 +9,10 @@ struct PrayerIntention: Codable, Identifiable, Hashable {
     var created: Date = .now
     /// When the user marked it as answered; nil – still being prayed for
     var answered: Date?
+    /// The last change – with iCloud the newer version of an intention wins
+    var modified: Date?
+
+    var lastChange: Date { modified ?? created }
 
     static let storageKey = "intentions"
 

@@ -2,6 +2,8 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(Localizer.self) private var loc
+    @Environment(AppState.self) private var app
+    @AppStorage(SyncKeys.enabled) private var iCloudSync = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
 
@@ -166,6 +168,19 @@ struct SettingsView: View {
                 // When turned on, a sample of how the sounds sound: a click and the “Amen”
                 .onChange(of: sounds) { _, isOn in
                     if isOn { SoundPlayer.shared.play([.click, .decadeEnd]) }
+                }
+
+                // The prayer data on all the user's devices, through their own iCloud
+                Section {
+                    Toggle(isOn: Binding(
+                        get: { iCloudSync },
+                        set: { iCloudSync = $0; CloudSync.shared.setEnabled($0, app: app) }
+                    )) {
+                        Label(loc.string("ui_icloud_sync"), systemImage: "icloud")
+                    }
+                } footer: {
+                    Text(iCloudSync && !CloudSync.shared.isAvailable
+                         ? loc.string("ui_icloud_unavailable") : loc.string("ui_icloud_hint"))
                 }
 
                 Section {
@@ -344,6 +359,7 @@ enum FactorySettings {
         PrayerLiveActivity.enabledKey, PrayerLiveActivity.showsTextKey,
         ReminderKeys.dailyOn, ReminderKeys.dailyTime, ReminderKeys.unfinishedOn, ReminderKeys.unfinishedTime,
         ReminderKeys.roseOn, ReminderKeys.roseTime, ReminderKeys.angelusOn, ReminderKeys.angelusTime,
+        SyncKeys.enabled,
         RosaryAdditions.modeKey,
         RosaryAdditions.formKey,
     ]
@@ -356,6 +372,7 @@ enum FactorySettings {
         PrayerLiveActivity.endAll()
         AppAppearance.system.apply()
         AppIconChoice.purple.apply()
+        CloudSync.shared.stop()
     }
 
     /// Removes the settings only – separate so the tests can check it on their own store

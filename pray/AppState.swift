@@ -187,6 +187,7 @@ final class AppState {
         didSet {
             guard roses != oldValue else { return }
             RoseMembership.saveAll(roses, to: defaults)
+            if !isMerging { defaults.set(Date.now, forKey: SyncKeys.rosesUpdated) }
             if roses.map(\.id) != oldValue.map(\.id) { refreshRoseSummaries() }
         }
     }
@@ -209,6 +210,7 @@ final class AppState {
         guard let index = intentions.firstIndex(where: { $0.id == id }) else { return }
         var intention = intentions[index]
         change(&intention)
+        intention.modified = .now
         intentions[index] = intention
     }
 
@@ -216,6 +218,7 @@ final class AppState {
     func removeIntention(_ id: UUID) {
         intentions.removeAll { $0.id == id }
         IntentionChoice.forgetEverywhere(id)
+        remember(id, in: SyncKeys.removedIntentions)
     }
 
     /// How many prayers were offered for an intention
@@ -420,6 +423,8 @@ final class AppState {
         log.remove(at: index)
         adjustCounter(for: entry.sessionId, by: -1)
         saveLog()
+        // So that iCloud does not bring it back from another device
+        remember(entry.id, in: SyncKeys.removedLog)
     }
 
     private func adjustCounter(for sessionId: String, by delta: Int) {
@@ -466,6 +471,63 @@ final class AppState {
     private func savePompeian() {
         if let data = try? JSONEncoder().encode(pompeian) {
             defaults.set(data, forKey: "pompeian")
+        }
+        if !isMerging { defaults.set(Date.now, forKey: SyncKeys.pompeianUpdated) }
+    }
+
+    // MARK: iCloud
+
+    /// While data from another device is being merged – those changes keep their own dates
+    private var isMerging = false
+
+    private func remember(_ id: UUID, in key: String) {
+        var ids = Set(defaults.stringArray(forKey: key) ?? [])
+        ids.insert(id.uuidString)
+        defaults.set(Array(ids), forKey: key)
+    }
+
+    private func removedIds(_ key: String) -> Set<UUID> {
+        Set((defaults.stringArray(forKey: key) ?? []).compactMap(UUID.init(uuidString:)))
+    }
+
+    /// Everything that is synced between devices
+    var syncPayload: SyncPayload {
+        SyncPayload(
+            log: log, removedLog: removedIds(SyncKeys.removedLog),
+            intentions: intentions, removedIntentions: removedIds(SyncKeys.removedIntentions),
+            pompeian: pompeian, pompeianUpdated: defaults.object(forKey: SyncKeys.pompeianUpdated) as? Date,
+            roses: roses, rosesUpdated: defaults.object(forKey: SyncKeys.rosesUpdated) as? Date,
+            completedRosaries: completedRosaries, completedChaplets: completedChaplets)
+    }
+
+    /// Takes in the data of another device: prayers from both, deletions from both, and for the
+    /// novena and the roses the more recent change. Nothing is shown as newly unlocked.
+    func merge(_ remote: SyncPayload) {
+        isMerging = true
+        defer { isMerging = false }
+        let merged = SyncPayload.merge(local: syncPayload, remote: remote)
+
+        defaults.set(merged.removedLog.map(\.uuidString), forKey: SyncKeys.removedLog)
+        defaults.set(merged.removedIntentions.map(\.uuidString), forKey: SyncKeys.removedIntentions)
+        if merged.log != log {
+            log = merged.log
+            saveLog()
+        }
+        if merged.intentions != intentions { intentions = merged.intentions }
+        if merged.pompeian != pompeian {
+            pompeian = merged.pompeian
+            savePompeian()
+        }
+        if let date = merged.pompeianUpdated { defaults.set(date, forKey: SyncKeys.pompeianUpdated) }
+        if merged.roses != roses { roses = merged.roses }
+        if let date = merged.rosesUpdated { defaults.set(date, forKey: SyncKeys.rosesUpdated) }
+        if merged.completedRosaries != completedRosaries {
+            completedRosaries = merged.completedRosaries
+            defaults.set(completedRosaries, forKey: "completedRosaries")
+        }
+        if merged.completedChaplets != completedChaplets {
+            completedChaplets = merged.completedChaplets
+            defaults.set(completedChaplets, forKey: "completedChaplets")
         }
     }
 }
