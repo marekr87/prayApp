@@ -1920,6 +1920,300 @@ enum Extras {
             "hr": "Reci „Hey Siri, moli krunicu u Pray” ili potraži „krunica” na iPhoneu. U aplikaciji Prečaci nalaze se gotovi prečaci: krunica (s otajstvima dana ili odabranima), krunica milosrđa, Pompejska devetnica i tvoj niz dana molitve – možeš ih dodati u automatizaciju, npr. svaki dan u isto vrijeme.",
             "tr": "“Hey Siri, Pray ile tesbih duası et” de ya da iPhone’da “tesbih” ara. Kestirmeler uygulamasında hazır kestirmeler var: tesbih (günün sırlarıyla ya da seçtiklerinle), merhamet tespihi, Pompey novenası ve dua serin – bunları bir otomasyona ekleyebilirsin, ör. her gün aynı saatte."
         ]
+        t["ui_intentions"] = [
+            "pl": "Intencje",
+            "en": "Intentions",
+            "la": "Intentiones",
+            "de": "Anliegen",
+            "fr": "Intentions",
+            "it": "Intenzioni",
+            "es": "Intenciones",
+            "pt": "Intenções",
+            "nl": "Intenties",
+            "sv": "Böneämnen",
+            "hr": "Nakane",
+            "tr": "Niyetler"
+        ]
+        t["ui_intention"] = [
+            "pl": "Intencja",
+            "en": "Intention",
+            "la": "Intentio",
+            "de": "Anliegen",
+            "fr": "Intention",
+            "it": "Intenzione",
+            "es": "Intención",
+            "pt": "Intenção",
+            "nl": "Intentie",
+            "sv": "Böneämne",
+            "hr": "Nakana",
+            "tr": "Niyet"
+        ]
+        t["ui_intention_none"] = [
+            "pl": "Bez intencji",
+            "en": "No intention",
+            "la": "Sine intentione",
+            "de": "Ohne Anliegen",
+            "fr": "Sans intention",
+            "it": "Nessuna intenzione",
+            "es": "Sin intención",
+            "pt": "Sem intenção",
+            "nl": "Geen intentie",
+            "sv": "Inget böneämne",
+            "hr": "Bez nakane",
+            "tr": "Niyetsiz"
+        ]
+        t["ui_intention_add"] = [
+            "pl": "Dodaj intencję",
+            "en": "Add intention",
+            "la": "Adde intentionem",
+            "de": "Anliegen hinzufügen",
+            "fr": "Ajouter une intention",
+            "it": "Aggiungi intenzione",
+            "es": "Añadir intención",
+            "pt": "Adicionar intenção",
+            "nl": "Intentie toevoegen",
+            "sv": "Lägg till böneämne",
+            "hr": "Dodaj nakanu",
+            "tr": "Niyet ekle"
+        ]
+        t["ui_intention_new"] = [
+            "pl": "Nowa intencja",
+            "en": "New intention",
+            "la": "Nova intentio",
+            "de": "Neues Anliegen",
+            "fr": "Nouvelle intention",
+            "it": "Nuova intenzione",
+            "es": "Nueva intención",
+            "pt": "Nova intenção",
+            "nl": "Nieuwe intentie",
+            "sv": "Nytt böneämne",
+            "hr": "Nova nakana",
+            "tr": "Yeni niyet"
+        ]
+        t["ui_intention_edit"] = [
+            "pl": "Edytuj intencję",
+            "en": "Edit intention",
+            "la": "Muta intentionem",
+            "de": "Anliegen bearbeiten",
+            "fr": "Modifier l’intention",
+            "it": "Modifica intenzione",
+            "es": "Editar intención",
+            "pt": "Editar intenção",
+            "nl": "Intentie bewerken",
+            "sv": "Redigera böneämne",
+            "hr": "Uredi nakanu",
+            "tr": "Niyeti düzenle"
+        ]
+        t["ui_intention_placeholder"] = [
+            "pl": "Np. za zdrowie mamy",
+            "en": "E.g. for Mom’s health",
+            "la": "E.g. pro valetudine matris",
+            "de": "Z. B. für Mamas Gesundheit",
+            "fr": "P. ex. pour la santé de maman",
+            "it": "Es. per la salute della mamma",
+            "es": "P. ej. por la salud de mamá",
+            "pt": "Ex.: pela saúde da mãe",
+            "nl": "Bijv. voor de gezondheid van mama",
+            "sv": "T.ex. för mammas hälsa",
+            "hr": "Npr. za mamino zdravlje",
+            "tr": "Ör. annemin sağlığı için"
+        ]
+        t["ui_intentions_active"] = [
+            "pl": "Moje intencje",
+            "en": "My intentions",
+            "la": "Intentiones meae",
+            "de": "Meine Anliegen",
+            "fr": "Mes intentions",
+            "it": "Le mie intenzioni",
+            "es": "Mis intenciones",
+            "pt": "Minhas intenções",
+            "nl": "Mijn intenties",
+            "sv": "Mina böneämnen",
+            "hr": "Moje nakane",
+            "tr": "Niyetlerim"
+        ]
+        t["ui_intentions_answered"] = [
+            "pl": "Wysłuchane",
+            "en": "Answered",
+            "la": "Exauditae",
+            "de": "Erhört",
+            "fr": "Exaucées",
+            "it": "Esaudite",
+            "es": "Escuchadas",
+            "pt": "Atendidas",
+            "nl": "Verhoord",
+            "sv": "Bönhörda",
+            "hr": "Uslišane",
+            "tr": "Kabul olanlar"
+        ]
+        t["ui_intentions_hint"] = [
+            "pl": "Wybierzesz intencję w trakcie modlitwy – serce u góry ekranu. Przesuń intencję w prawo, gdy zostanie wysłuchana.",
+            "en": "Choose an intention while praying – the heart at the top of the screen. Swipe an intention right when it is answered.",
+            "la": "Intentionem inter orandum elige – cor in summa pagina. Intentionem dextrorsum trahe, cum exaudita est.",
+            "de": "Wähle ein Anliegen beim Beten – das Herz oben auf dem Bildschirm. Wische ein Anliegen nach rechts, wenn es erhört wurde.",
+            "fr": "Choisis une intention pendant la prière – le cœur en haut de l’écran. Balaie une intention vers la droite quand elle est exaucée.",
+            "it": "Scegli un’intenzione mentre preghi – il cuore in alto sullo schermo. Scorri un’intenzione a destra quando è esaudita.",
+            "es": "Elige una intención mientras rezas: el corazón arriba en la pantalla. Desliza una intención a la derecha cuando sea escuchada.",
+            "pt": "Escolha uma intenção enquanto reza – o coração no alto da tela. Deslize uma intenção para a direita quando for atendida.",
+            "nl": "Kies een intentie tijdens het bidden – het hartje boven aan het scherm. Veeg een intentie naar rechts als ze verhoord is.",
+            "sv": "Välj ett böneämne medan du ber – hjärtat högst upp på skärmen. Svep ett böneämne åt höger när det är bönhört.",
+            "hr": "Nakanu biraš tijekom molitve – srce na vrhu zaslona. Povuci nakanu udesno kad bude uslišana.",
+            "tr": "Dua ederken bir niyet seç – ekranın üstündeki kalp. Kabul olunca niyeti sağa kaydır."
+        ]
+        t["ui_intentions_empty"] = [
+            "pl": "Dodaj intencję, w której się modlisz, przyciskiem +.",
+            "en": "Add an intention you pray for with the + button.",
+            "la": "Adde intentionem, pro qua oras, globulo +.",
+            "de": "Füge mit + ein Anliegen hinzu, für das du betest.",
+            "fr": "Ajoute avec + une intention pour laquelle tu pries.",
+            "it": "Aggiungi con + un’intenzione per cui preghi.",
+            "es": "Añade con + una intención por la que rezas.",
+            "pt": "Adicione com + uma intenção pela qual você reza.",
+            "nl": "Voeg met + een intentie toe waarvoor je bidt.",
+            "sv": "Lägg till ett böneämne med +.",
+            "hr": "Dodaj nakanu za koju se moliš tipkom +.",
+            "tr": "Dua ettiğin bir niyeti + ile ekle."
+        ]
+        t["ui_intentions_home_hint"] = [
+            "pl": "Módl się w swoich intencjach",
+            "en": "Pray for your intentions",
+            "la": "Ora pro intentionibus tuis",
+            "de": "Bete für deine Anliegen",
+            "fr": "Prie à tes intentions",
+            "it": "Prega per le tue intenzioni",
+            "es": "Reza por tus intenciones",
+            "pt": "Reze por suas intenções",
+            "nl": "Bid voor je intenties",
+            "sv": "Be för dina böneämnen",
+            "hr": "Moli na svoje nakane",
+            "tr": "Niyetlerin için dua et"
+        ]
+        t["ui_intention_mark_answered"] = [
+            "pl": "Wysłuchana",
+            "en": "Answered",
+            "la": "Exaudita",
+            "de": "Erhört",
+            "fr": "Exaucée",
+            "it": "Esaudita",
+            "es": "Escuchada",
+            "pt": "Atendida",
+            "nl": "Verhoord",
+            "sv": "Bönhörd",
+            "hr": "Uslišana",
+            "tr": "Kabul oldu"
+        ]
+        t["ui_intention_mark_active"] = [
+            "pl": "Przywróć",
+            "en": "Restore",
+            "la": "Restitue",
+            "de": "Zurückholen",
+            "fr": "Rétablir",
+            "it": "Ripristina",
+            "es": "Restaurar",
+            "pt": "Restaurar",
+            "nl": "Terugzetten",
+            "sv": "Återställ",
+            "hr": "Vrati",
+            "tr": "Geri al"
+        ]
+        t["ui_intention_prayers"] = [
+            "pl": "Modlitwy",
+            "en": "Prayers",
+            "la": "Orationes",
+            "de": "Gebete",
+            "fr": "Prières",
+            "it": "Preghiere",
+            "es": "Oraciones",
+            "pt": "Orações",
+            "nl": "Gebeden",
+            "sv": "Böner",
+            "hr": "Molitve",
+            "tr": "Dualar"
+        ]
+        t["ui_in_intention"] = [
+            "pl": "W intencji",
+            "en": "For",
+            "la": "Pro",
+            "de": "Für",
+            "fr": "À l’intention",
+            "it": "Per",
+            "es": "Por",
+            "pt": "Pela intenção",
+            "nl": "Voor",
+            "sv": "För",
+            "hr": "Na nakanu",
+            "tr": "Niyet"
+        ]
+        t["ui_intention_delete"] = [
+            "pl": "Usuń intencję",
+            "en": "Delete intention",
+            "la": "Dele intentionem",
+            "de": "Anliegen löschen",
+            "fr": "Supprimer l’intention",
+            "it": "Elimina intenzione",
+            "es": "Eliminar intención",
+            "pt": "Apagar intenção",
+            "nl": "Intentie verwijderen",
+            "sv": "Radera böneämne",
+            "hr": "Izbriši nakanu",
+            "tr": "Niyeti sil"
+        ]
+        t["ui_intention_delete_title"] = [
+            "pl": "Usunąć intencję?",
+            "en": "Delete the intention?",
+            "la": "Delerene intentionem?",
+            "de": "Anliegen löschen?",
+            "fr": "Supprimer l’intention ?",
+            "it": "Eliminare l’intenzione?",
+            "es": "¿Eliminar la intención?",
+            "pt": "Apagar a intenção?",
+            "nl": "Intentie verwijderen?",
+            "sv": "Radera böneämnet?",
+            "hr": "Izbrisati nakanu?",
+            "tr": "Niyet silinsin mi?"
+        ]
+        t["ui_intention_delete_message"] = [
+            "pl": "Modlitwy odmówione w tej intencji zostaną w historii.",
+            "en": "Prayers offered for this intention stay in your history.",
+            "la": "Orationes pro hac intentione in historia manent.",
+            "de": "Gebete für dieses Anliegen bleiben im Verlauf.",
+            "fr": "Les prières offertes à cette intention restent dans l’historique.",
+            "it": "Le preghiere offerte per questa intenzione restano nella cronologia.",
+            "es": "Las oraciones por esta intención se quedan en el historial.",
+            "pt": "As orações por esta intenção continuam no histórico.",
+            "nl": "Gebeden voor deze intentie blijven in de geschiedenis.",
+            "sv": "Böner för detta böneämne finns kvar i historiken.",
+            "hr": "Molitve za ovu nakanu ostaju u povijesti.",
+            "tr": "Bu niyetle edilen dualar geçmişte kalır."
+        ]
+        t["guide_intentions_t"] = [
+            "pl": "Intencje",
+            "en": "Intentions",
+            "la": "Intentiones",
+            "de": "Anliegen",
+            "fr": "Intentions",
+            "it": "Intenzioni",
+            "es": "Intenciones",
+            "pt": "Intenções",
+            "nl": "Intenties",
+            "sv": "Böneämnen",
+            "hr": "Nakane",
+            "tr": "Niyetler"
+        ]
+        t["guide_intentions_b"] = [
+            "pl": "Na ekranie głównym w „Intencjach” zapiszesz własne intencje, np. „za zdrowie mamy”. W trakcie modlitwy stuknij serce u góry ekranu i wybierz intencję – zostanie zapisana razem z modlitwą w historii, a przy intencji zobaczysz, ile modlitw w niej odmówiłeś. Gdy intencja zostanie wysłuchana, przesuń ją w prawo. Intencje zostają tylko na Twoim telefonie.",
+            "en": "In “Intentions” on the home screen you can write down your own intentions, e.g. “for Mom’s health”. While praying, tap the heart at the top of the screen and choose an intention – it is saved with the prayer in your history, and each intention shows how many prayers you have offered for it. When an intention is answered, swipe it right. Intentions stay only on your phone.",
+            "la": "In «Intentionibus» in pagina prima tuas intentiones scribis, e.g. «pro valetudine matris». Inter orandum cor in summa pagina tange et intentionem elige – cum oratione in historia servatur, et apud intentionem vides quot orationes pro ea obtulisti. Cum intentio exaudita est, eam dextrorsum trahe. Intentiones solum in telephono tuo manent.",
+            "de": "Unter „Anliegen“ auf dem Startbildschirm schreibst du eigene Anliegen auf, z. B. „für Mamas Gesundheit“. Tippe beim Beten oben auf das Herz und wähle ein Anliegen – es wird mit dem Gebet im Verlauf gespeichert, und beim Anliegen siehst du, wie viele Gebete du dafür gebetet hast. Wenn ein Anliegen erhört wurde, wische es nach rechts. Die Anliegen bleiben nur auf deinem Telefon.",
+            "fr": "Dans « Intentions » sur l’écran d’accueil, tu notes tes propres intentions, p. ex. « pour la santé de maman ». Pendant la prière, touche le cœur en haut de l’écran et choisis une intention – elle est enregistrée avec la prière dans l’historique, et chaque intention montre combien de prières tu as offertes. Quand une intention est exaucée, balaie-la vers la droite. Les intentions restent uniquement sur ton téléphone.",
+            "it": "In «Intenzioni» nella schermata iniziale annoti le tue intenzioni, ad es. «per la salute della mamma». Mentre preghi tocca il cuore in alto e scegli un’intenzione – viene salvata con la preghiera nella cronologia, e accanto a ogni intenzione vedi quante preghiere hai offerto. Quando un’intenzione è esaudita, scorrila a destra. Le intenzioni restano solo sul tuo telefono.",
+            "es": "En «Intenciones», en la pantalla de inicio, anotas tus propias intenciones, p. ej. «por la salud de mamá». Mientras rezas, toca el corazón arriba y elige una intención: se guarda con la oración en el historial y en cada intención ves cuántas oraciones has ofrecido. Cuando una intención sea escuchada, deslízala a la derecha. Las intenciones se quedan solo en tu teléfono.",
+            "pt": "Em «Intenções», na tela inicial, você anota suas próprias intenções, por ex. «pela saúde da mãe». Enquanto reza, toque no coração no alto da tela e escolha uma intenção – ela fica salva com a oração no histórico, e em cada intenção você vê quantas orações ofereceu. Quando uma intenção for atendida, deslize-a para a direita. As intenções ficam só no seu telefone.",
+            "nl": "Bij ‘Intenties’ op het startscherm schrijf je je eigen intenties op, bijv. ‘voor de gezondheid van mama’. Tik tijdens het bidden op het hartje bovenaan en kies een intentie – die wordt met het gebed in de geschiedenis bewaard, en bij elke intentie zie je hoeveel gebeden je ervoor hebt gebeden. Als een intentie verhoord is, veeg je haar naar rechts. Intenties blijven alleen op je telefoon.",
+            "sv": "Under ”Böneämnen” på startskärmen skriver du ner egna böneämnen, t.ex. ”för mammas hälsa”. Tryck på hjärtat högst upp medan du ber och välj ett böneämne – det sparas med bönen i historiken, och vid varje böneämne ser du hur många böner du har bett för det. När ett böneämne är bönhört sveper du det åt höger. Böneämnena stannar bara på din telefon.",
+            "hr": "U „Nakanama” na početnom zaslonu zapisuješ svoje nakane, npr. „za mamino zdravlje”. Tijekom molitve dodirni srce na vrhu zaslona i odaberi nakanu – sprema se s molitvom u povijest, a uz svaku nakanu vidiš koliko si molitava za nju izmolio. Kad nakana bude uslišana, povuci je udesno. Nakane ostaju samo na tvom telefonu.",
+            "tr": "Ana ekrandaki “Niyetler” bölümünde kendi niyetlerini yazarsın, ör. “annemin sağlığı için”. Dua ederken ekranın üstündeki kalbe dokunup bir niyet seç – dua ile birlikte geçmişe kaydedilir ve her niyette kaç dua ettiğini görürsün. Bir niyet kabul olunca onu sağa kaydır. Niyetler yalnızca telefonunda kalır."
+        ]
         t["guide_widget_t"] = ["pl": "Widżet", "en": "Widget", "la": "Instrumentum", "de": "Widget", "fr": "Widget", "it": "Widget",
                                "es": "Widget", "pt": "Widget", "nl": "Widget", "sv": "Widget", "hr": "Widget", "tr": "Widget"]
         t["guide_widget_b"] = [

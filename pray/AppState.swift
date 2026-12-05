@@ -102,6 +102,10 @@ struct PrayerLogEntry: Codable, Identifiable, Hashable {
     var timeUnknown: Bool? = nil
     /// For the decade of the Living Rosary: which mystery it was (e.g. "sorrowful.3")
     var roseMystery: String? = nil
+    /// The intention the prayer was offered for – its id and its words at that time
+    /// (kept in the history even if the intention is later changed or deleted)
+    var intentionId: UUID? = nil
+    var intention: String? = nil
 
     /// A prayer started and finished on the same day – counts towards prayer days.
     /// Older entries without a start date are treated as counted.
@@ -187,6 +191,38 @@ final class AppState {
         }
     }
 
+    /// The user's own prayer intentions, newest first
+    var intentions: [PrayerIntention] = [] {
+        didSet {
+            guard intentions != oldValue else { return }
+            PrayerIntention.saveAll(intentions, to: defaults)
+        }
+    }
+
+    func addIntention(_ text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        intentions.insert(PrayerIntention(text: trimmed), at: 0)
+    }
+
+    func updateIntention(_ id: UUID, _ change: (inout PrayerIntention) -> Void) {
+        guard let index = intentions.firstIndex(where: { $0.id == id }) else { return }
+        var intention = intentions[index]
+        change(&intention)
+        intentions[index] = intention
+    }
+
+    /// Prayers already offered for the intention stay in the history with its words
+    func removeIntention(_ id: UUID) {
+        intentions.removeAll { $0.id == id }
+        IntentionChoice.forgetEverywhere(id)
+    }
+
+    /// How many prayers were offered for an intention
+    func prayerCount(for intentionId: UUID) -> Int {
+        log.reduce(0) { $0 + ($1.intentionId == intentionId ? 1 : 0) }
+    }
+
     /// The counter and achievements of each rose, cached like the other statistics
     private(set) var roseSummaries: [String: RoseSummary] = [:]
 
@@ -242,6 +278,7 @@ final class AppState {
             log = []
         }
         roses = RoseMembership.loadAll(from: defaults)
+        intentions = PrayerIntention.loadAll(from: defaults)
         migrateSingleRose()
         // Property observers do not run in init
         refreshLogStatistics()
@@ -404,9 +441,12 @@ final class AppState {
         let before = unlockedIds
         // A prayer marked as prayed elsewhere was prayed at that time, whenever it was opened in the app
         let startedAt = outsideApp ? date : SessionProgress.startDate(sessionId)
+        // The intention chosen while praying (if it still exists) goes with the prayer into the history
+        let intention = IntentionChoice.chosen(for: sessionId).flatMap { id in intentions.first { $0.id == id } }
+        IntentionChoice.clear(sessionId)
         log.append(PrayerLogEntry(date: date, sessionId: sessionId, startedAt: startedAt,
                                   outsideApp: outsideApp ? true : nil, timeUnknown: timeUnknown ? true : nil,
-                                  roseMystery: roseMystery))
+                                  roseMystery: roseMystery, intentionId: intention?.id, intention: intention?.text))
         // Appending recomputes the cached achievements
         let after = unlockedIds
         newlyUnlocked += Achievements.all.map(\.id).filter { after.contains($0) && !before.contains($0) }

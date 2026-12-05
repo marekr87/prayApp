@@ -81,6 +81,7 @@ enum Route: Hashable {
     case roseMembers(String)
     case history
     case achievements
+    case intentions
     case guide
 }
 

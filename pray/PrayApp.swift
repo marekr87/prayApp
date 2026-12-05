@@ -222,6 +222,9 @@ struct RootView: View {
         case .achievements:
             AchievementsView()
 
+        case .intentions:
+            IntentionsView()
+
         case .guide:
             GuideView()
         }

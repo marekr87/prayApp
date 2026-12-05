@@ -19,6 +19,7 @@ struct GuideView: View {
         ("achievements", "trophy.fill"),
         ("languages", "globe"),
         ("appearance", "paintpalette.fill"),
+        ("intentions", "heart.fill"),
         ("widget", "square.grid.2x2.fill"),
         ("siri", "mic.fill"),
         ("sounds", "speaker.wave.2.fill"),

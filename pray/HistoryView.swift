@@ -375,6 +375,12 @@ struct HistoryView: View {
                         .font(.caption)
                         .foregroundStyle(Color.primary.opacity(0.7))
                 }
+                if let intention = entry.intention {
+                    Label(intention, systemImage: "heart.fill")
+                        .font(.caption)
+                        .foregroundStyle(Color.primary.opacity(0.7))
+                        .lineLimit(2)
+                }
                 if entry.outsideApp == true {
                     Label(loc.string("ui_outside_app"), systemImage: "checkmark.seal")
                         .font(.caption)

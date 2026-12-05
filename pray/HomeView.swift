@@ -65,6 +65,7 @@ struct HomeView: View {
                             )
 
                             weekStrip
+                            intentionsRow
                             achievementsRow
                         }
                     }
@@ -222,6 +223,39 @@ struct HomeView: View {
     }
 
     // MARK: Achievements
+
+    /// The user's intentions: how many are being prayed for
+    private var intentionsRow: some View {
+        let active = app.intentions.filter { $0.answered == nil }.count
+        return NavigationLink(value: Route.intentions) {
+            HStack(spacing: 14) {
+                Image(systemName: "heart.fill")
+                    .font(.title2)
+                    .frame(width: 52, height: 52)
+                    .glassEffect(.regular.tint(Color(red: 0.90, green: 0.42, blue: 0.52).opacity(0.55)), in: .circle)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(loc.string("ui_intentions"))
+                        .font(.system(.headline))
+                    Text(active > 0 ? "\(loc.string("ui_intentions_active")): \(active)" : loc.string("ui_intentions_home_hint"))
+                        .font(.footnote)
+                        .foregroundStyle(Color.primary.opacity(0.75))
+                        .lineLimit(2)
+                }
+
+                Spacer(minLength: 0)
+
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.primary.opacity(0.6))
+            }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect(cornerRadius: 30))
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 30))
+    }
 
     private var achievementsRow: some View {
         let statuses = app.achievements.values

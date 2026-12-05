@@ -4,6 +4,7 @@ import SwiftUI
 /// Cards can be swiped or moved with the buttons.
 struct PrayerSessionView: View {
     @Environment(Localizer.self) private var loc
+    @Environment(AppState.self) private var app
     @AppStorage("haptics") private var haptics = true
     @AppStorage("sounds") private var sounds = true
     @Environment(\.scenePhase) private var scenePhase
@@ -27,6 +28,14 @@ struct PrayerSessionView: View {
         self.onFinish = onFinish
         let saved = SessionProgress.index(session.id)
         _index = State(initialValue: min(max(saved, 0), session.steps.count - 1))
+        _intentionId = State(initialValue: IntentionChoice.chosen(for: session.id))
+    }
+
+    /// The intention this prayer is offered for (kept until the prayer is finished)
+    @State private var intentionId: UUID?
+
+    private var intentionText: String? {
+        intentionId.flatMap { id in app.intentions.first { $0.id == id }?.text }
     }
 
     private var step: PrayerStep { session.steps[index] }
@@ -44,6 +53,13 @@ struct PrayerSessionView: View {
                 header
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .padding(.horizontal, 20)
+
+                if let intentionText {
+                    ChosenIntentionLabel(text: intentionText)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                        .padding(.horizontal, 20)
+                        .transition(.blurReplace)
+                }
 
                 if let total = step.beadTotal {
                     BeadTracker(count: total, filled: step.beadFilled, tint: session.tint)
@@ -75,7 +91,12 @@ struct PrayerSessionView: View {
             withAnimation(.snappy(duration: 0.25)) { editing = edit }
         })
         .navigationBarTitleDisplayMode(.inline)
+        .animation(.smooth, value: intentionId)
         .toolbar {
+            // The intention to offer the prayer for
+            ToolbarItem(placement: .topBarTrailing) {
+                IntentionMenu(sessionId: session.id, chosen: $intentionId)
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     withAnimation(.smooth) { index = 0 }
