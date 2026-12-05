@@ -20,6 +20,7 @@ struct GuideView: View {
         ("languages", "globe"),
         ("appearance", "paintpalette.fill"),
         ("widget", "square.grid.2x2.fill"),
+        ("siri", "mic.fill"),
         ("sounds", "speaker.wave.2.fill"),
         ("lockscreen", "lock.iphone"),
         ("notifications", "bell.fill"),

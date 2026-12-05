@@ -280,6 +280,15 @@
 				en,
 				Base,
 				pl,
+				de,
+				fr,
+				it,
+				es,
+				pt,
+				nl,
+				sv,
+				hr,
+				tr,
 			);
 			mainGroup = A10000000000000000000004;
 			minimizedProjectReferenceProxies = 1;

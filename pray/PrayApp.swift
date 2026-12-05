@@ -80,6 +80,12 @@ struct RootView: View {
         }
         // A tap on a widget opens the prayer it shows
         .onOpenURL { url in open(url) }
+        // Siri and Shortcuts ask for screens the same way
+        .onChange(of: IntentNavigation.shared.pending, initial: true) { _, routes in
+            guard let routes else { return }
+            show(routes)
+            IntentNavigation.shared.pending = nil
+        }
         // The widget shows the history, the novena and the mysteries in the app language
         .task(id: widgetState) { TodayWidgetData.update(app: app, loc: loc) }
     }
@@ -94,6 +100,10 @@ struct RootView: View {
     /// Opens the screens of a link, skipping the title screen
     private func open(_ url: URL) {
         guard let routes = DeepLink.routes(for: url) else { return }
+        show(routes)
+    }
+
+    private func show(_ routes: [Route]) {
         showTitle = false
         path = routes
     }
