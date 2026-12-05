@@ -2214,6 +2214,62 @@ enum Extras {
             "hr": "U „Nakanama” na početnom zaslonu zapisuješ svoje nakane, npr. „za mamino zdravlje”. Tijekom molitve dodirni srce na vrhu zaslona i odaberi nakanu – sprema se s molitvom u povijest, a uz svaku nakanu vidiš koliko si molitava za nju izmolio. Kad nakana bude uslišana, povuci je udesno. Nakane ostaju samo na tvom telefonu.",
             "tr": "Ana ekrandaki “Niyetler” bölümünde kendi niyetlerini yazarsın, ör. “annemin sağlığı için”. Dua ederken ekranın üstündeki kalbe dokunup bir niyet seç – dua ile birlikte geçmişe kaydedilir ve her niyette kaç dua ettiğini görürsün. Bir niyet kabul olunca onu sağa kaydır. Niyetler yalnızca telefonunda kalır."
         ]
+        t["ui_angelus_reminder"] = [
+            "pl": "Anioł Pański",
+            "en": "Angelus",
+            "la": "Angelus Domini",
+            "de": "Engel des Herrn",
+            "fr": "Angélus",
+            "it": "Angelus",
+            "es": "Ángelus",
+            "pt": "Ângelus",
+            "nl": "Angelus",
+            "sv": "Angelus",
+            "hr": "Anđeo Gospodnji",
+            "tr": "Angelus duası"
+        ]
+        t["ui_angelus_hint"] = [
+            "pl": "Anioł Pański przypomina o modlitwie w południe; od Wielkanocy do Zesłania Ducha Świętego – Królowo nieba.",
+            "en": "The Angelus reminds you to pray at noon; from Easter to Pentecost it is the Regina Caeli.",
+            "la": "Angelus Domini meridie ad orationem admonet; a Paschate usque ad Pentecosten – Regina Caeli.",
+            "de": "Der Engel des Herrn erinnert mittags an das Gebet; von Ostern bis Pfingsten das Regina Caeli.",
+            "fr": "L’Angélus rappelle la prière de midi ; de Pâques à la Pentecôte, c’est le Regina Caeli.",
+            "it": "L’Angelus ricorda la preghiera di mezzogiorno; da Pasqua a Pentecoste, il Regina Caeli.",
+            "es": "El Ángelus recuerda la oración del mediodía; de Pascua a Pentecostés, el Regina Caeli.",
+            "pt": "O Ângelus lembra a oração do meio-dia; da Páscoa a Pentecostes, o Regina Caeli.",
+            "nl": "Het Angelus herinnert aan het middaggebed; van Pasen tot Pinksteren het Regina Caeli.",
+            "sv": "Angelus påminner om middagsbönen; från påsk till pingst är det Regina Caeli.",
+            "hr": "Anđeo Gospodnji podsjeća na podnevnu molitvu; od Uskrsa do Duhova – Kraljice neba.",
+            "tr": "Angelus öğle duasını hatırlatır; Paskalya’dan Pentekost’a kadar Regina Caeli."
+        ]
+        t["notif_angelus_body"] = [
+            "pl": "Czas na Anioł Pański.",
+            "en": "Time for the Angelus.",
+            "la": "Tempus est Angelus Domini.",
+            "de": "Zeit für den Engel des Herrn.",
+            "fr": "C’est l’heure de l’Angélus.",
+            "it": "È l’ora dell’Angelus.",
+            "es": "Es la hora del Ángelus.",
+            "pt": "É hora do Ângelus.",
+            "nl": "Tijd voor het Angelus.",
+            "sv": "Dags för Angelus.",
+            "hr": "Vrijeme je za Anđeo Gospodnji.",
+            "tr": "Angelus duası zamanı."
+        ]
+        t["notif_regina_body"] = [
+            "pl": "Czas na Królowo nieba.",
+            "en": "Time for the Regina Caeli.",
+            "la": "Tempus est Regina Caeli.",
+            "de": "Zeit für das Regina Caeli.",
+            "fr": "C’est l’heure du Regina Caeli.",
+            "it": "È l’ora del Regina Caeli.",
+            "es": "Es la hora del Regina Caeli.",
+            "pt": "É hora do Regina Caeli.",
+            "nl": "Tijd voor het Regina Caeli.",
+            "sv": "Dags för Regina Caeli.",
+            "hr": "Vrijeme je za Kraljice neba.",
+            "tr": "Regina Caeli duası zamanı."
+        ]
         t["guide_widget_t"] = ["pl": "Widżet", "en": "Widget", "la": "Instrumentum", "de": "Widget", "fr": "Widget", "it": "Widget",
                                "es": "Widget", "pt": "Widget", "nl": "Widget", "sv": "Widget", "hr": "Widget", "tr": "Widget"]
         t["guide_widget_b"] = [
@@ -2329,18 +2385,18 @@ enum Extras {
             "tr": "Bildirimler"
         ]
         t["guide_notifications_b"] = [
-            "pl": "W ustawieniach włączysz codzienne przypomnienie o wybranej godzinie oraz wieczorne przypomnienie o modlitwie rozpoczętej dziś i niedokończonej.",
-            "en": "In settings you can turn on a daily reminder at a chosen time and an evening reminder about a prayer started today but not finished.",
-            "la": "In optionibus monitionem cotidianam hora electa et monitionem vespertinam de oratione hodie incepta nec perfecta accendere potes.",
-            "de": "In den Einstellungen kannst du eine tägliche Erinnerung zur gewählten Uhrzeit einschalten und eine abendliche Erinnerung an ein heute begonnenes, nicht beendetes Gebet.",
-            "fr": "Dans les réglages, tu peux activer un rappel quotidien à l’heure choisie et un rappel le soir pour une prière commencée aujourd’hui mais non terminée.",
-            "it": "Nelle impostazioni puoi attivare un promemoria giornaliero all’ora scelta e un promemoria serale per una preghiera iniziata oggi e non finita.",
-            "es": "En los ajustes puedes activar un recordatorio diario a la hora elegida y un recordatorio por la noche de una oración empezada hoy y sin terminar.",
-            "pt": "Nos ajustes você pode ativar um lembrete diário no horário escolhido e um lembrete à noite de uma oração iniciada hoje e não concluída.",
-            "nl": "In de instellingen zet je een dagelijkse herinnering op een gekozen tijd aan, en een avondherinnering voor een gebed dat vandaag begonnen maar niet afgemaakt is.",
-            "sv": "I inställningarna kan du slå på en daglig påminnelse vid vald tid och en kvällspåminnelse om en bön som påbörjats idag men inte avslutats.",
-            "hr": "U postavkama možeš uključiti dnevni podsjetnik u odabrano vrijeme i večernji podsjetnik za molitvu započetu danas, a nedovršenu.",
-            "tr": "Ayarlarda seçtiğin saatte günlük bir hatırlatma ve bugün başlanıp bitirilmeyen bir dua için akşam hatırlatması açabilirsin."
+            "pl": "W ustawieniach włączysz codzienne przypomnienie o wybranej godzinie oraz wieczorne przypomnienie o modlitwie rozpoczętej dziś i niedokończonej. Możesz też włączyć Anioł Pański w południe – od Wielkanocy do Zesłania Ducha Świętego przypomnienie nazywa się Królowo nieba.",
+            "en": "In settings you can turn on a daily reminder at a chosen time and an evening reminder about a prayer started today but not finished. You can also turn on the Angelus at noon – from Easter to Pentecost the reminder is for the Regina Caeli.",
+            "la": "In optionibus monitionem cotidianam hora electa et monitionem vespertinam de oratione hodie incepta nec perfecta accendere potes. Etiam Angelus Domini meridie accendere potes – a Paschate usque ad Pentecosten monitio est Regina Caeli.",
+            "de": "In den Einstellungen kannst du eine tägliche Erinnerung zur gewählten Uhrzeit einschalten und eine abendliche Erinnerung an ein heute begonnenes, nicht beendetes Gebet. Du kannst auch den Engel des Herrn am Mittag einschalten – von Ostern bis Pfingsten erinnert er an das Regina Caeli.",
+            "fr": "Dans les réglages, tu peux activer un rappel quotidien à l’heure choisie et un rappel le soir pour une prière commencée aujourd’hui mais non terminée. Tu peux aussi activer l’Angélus à midi – de Pâques à la Pentecôte, le rappel est pour le Regina Caeli.",
+            "it": "Nelle impostazioni puoi attivare un promemoria giornaliero all’ora scelta e un promemoria serale per una preghiera iniziata oggi e non finita. Puoi anche attivare l’Angelus a mezzogiorno – da Pasqua a Pentecoste il promemoria è per il Regina Caeli.",
+            "es": "En los ajustes puedes activar un recordatorio diario a la hora elegida y un recordatorio por la noche de una oración empezada hoy y sin terminar. También puedes activar el Ángelus al mediodía; de Pascua a Pentecostés el recordatorio es para el Regina Caeli.",
+            "pt": "Nos ajustes você pode ativar um lembrete diário no horário escolhido e um lembrete à noite de uma oração iniciada hoje e não concluída. Você também pode ativar o Ângelus ao meio-dia – da Páscoa a Pentecostes o lembrete é para o Regina Caeli.",
+            "nl": "In de instellingen zet je een dagelijkse herinnering op een gekozen tijd aan, en een avondherinnering voor een gebed dat vandaag begonnen maar niet afgemaakt is. Je kunt ook het Angelus om twaalf uur aanzetten – van Pasen tot Pinksteren is de herinnering voor het Regina Caeli.",
+            "sv": "I inställningarna kan du slå på en daglig påminnelse vid vald tid och en kvällspåminnelse om en bön som påbörjats idag men inte avslutats. Du kan också slå på Angelus vid middagstid – från påsk till pingst gäller påminnelsen Regina Caeli.",
+            "hr": "U postavkama možeš uključiti dnevni podsjetnik u odabrano vrijeme i večernji podsjetnik za molitvu započetu danas, a nedovršenu. Možeš uključiti i Anđeo Gospodnji u podne – od Uskrsa do Duhova podsjetnik je za Kraljice neba.",
+            "tr": "Ayarlarda seçtiğin saatte günlük bir hatırlatma ve bugün başlanıp bitirilmeyen bir dua için akşam hatırlatması açabilirsin. Öğle vakti Angelus duasını da açabilirsin – Paskalya’dan Pentekost’a kadar hatırlatıcı Regina Caeli içindir."
         ]
         t["guide_privacy_t"] = [
             "pl": "Twoje dane",

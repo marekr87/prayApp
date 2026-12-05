@@ -14,6 +14,10 @@ enum ReminderKeys {
     static let defaultDailyTime: Double = 20 * 3600       // 20:00
     static let defaultUnfinishedTime: Double = 21 * 3600  // 21:00
     static let defaultRoseTime: Double = 19 * 3600        // 19:00
+
+    static let angelusOn = "notifyAngelus"
+    static let angelusTime = "notifyAngelusTime"          // seconds since midnight
+    static let defaultAngelusTime: Double = 12 * 3600     // noon
 }
 
 @MainActor
@@ -24,6 +28,9 @@ enum Reminders {
     private static let roseChangeId = "rose.change"
     /// Identifiers of the rose notifications currently scheduled
     private static let scheduledRoseIdsKey = "scheduledRoseNotifications"
+    private static let angelusId = "angelus"
+    /// The Angelus reminders are planned day by day, because the name changes in the Easter season
+    static let angelusDaysAhead = 21
 
     private static var center: UNUserNotificationCenter { .current() }
     private static var defaults: UserDefaults { AppDefaults.store }
@@ -51,6 +58,40 @@ enum Reminders {
         scheduleDaily(loc)
         refreshUnfinished(loc)
         scheduleRose(loc)
+        scheduleAngelus(loc)
+    }
+
+    /// The Angelus at noon (or the chosen time); from Easter to Pentecost it is the Regina Caeli.
+    /// Only the name of the prayer is in the notification. Planned for the next weeks and
+    /// renewed whenever the app opens.
+    static func scheduleAngelus(_ loc: Localizer, now: Date = .now, calendar: Calendar = .current) {
+        guard !AppDefaults.isUITesting else { return }
+        center.removePendingNotificationRequests(withIdentifiers: (0..<angelusDaysAhead).map { "\(angelusId).\($0)" })
+        guard defaults.bool(forKey: ReminderKeys.angelusOn) else { return }
+        let (hour, minute) = time(ReminderKeys.angelusTime, default: ReminderKeys.defaultAngelusTime)
+        for (offset, fireDate) in angelusDates(hour: hour, minute: minute, now: now, calendar: calendar).enumerated() {
+            let content = UNMutableNotificationContent()
+            content.title = "Pray"
+            content.body = loc.string(Liturgy.isEasterSeason(fireDate, calendar: calendar) ? "notif_regina_body" : "notif_angelus_body")
+            content.sound = .default
+            let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+            center.add(UNNotificationRequest(identifier: "\(angelusId).\(offset)", content: content, trigger: trigger),
+                       withCompletionHandler: nil)
+        }
+    }
+
+    /// The next times of the Angelus reminder – today's only if it is still ahead
+    nonisolated static func angelusDates(hour: Int, minute: Int, now: Date, calendar: Calendar) -> [Date] {
+        let today = calendar.startOfDay(for: now)
+        return (0...angelusDaysAhead).compactMap { offset -> Date? in
+            guard let day = calendar.date(byAdding: .day, value: offset, to: today),
+                  let time = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day),
+                  time > now else { return nil }
+            return time
+        }
+        .prefix(angelusDaysAhead)
+        .map { $0 }
     }
 
     /// The Living Rosary: one daily reminder for all roses and, for each rose, a notice on its
