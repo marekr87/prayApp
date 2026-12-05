@@ -277,6 +277,23 @@ enum Extras {
         t["ui_decade"] = ["pl": "Dziesiątka %d", "en": "Decade %d", "la": "Decas %d", "de": "Gesätz %d", "fr": "Dizaine %d",
                           "it": "Decina %d", "es": "Decena %d", "pt": "Dezena %d", "nl": "Tientje %d", "sv": "Dekad %d",
                           "hr": "Desetica %d", "tr": "%d. onlu"]
+        t["ui_widget_name"] = ["pl": "Modlitwa na dziś", "en": "Today's prayer", "la": "Oratio hodierna", "de": "Gebet für heute",
+                               "fr": "Prière du jour", "it": "Preghiera di oggi", "es": "Oración de hoy", "pt": "Oração de hoje",
+                               "nl": "Gebed voor vandaag", "sv": "Dagens bön", "hr": "Molitva za danas", "tr": "Bugünün duası"]
+        t["ui_widget_description"] = [
+            "pl": "Tajemnice dnia, seria dni modlitwy i nowenna pompejańska. Stuknij, aby zacząć modlitwę.",
+            "en": "The mysteries of the day, your prayer streak and the Pompeian Novena. Tap to start praying.",
+            "la": "Mysteria diei, series dierum orationis et novena Pompeiana. Tange ut orare incipias.",
+            "de": "Die Geheimnisse des Tages, deine Gebetsserie und die pompejanische Novene. Tippe, um zu beten.",
+            "fr": "Les mystères du jour, ta série de jours de prière et la neuvaine de Pompéi. Touche pour prier.",
+            "it": "I misteri del giorno, la tua serie di giorni di preghiera e la novena di Pompei. Tocca per pregare.",
+            "es": "Los misterios del día, tu racha de oración y la novena de Pompeya. Toca para empezar a rezar.",
+            "pt": "Os mistérios do dia, sua sequência de oração e a novena de Pompeia. Toque para começar a rezar.",
+            "nl": "De geheimen van de dag, je gebedsreeks en de pompejaanse noveen. Tik om te bidden.",
+            "sv": "Dagens mysterier, din bönesvit och den pompejanska novenan. Tryck för att börja be.",
+            "hr": "Otajstva dana, tvoj niz dana molitve i Pompejska devetnica. Dodirni za početak molitve.",
+            "tr": "Günün gizemleri, dua serin ve Pompey novenası. Duaya başlamak için dokun."
+        ]
         t["ui_icon"] = ["pl": "Ikona", "en": "App icon", "la": "Icon", "de": "App-Symbol", "fr": "Icône", "it": "Icona",
                         "es": "Icono", "pt": "Ícone", "nl": "App-symbool", "sv": "Appsymbol", "hr": "Ikona", "tr": "Uygulama simgesi"]
         t["ui_icon_purple"] = ["pl": "Fioletowa", "en": "Purple", "la": "Purpurea", "de": "Violett", "fr": "Violette",
@@ -1881,6 +1898,22 @@ enum Extras {
             "sv": "Jordgloben på startskärmen ändrar alla språk på en gång. I inställningarna väljer du separat språk för appen, rosenkransen, novenan och barmhärtighetens rosenkrans. Valet sparas efter omstart. Som standard använder appen systemspråket – överst i listan, under ”System” – eller engelska om appen inte stöder det. Väljer du systemspråket följer appen telefonen igen, som med systemtemat. ”Återställ standardspråk” sätter tillbaka det överallt.",
             "hr": "Globus na početnom zaslonu odjednom mijenja sve jezike. U postavkama zasebno biraš jezik aplikacije, krunice, devetnice i krunice milosrđa. Izbor ostaje i nakon ponovnog pokretanja. Zadano aplikacija koristi jezik sustava – na vrhu popisa, pod „Sustav” – ili engleski ako ga ne podržava. Odabirom jezika sustava aplikacija ponovno prati telefon, kao i kod sustavske teme. „Vrati zadani jezik” vraća ga posvuda.",
             "tr": "Ana ekrandaki küre tüm dilleri tek seferde değiştirir. Ayarlarda uygulama, tesbih, novena ve merhamet tespih duası dilini ayrı ayrı seçersin. Seçimin yeniden başlatınca da kalır. Uygulama varsayılan olarak sistem dilini kullanır – listenin en üstünde, “Sistem” başlığı altında – desteklemiyorsa İngilizceyi. Sistem dilini seçtiğinde uygulama, sistem temasında olduğu gibi yeniden telefonu izler. “Varsayılan dili geri yükle” onu her yerde geri getirir."
+        ]
+        t["guide_widget_t"] = ["pl": "Widżet", "en": "Widget", "la": "Instrumentum", "de": "Widget", "fr": "Widget", "it": "Widget",
+                               "es": "Widget", "pt": "Widget", "nl": "Widget", "sv": "Widget", "hr": "Widget", "tr": "Widget"]
+        t["guide_widget_b"] = [
+            "pl": "Dodaj widżet „Modlitwa na dziś” na ekran początkowy lub ekran blokady: przytrzymaj palec na ekranie, stuknij „Edytuj” i „Dodaj widżet”, a potem wybierz Pray. Pokazuje tajemnice dnia, serię dni modlitwy i nowennę pompejańską, w wyglądzie aplikacji. Stuknięcie od razu otwiera różaniec.",
+            "en": "Add the “Today's prayer” widget to the Home Screen or the Lock Screen: touch and hold the screen, tap “Edit” and “Add Widget”, then choose Pray. It shows the mysteries of the day, your prayer streak and the Pompeian Novena, in the look of the app. A tap opens the rosary right away.",
+            "la": "Adde instrumentum «Oratio hodierna» in paginam primam vel paginam clausam: tene digitum in pagina, tange «Edit» et «Add Widget», deinde elige Pray. Mysteria diei, seriem dierum orationis et novenam Pompeianam ostendit, specie applicationis. Tactus statim rosarium aperit.",
+            "de": "Füge das Widget „Gebet für heute“ zum Home-Bildschirm oder Sperrbildschirm hinzu: Bildschirm gedrückt halten, „Bearbeiten“ und „Widget hinzufügen“ tippen, dann Pray wählen. Es zeigt die Geheimnisse des Tages, deine Gebetsserie und die pompejanische Novene im Aussehen der App. Ein Tippen öffnet sofort den Rosenkranz.",
+            "fr": "Ajoute le widget « Prière du jour » à l’écran d’accueil ou à l’écran verrouillé : maintiens le doigt sur l’écran, touche « Modifier » puis « Ajouter un widget », et choisis Pray. Il montre les mystères du jour, ta série de jours de prière et la neuvaine de Pompéi, dans l’apparence de l’app. Un toucher ouvre aussitôt le rosaire.",
+            "it": "Aggiungi il widget «Preghiera di oggi» alla schermata Home o alla schermata di blocco: tieni premuto lo schermo, tocca «Modifica» e «Aggiungi widget», poi scegli Pray. Mostra i misteri del giorno, la tua serie di giorni di preghiera e la novena di Pompei, con l’aspetto dell’app. Un tocco apre subito il rosario.",
+            "es": "Añade el widget «Oración de hoy» a la pantalla de inicio o a la pantalla bloqueada: mantén pulsada la pantalla, toca «Editar» y «Añadir widget» y elige Pray. Muestra los misterios del día, tu racha de oración y la novena de Pompeya, con el aspecto de la app. Al tocarlo se abre el rosario.",
+            "pt": "Adicione o widget «Oração de hoje» à tela de início ou à tela bloqueada: mantenha o dedo na tela, toque em «Editar» e «Adicionar widget» e escolha Pray. Ele mostra os mistérios do dia, sua sequência de oração e a novena de Pompeia, com a aparência do app. Um toque abre o rosário na hora.",
+            "nl": "Voeg de widget ‘Gebed voor vandaag’ toe aan het beginscherm of het toegangsscherm: houd je vinger op het scherm, tik op ‘Wijzig’ en ‘Voeg widget toe’ en kies Pray. Hij toont de geheimen van de dag, je gebedsreeks en de pompejaanse noveen, in de stijl van de app. Een tik opent meteen de rozenkrans.",
+            "sv": "Lägg till widgeten ”Dagens bön” på hemskärmen eller låsskärmen: håll fingret på skärmen, tryck på ”Redigera” och ”Lägg till widget” och välj Pray. Den visar dagens mysterier, din bönesvit och den pompejanska novenan, i appens utseende. Ett tryck öppnar rosenkransen direkt.",
+            "hr": "Dodaj widget „Molitva za danas” na početni ili zaključani zaslon: drži prst na zaslonu, dodirni „Uredi” i „Dodaj widget”, zatim odaberi Pray. Prikazuje otajstva dana, tvoj niz dana molitve i Pompejsku devetnicu, u izgledu aplikacije. Dodir odmah otvara krunicu.",
+            "tr": "“Bugünün duası” widget’ını ana ekrana veya kilit ekranına ekle: ekrana basılı tut, “Düzenle” ve “Widget ekle”ye dokun, sonra Pray’i seç. Günün gizemlerini, dua serini ve Pompey novenasını uygulamanın görünümünde gösterir. Dokununca tesbih hemen açılır."
         ]
         t["guide_appearance_t"] = [
             "pl": "Wygląd",

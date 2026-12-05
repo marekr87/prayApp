@@ -26,6 +26,10 @@ struct PrayApp: App {
             if phase == .active { PrayerLiveActivity.endIfNoPrayerOpen() }
             // Windows created later (e.g. after returning to the app) get the chosen appearance too
             if phase == .active { appearance.apply() }
+            // A new day (e.g. the streak) – the widget data is written again if anything changed
+            if phase == .active || phase == .background {
+                TodayWidgetData.update(app: appState, loc: localizer)
+            }
         }
     }
 }
@@ -35,6 +39,10 @@ struct RootView: View {
     @Environment(Localizer.self) private var loc
     @AppStorage("haptics") private var haptics = true
     @State private var path: [Route] = []
+    // The widget takes the look of the app
+    @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
+    @AppStorage(AppPalette.storageKey) private var palette: AppPalette = .color
+    @AppStorage(AppFont.storageKey) private var font: AppFont = .system
     /// Title screen on every app launch
     @State private var showTitle = true
     @State private var titleExitEdge: Edge = .top
@@ -70,6 +78,24 @@ struct RootView: View {
         .sensoryFeedback(trigger: showTitle) { _, isShowing in
             haptics && !isShowing ? SensoryFeedback.impact(weight: .medium) : nil
         }
+        // A tap on a widget opens the prayer it shows
+        .onOpenURL { url in open(url) }
+        // The widget shows the history, the novena and the mysteries in the app language
+        .task(id: widgetState) { TodayWidgetData.update(app: app, loc: loc) }
+    }
+
+    /// Everything the widget shows depends on; a change saves new data for it
+    private var widgetState: [String] {
+        [String(app.log.count), String(app.prayerDays), String(app.pompeian.day), app.pompeian.done.joined(),
+         loc.language.rawValue, loc.language(for: .rosary).rawValue,
+         appearance.rawValue, palette.rawValue, font.rawValue]
+    }
+
+    /// Opens the screens of a link, skipping the title screen
+    private func open(_ url: URL) {
+        guard let routes = DeepLink.routes(for: url) else { return }
+        showTitle = false
+        path = routes
     }
 
     /// The title screen slides away in the direction of the swipe.
