@@ -73,6 +73,8 @@ enum Reminders {
             let content = UNMutableNotificationContent()
             content.title = "Pray"
             content.body = loc.string(Liturgy.isEasterSeason(fireDate, calendar: calendar) ? "notif_regina_body" : "notif_angelus_body")
+            // A tap opens the prayer
+            content.userInfo = ["url": DeepLink.angelus.absoluteString]
             content.sound = .default
             let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
@@ -210,5 +212,26 @@ enum Reminders {
     private static func time(_ key: String, default value: Double) -> (Int, Int) {
         let seconds = Int(defaults.object(forKey: key) as? Double ?? value)
         return (seconds / 3600, (seconds % 3600) / 60)
+    }
+}
+
+// MARK: - Opening a notification
+
+/// A tap on a notification with a link (e.g. the Angelus) opens that prayer; while the app is open,
+/// notifications are still shown as a banner.
+final class NotificationOpener: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = NotificationOpener()
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        guard let link = response.notification.request.content.userInfo["url"] as? String,
+              let url = URL(string: link) else { return }
+        await MainActor.run {
+            if let routes = DeepLink.routes(for: url), !routes.isEmpty { IntentNavigation.shared.pending = routes }
+        }
+    }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                            willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .sound]
     }
 }

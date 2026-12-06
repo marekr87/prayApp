@@ -106,6 +106,7 @@ enum DeepLink {
     static func rosary(_ set: MysterySet) -> URL { URL(string: "\(scheme)://rosary/\(set.rawValue)")! }
     static let pompeian = URL(string: "\(scheme)://pompeian")!
     static let history = URL(string: "\(scheme)://history")!
+    static let angelus = URL(string: "\(scheme)://angelus")!
 
     /// The screens to show for a link; nil when the link is not ours
     static func routes(for url: URL) -> [Route]? {
@@ -117,6 +118,7 @@ enum DeepLink {
             return [.rosaryMysteries, .rosary(set)]
         case "pompeian": return [.pompeian]
         case "history": return [.history]
+        case "angelus": return [.angelus]
         default: return []
         }
     }

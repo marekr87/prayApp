@@ -190,6 +190,14 @@ final class Localizer {
     }
 
     /// Order: language file → extra texts in that language → extra texts in English → English file.
+    /// A text in a given language (e.g. English when a prayer has no official text in the chosen one)
+    func string(_ key: String, in lang: AppLanguage) -> String {
+        if let value = table[lang.rawValue]?[key], !value.isEmpty { return value }
+        if let value = Extras.value(key, code: lang.code) { return value }
+        if let value = table["english"]?[key], !value.isEmpty { return value }
+        return key
+    }
+
     func string(_ key: String, for domain: LanguageDomain = .app) -> String {
         let lang = language(for: domain)
         if let value = table[lang.rawValue]?[key], !value.isEmpty { return value }
@@ -3417,6 +3425,34 @@ enum Extras {
             "sv": "På startskärmen hittar du kyrkoårets tid med dess färg, dagens högtid och de kommande festerna – beräknade i telefonen, utan internet. Appen föreslår också böner den har: barmhärtighetens rosenkrans i novenan före barmhärtighetens söndag och på fredagar, rosenkransen i oktober och maj.",
             "hr": "Na početnom zaslonu naći ćeš liturgijsko vrijeme s njegovom bojom, današnje slavlje i nadolazeće blagdane – izračunate na telefonu, bez interneta. Aplikacija predlaže i svoje molitve: krunicu milosrđa u devetnici prije Nedjelje milosrđa i petkom, krunicu u listopadu i svibnju.",
             "tr": "Ana ekranda litürji dönemini rengiyle, bugünün kutlamasını ve yaklaşan bayramları bulursun – telefonda, internetsiz hesaplanır. Uygulama içindeki duaları da önerir: Merhamet Pazarı öncesi novenada ve cumaları merhamet tespihi, ekim ve mayısta tesbih."
+        ]
+        t["text_regina_caeli"] = [
+            "pl": "Królowo nieba",
+            "en": "Regina Caeli",
+            "la": "Regina Caeli",
+            "de": "Regina Caeli",
+            "fr": "Regina Caeli",
+            "it": "Regina Caeli",
+            "es": "Regina Caeli",
+            "pt": "Rainha do Céu",
+            "nl": "Koningin des hemels",
+            "sv": "Regina caeli",
+            "hr": "Kraljice neba",
+            "tr": "Regina Caeli"
+        ]
+        t["ui_angelus_english_note"] = [
+            "pl": "Ta modlitwa nie ma oficjalnego tłumaczenia w tym języku, dlatego jest po angielsku.",
+            "en": "This prayer has no official translation in this language, so it is in English.",
+            "la": "Haec oratio in hac lingua translationem officialem non habet, itaque Anglice est.",
+            "de": "Für dieses Gebet gibt es in dieser Sprache keine offizielle Übersetzung, daher steht es auf Englisch.",
+            "fr": "Cette prière n’a pas de traduction officielle dans cette langue ; elle est donc en anglais.",
+            "it": "Questa preghiera non ha una traduzione ufficiale in questa lingua, perciò è in inglese.",
+            "es": "Esta oración no tiene traducción oficial en este idioma, por eso está en inglés.",
+            "pt": "Esta oração não tem tradução oficial neste idioma, por isso está em inglês.",
+            "nl": "Dit gebed heeft geen officiële vertaling in deze taal, daarom staat het in het Engels.",
+            "sv": "Den här bönen har ingen officiell översättning på det här språket, därför är den på engelska.",
+            "hr": "Ova molitva nema službeni prijevod na ovom jeziku, stoga je na engleskom.",
+            "tr": "Bu duanın bu dilde resmî bir çevirisi olmadığı için İngilizce verilmiştir."
         ]
         t["guide_widget_t"] = ["pl": "Widżet", "en": "Widget", "la": "Instrumentum", "de": "Widget", "fr": "Widget", "it": "Widget",
                                "es": "Widget", "pt": "Widget", "nl": "Widget", "sv": "Widget", "hr": "Widget", "tr": "Widget"]

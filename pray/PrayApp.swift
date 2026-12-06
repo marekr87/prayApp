@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 
 @main
 struct PrayApp: App {
@@ -6,6 +7,11 @@ struct PrayApp: App {
     @State private var localizer = Localizer()
     @State private var appState = AppState()
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
+
+    init() {
+        // Taps on notifications (the Angelus opens its prayer)
+        UNUserNotificationCenter.current().delegate = NotificationOpener.shared
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -252,6 +258,13 @@ struct RootView: View {
 
         case .liturgy:
             LiturgyView()
+
+        case .angelus:
+            let session = Sessions.angelus(loc: loc)
+            PrayerSessionView(session: session) { outsideApp in
+                app.finishAngelus(session.id, outsideApp: outsideApp)
+                path.removeAll()
+            }
 
         case .guide:
             GuideView()

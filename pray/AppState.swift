@@ -342,6 +342,11 @@ final class AppState {
         record(sessionId, at: finishedAt, startedAt: startedAt)
     }
 
+    /// The Angelus or the Regina Caeli
+    func finishAngelus(_ sessionId: String, outsideApp: Bool = false) {
+        record(sessionId, outsideApp: outsideApp)
+    }
+
     func finishChaplet(outsideApp: Bool = false) {
         completedChaplets += 1
         defaults.set(completedChaplets, forKey: "completedChaplets")

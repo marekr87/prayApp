@@ -96,8 +96,10 @@ extension Notification.Name {
 
 extension Sessions {
     /// Rebuilds a prayer session from its identifier (as stored in the log and in progress keys)
-    static func session(forId id: String, chapletLanguage: AppLanguage?) -> PrayerSession? {
+    @MainActor
+    static func session(forId id: String, chapletLanguage: AppLanguage?, loc: Localizer? = nil) -> PrayerSession? {
         if id == "chaplet" { return chaplet(for: chapletLanguage) }
+        if id == "angelus" || id == "regina", let loc { return angelus(loc: loc) }
         if SessionInfo.isRose(id) {
             return RoseMembership.loadAll().first { $0.sessionId == id }.map { rose(for: $0) }
         }
@@ -280,7 +282,7 @@ enum PrayerLiveActivity {
         guard let activity = current else { return }
         let id = activity.attributes.sessionId
         let loc = Localizer()
-        guard let session = Sessions.session(forId: id, chapletLanguage: loc.language(for: .chaplet)) else { return }
+        guard let session = Sessions.session(forId: id, chapletLanguage: loc.language(for: .chaplet), loc: loc) else { return }
         let old = min(max(SessionProgress.index(id), 0), session.steps.count - 1)
 
         // With the text shown, the buttons first go through the parts of a long prayer.
@@ -311,7 +313,7 @@ enum PrayerLiveActivity {
         guard let activity = current else { return }
         let id = activity.attributes.sessionId
         let loc = Localizer()
-        guard let session = Sessions.session(forId: id, chapletLanguage: loc.language(for: .chaplet)) else { return }
+        guard let session = Sessions.session(forId: id, chapletLanguage: loc.language(for: .chaplet), loc: loc) else { return }
         let shows = !showsText
         let index = SessionProgress.index(id)
         AppDefaults.store.set(shows, forKey: showsTextKey)

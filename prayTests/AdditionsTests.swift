@@ -261,7 +261,7 @@ struct AdditionsTests {
         #expect(keys.last == "\(set.rawValue)_5.10")
     }
 
-    @Test func liveActivityRebuildsTheSession() {
+    @MainActor @Test func liveActivityRebuildsTheSession() {
         let session = Sessions.session(forId: "additions.sorrowful", chapletLanguage: nil)
         #expect(session?.id == "additions.sorrowful")
         #expect(session?.steps.compactMap(\.additionKey).count == 53)

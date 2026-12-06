@@ -89,7 +89,7 @@ struct LiturgyView: View {
         list.append(Suggestion(id: "rosary", text: "\(loc.title("text_day_mysteries")): \(loc.string(set.titleKey))",
                                symbol: set.symbol, route: .rosary(set)))
         list.append(Suggestion(id: "noon", text: loc.string(Liturgy.isEasterSeason(today) ? "lit_tip_regina" : "lit_tip_angelus"),
-                               symbol: "bell.fill", route: nil))
+                               symbol: "bell.fill", route: .angelus))
         return list
     }
 
