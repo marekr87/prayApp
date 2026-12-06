@@ -38,6 +38,13 @@ struct HistoryView: View {
         .foregroundStyle(.primary)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            // The whole year in numbers
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink(value: Route.yearSummary) {
+                    Image(systemName: "chart.bar.xaxis")
+                }
+                .accessibilityLabel(loc.string("ui_year_summary"))
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 ShareLink(item: statsText) {
                     Image(systemName: "square.and.arrow.up")
@@ -374,6 +381,12 @@ struct HistoryView: View {
                     Text(loc.roseMysteryFullTitle(mystery))
                         .font(.caption)
                         .foregroundStyle(Color.primary.opacity(0.7))
+                }
+                if let intention = entry.intention {
+                    Label(intention, systemImage: "heart.fill")
+                        .font(.caption)
+                        .foregroundStyle(Color.primary.opacity(0.7))
+                        .lineLimit(2)
                 }
                 if entry.outsideApp == true {
                     Label(loc.string("ui_outside_app"), systemImage: "checkmark.seal")

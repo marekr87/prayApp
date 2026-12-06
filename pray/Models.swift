@@ -81,6 +81,11 @@ enum Route: Hashable {
     case roseMembers(String)
     case history
     case achievements
+    case intentions
+    case yearSummary
+    case liturgy
+    /// The Angelus, or the Regina Caeli in the Easter season
+    case angelus
     case guide
 }
 
@@ -322,6 +327,8 @@ enum SessionInfo {
     }
 
     static func titleKey(for id: String) -> String {
+        if id == "angelus" { return "ui_angelus_reminder" }
+        if id == "regina" { return "text_regina_caeli" }
         if id.hasPrefix("chaplet") { return "text_chaplet" }
         if id.hasPrefix("pompeian") { return "text_pompeian" }
         if isRose(id) { return "text_rose" }
@@ -330,11 +337,13 @@ enum SessionInfo {
     }
 
     static func symbol(for id: String) -> String {
+        if id == "angelus" || id == "regina" { return "bell.fill" }
         if isRose(id) { return Sessions.roseSymbol }
         return mysterySet(for: id)?.symbol ?? "drop.fill"
     }
 
     static func tint(for id: String) -> Color {
+        if id == "angelus" || id == "regina" { return Sessions.angelusTint }
         if isRose(id) { return Sessions.roseTint }
         return mysterySet(for: id)?.tint ?? chapletTint
     }

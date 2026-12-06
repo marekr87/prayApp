@@ -190,6 +190,14 @@ final class Localizer {
     }
 
     /// Order: language file → extra texts in that language → extra texts in English → English file.
+    /// A text in a given language (e.g. English when a prayer has no official text in the chosen one)
+    func string(_ key: String, in lang: AppLanguage) -> String {
+        if let value = table[lang.rawValue]?[key], !value.isEmpty { return value }
+        if let value = Extras.value(key, code: lang.code) { return value }
+        if let value = table["english"]?[key], !value.isEmpty { return value }
+        return key
+    }
+
     func string(_ key: String, for domain: LanguageDomain = .app) -> String {
         let lang = language(for: domain)
         if let value = table[lang.rawValue]?[key], !value.isEmpty { return value }
@@ -277,6 +285,27 @@ enum Extras {
         t["ui_decade"] = ["pl": "Dziesiątka %d", "en": "Decade %d", "la": "Decas %d", "de": "Gesätz %d", "fr": "Dizaine %d",
                           "it": "Decina %d", "es": "Decena %d", "pt": "Dezena %d", "nl": "Tientje %d", "sv": "Dekad %d",
                           "hr": "Desetica %d", "tr": "%d. onlu"]
+        t["ui_prayed_today"] = ["pl": "Dziś już się modliłeś.", "en": "You have already prayed today.", "la": "Hodie iam orasti.",
+                                "de": "Heute hast du schon gebetet.", "fr": "Tu as déjà prié aujourd’hui.", "it": "Oggi hai già pregato.",
+                                "es": "Hoy ya has rezado.", "pt": "Hoje você já rezou.", "nl": "Vandaag heb je al gebeden.",
+                                "sv": "I dag har du redan bett.", "hr": "Danas si se već molio.", "tr": "Bugün zaten dua ettin."]
+        t["ui_widget_name"] = ["pl": "Modlitwa na dziś", "en": "Today's prayer", "la": "Oratio hodierna", "de": "Gebet für heute",
+                               "fr": "Prière du jour", "it": "Preghiera di oggi", "es": "Oración de hoy", "pt": "Oração de hoje",
+                               "nl": "Gebed voor vandaag", "sv": "Dagens bön", "hr": "Molitva za danas", "tr": "Bugünün duası"]
+        t["ui_widget_description"] = [
+            "pl": "Tajemnice dnia, seria dni modlitwy i nowenna pompejańska. Stuknij, aby zacząć modlitwę.",
+            "en": "The mysteries of the day, your prayer streak and the Pompeian Novena. Tap to start praying.",
+            "la": "Mysteria diei, series dierum orationis et novena Pompeiana. Tange ut orare incipias.",
+            "de": "Die Geheimnisse des Tages, deine Gebetsserie und die pompejanische Novene. Tippe, um zu beten.",
+            "fr": "Les mystères du jour, ta série de jours de prière et la neuvaine de Pompéi. Touche pour prier.",
+            "it": "I misteri del giorno, la tua serie di giorni di preghiera e la novena di Pompei. Tocca per pregare.",
+            "es": "Los misterios del día, tu racha de oración y la novena de Pompeya. Toca para empezar a rezar.",
+            "pt": "Os mistérios do dia, sua sequência de oração e a novena de Pompeia. Toque para começar a rezar.",
+            "nl": "De geheimen van de dag, je gebedsreeks en de pompejaanse noveen. Tik om te bidden.",
+            "sv": "Dagens mysterier, din bönesvit och den pompejanska novenan. Tryck för att börja be.",
+            "hr": "Otajstva dana, tvoj niz dana molitve i Pompejska devetnica. Dodirni za početak molitve.",
+            "tr": "Günün gizemleri, dua serin ve Pompey novenası. Duaya başlamak için dokun."
+        ]
         t["ui_icon"] = ["pl": "Ikona", "en": "App icon", "la": "Icon", "de": "App-Symbol", "fr": "Icône", "it": "Icona",
                         "es": "Icono", "pt": "Ícone", "nl": "App-symbool", "sv": "Appsymbol", "hr": "Ikona", "tr": "Uygulama simgesi"]
         t["ui_icon_purple"] = ["pl": "Fioletowa", "en": "Purple", "la": "Purpurea", "de": "Violett", "fr": "Violette",
@@ -1882,6 +1911,1565 @@ enum Extras {
             "hr": "Globus na početnom zaslonu odjednom mijenja sve jezike. U postavkama zasebno biraš jezik aplikacije, krunice, devetnice i krunice milosrđa. Izbor ostaje i nakon ponovnog pokretanja. Zadano aplikacija koristi jezik sustava – na vrhu popisa, pod „Sustav” – ili engleski ako ga ne podržava. Odabirom jezika sustava aplikacija ponovno prati telefon, kao i kod sustavske teme. „Vrati zadani jezik” vraća ga posvuda.",
             "tr": "Ana ekrandaki küre tüm dilleri tek seferde değiştirir. Ayarlarda uygulama, tesbih, novena ve merhamet tespih duası dilini ayrı ayrı seçersin. Seçimin yeniden başlatınca da kalır. Uygulama varsayılan olarak sistem dilini kullanır – listenin en üstünde, “Sistem” başlığı altında – desteklemiyorsa İngilizceyi. Sistem dilini seçtiğinde uygulama, sistem temasında olduğu gibi yeniden telefonu izler. “Varsayılan dili geri yükle” onu her yerde geri getirir."
         ]
+        t["guide_siri_t"] = ["pl": "Siri i Skróty", "en": "Siri and Shortcuts", "la": "Siri et Compendia", "de": "Siri und Kurzbefehle",
+                             "fr": "Siri et Raccourcis", "it": "Siri e Comandi", "es": "Siri y Atajos", "pt": "Siri e Atalhos",
+                             "nl": "Siri en Opdrachten", "sv": "Siri och Genvägar", "hr": "Siri i Prečaci", "tr": "Siri ve Kestirmeler"]
+        t["guide_siri_b"] = [
+            "pl": "Powiedz „Hej Siri, odmów różaniec w Pray” albo wyszukaj „różaniec” w wyszukiwarce telefonu. W aplikacji Skróty znajdziesz gotowe skróty: różaniec (z tajemnicami dnia lub wybranymi), koronkę, nowennę pompejańską i serię dni modlitwy – możesz je dodać do automatyzacji, np. codziennie o tej samej porze.",
+            "en": "Say “Hey Siri, pray the rosary in Pray” or search for “rosary” on your iPhone. The Shortcuts app has ready-made shortcuts: the rosary (with the mysteries of the day or the ones you choose), the chaplet, the Pompeian Novena and your prayer streak – you can add them to an automation, e.g. every day at the same time.",
+            "la": "Dic «Hey Siri» cum mandato vel quaere «rosarium» in telephono. In applicatione Compendia inveniuntur compendia parata: rosarium (cum mysteriis diei vel electis), corona, novena Pompeiana et series dierum orationis – ea in automationem addere potes, e.g. cotidie eadem hora.",
+            "de": "Sag „Hey Siri, bete den Rosenkranz in Pray“ oder suche auf dem iPhone nach „Rosenkranz“. In der App Kurzbefehle findest du fertige Kurzbefehle: Rosenkranz (mit den Geheimnissen des Tages oder deiner Wahl), Barmherzigkeitsrosenkranz, pompejanische Novene und Gebetsserie – du kannst sie in eine Automation einbauen, z. B. täglich zur gleichen Zeit.",
+            "fr": "Dis « Dis Siri, prier le rosaire dans Pray » ou cherche « rosaire » sur ton iPhone. L’app Raccourcis propose des raccourcis prêts : le rosaire (avec les mystères du jour ou ceux de ton choix), le chapelet, la neuvaine de Pompéi et ta série de prière – tu peux les ajouter à une automatisation, p. ex. chaque jour à la même heure.",
+            "it": "Di’ «Ehi Siri, prega il rosario con Pray» o cerca «rosario» sull’iPhone. Nell’app Comandi trovi comandi pronti: il rosario (con i misteri del giorno o quelli scelti), la coroncina, la novena di Pompei e la tua serie di preghiera – puoi aggiungerli a un’automazione, ad es. ogni giorno alla stessa ora.",
+            "es": "Di «Oye Siri, rezar el rosario en Pray» o busca «rosario» en tu iPhone. La app Atajos tiene atajos listos: el rosario (con los misterios del día o los que elijas), la coronilla, la novena de Pompeya y tu racha de oración; puedes añadirlos a una automatización, p. ej. cada día a la misma hora.",
+            "pt": "Diga «E aí Siri, rezar o rosário no Pray» ou procure «rosário» no iPhone. O app Atalhos tem atalhos prontos: o rosário (com os mistérios do dia ou os que você escolher), o terço da misericórdia, a novena de Pompeia e sua sequência de oração – você pode adicioná-los a uma automação, por ex. todo dia no mesmo horário.",
+            "nl": "Zeg ‘Hé Siri, bid de rozenkrans in Pray’ of zoek op je iPhone naar ‘rozenkrans’. In de app Opdrachten vind je kant-en-klare opdrachten: de rozenkrans (met de geheimen van de dag of die je kiest), de barmhartigheidsrozenkrans, de pompejaanse noveen en je gebedsreeks – je kunt ze aan een automatisering toevoegen, bijv. elke dag op hetzelfde tijdstip.",
+            "sv": "Säg ”Hej Siri, be rosenkransen i Pray” eller sök efter ”rosenkrans” på iPhone. I appen Genvägar finns färdiga genvägar: rosenkransen (med dagens mysterier eller de du väljer), barmhärtighetens rosenkrans, den pompejanska novenan och din bönesvit – du kan lägga till dem i en automation, t.ex. varje dag vid samma tid.",
+            "hr": "Reci „Hey Siri, moli krunicu u Pray” ili potraži „krunica” na iPhoneu. U aplikaciji Prečaci nalaze se gotovi prečaci: krunica (s otajstvima dana ili odabranima), krunica milosrđa, Pompejska devetnica i tvoj niz dana molitve – možeš ih dodati u automatizaciju, npr. svaki dan u isto vrijeme.",
+            "tr": "“Hey Siri, Pray ile tesbih duası et” de ya da iPhone’da “tesbih” ara. Kestirmeler uygulamasında hazır kestirmeler var: tesbih (günün sırlarıyla ya da seçtiklerinle), merhamet tespihi, Pompey novenası ve dua serin – bunları bir otomasyona ekleyebilirsin, ör. her gün aynı saatte."
+        ]
+        t["ui_intentions"] = [
+            "pl": "Intencje",
+            "en": "Intentions",
+            "la": "Intentiones",
+            "de": "Anliegen",
+            "fr": "Intentions",
+            "it": "Intenzioni",
+            "es": "Intenciones",
+            "pt": "Intenções",
+            "nl": "Intenties",
+            "sv": "Böneämnen",
+            "hr": "Nakane",
+            "tr": "Niyetler"
+        ]
+        t["ui_intention"] = [
+            "pl": "Intencja",
+            "en": "Intention",
+            "la": "Intentio",
+            "de": "Anliegen",
+            "fr": "Intention",
+            "it": "Intenzione",
+            "es": "Intención",
+            "pt": "Intenção",
+            "nl": "Intentie",
+            "sv": "Böneämne",
+            "hr": "Nakana",
+            "tr": "Niyet"
+        ]
+        t["ui_intention_none"] = [
+            "pl": "Bez intencji",
+            "en": "No intention",
+            "la": "Sine intentione",
+            "de": "Ohne Anliegen",
+            "fr": "Sans intention",
+            "it": "Nessuna intenzione",
+            "es": "Sin intención",
+            "pt": "Sem intenção",
+            "nl": "Geen intentie",
+            "sv": "Inget böneämne",
+            "hr": "Bez nakane",
+            "tr": "Niyetsiz"
+        ]
+        t["ui_intention_add"] = [
+            "pl": "Dodaj intencję",
+            "en": "Add intention",
+            "la": "Adde intentionem",
+            "de": "Anliegen hinzufügen",
+            "fr": "Ajouter une intention",
+            "it": "Aggiungi intenzione",
+            "es": "Añadir intención",
+            "pt": "Adicionar intenção",
+            "nl": "Intentie toevoegen",
+            "sv": "Lägg till böneämne",
+            "hr": "Dodaj nakanu",
+            "tr": "Niyet ekle"
+        ]
+        t["ui_intention_new"] = [
+            "pl": "Nowa intencja",
+            "en": "New intention",
+            "la": "Nova intentio",
+            "de": "Neues Anliegen",
+            "fr": "Nouvelle intention",
+            "it": "Nuova intenzione",
+            "es": "Nueva intención",
+            "pt": "Nova intenção",
+            "nl": "Nieuwe intentie",
+            "sv": "Nytt böneämne",
+            "hr": "Nova nakana",
+            "tr": "Yeni niyet"
+        ]
+        t["ui_intention_edit"] = [
+            "pl": "Edytuj intencję",
+            "en": "Edit intention",
+            "la": "Muta intentionem",
+            "de": "Anliegen bearbeiten",
+            "fr": "Modifier l’intention",
+            "it": "Modifica intenzione",
+            "es": "Editar intención",
+            "pt": "Editar intenção",
+            "nl": "Intentie bewerken",
+            "sv": "Redigera böneämne",
+            "hr": "Uredi nakanu",
+            "tr": "Niyeti düzenle"
+        ]
+        t["ui_intention_placeholder"] = [
+            "pl": "Np. za zdrowie mamy",
+            "en": "E.g. for Mom’s health",
+            "la": "E.g. pro valetudine matris",
+            "de": "Z. B. für Mamas Gesundheit",
+            "fr": "P. ex. pour la santé de maman",
+            "it": "Es. per la salute della mamma",
+            "es": "P. ej. por la salud de mamá",
+            "pt": "Ex.: pela saúde da mãe",
+            "nl": "Bijv. voor de gezondheid van mama",
+            "sv": "T.ex. för mammas hälsa",
+            "hr": "Npr. za mamino zdravlje",
+            "tr": "Ör. annemin sağlığı için"
+        ]
+        t["ui_intentions_active"] = [
+            "pl": "Moje intencje",
+            "en": "My intentions",
+            "la": "Intentiones meae",
+            "de": "Meine Anliegen",
+            "fr": "Mes intentions",
+            "it": "Le mie intenzioni",
+            "es": "Mis intenciones",
+            "pt": "Minhas intenções",
+            "nl": "Mijn intenties",
+            "sv": "Mina böneämnen",
+            "hr": "Moje nakane",
+            "tr": "Niyetlerim"
+        ]
+        t["ui_intentions_answered"] = [
+            "pl": "Wysłuchane",
+            "en": "Answered",
+            "la": "Exauditae",
+            "de": "Erhört",
+            "fr": "Exaucées",
+            "it": "Esaudite",
+            "es": "Escuchadas",
+            "pt": "Atendidas",
+            "nl": "Verhoord",
+            "sv": "Bönhörda",
+            "hr": "Uslišane",
+            "tr": "Kabul olanlar"
+        ]
+        t["ui_intentions_hint"] = [
+            "pl": "Wybierzesz intencję w trakcie modlitwy – serce u góry ekranu. Przesuń intencję w prawo, gdy zostanie wysłuchana.",
+            "en": "Choose an intention while praying – the heart at the top of the screen. Swipe an intention right when it is answered.",
+            "la": "Intentionem inter orandum elige – cor in summa pagina. Intentionem dextrorsum trahe, cum exaudita est.",
+            "de": "Wähle ein Anliegen beim Beten – das Herz oben auf dem Bildschirm. Wische ein Anliegen nach rechts, wenn es erhört wurde.",
+            "fr": "Choisis une intention pendant la prière – le cœur en haut de l’écran. Balaie une intention vers la droite quand elle est exaucée.",
+            "it": "Scegli un’intenzione mentre preghi – il cuore in alto sullo schermo. Scorri un’intenzione a destra quando è esaudita.",
+            "es": "Elige una intención mientras rezas: el corazón arriba en la pantalla. Desliza una intención a la derecha cuando sea escuchada.",
+            "pt": "Escolha uma intenção enquanto reza – o coração no alto da tela. Deslize uma intenção para a direita quando for atendida.",
+            "nl": "Kies een intentie tijdens het bidden – het hartje boven aan het scherm. Veeg een intentie naar rechts als ze verhoord is.",
+            "sv": "Välj ett böneämne medan du ber – hjärtat högst upp på skärmen. Svep ett böneämne åt höger när det är bönhört.",
+            "hr": "Nakanu biraš tijekom molitve – srce na vrhu zaslona. Povuci nakanu udesno kad bude uslišana.",
+            "tr": "Dua ederken bir niyet seç – ekranın üstündeki kalp. Kabul olunca niyeti sağa kaydır."
+        ]
+        t["ui_intentions_empty"] = [
+            "pl": "Dodaj intencję, w której się modlisz, przyciskiem +.",
+            "en": "Add an intention you pray for with the + button.",
+            "la": "Adde intentionem, pro qua oras, globulo +.",
+            "de": "Füge mit + ein Anliegen hinzu, für das du betest.",
+            "fr": "Ajoute avec + une intention pour laquelle tu pries.",
+            "it": "Aggiungi con + un’intenzione per cui preghi.",
+            "es": "Añade con + una intención por la que rezas.",
+            "pt": "Adicione com + uma intenção pela qual você reza.",
+            "nl": "Voeg met + een intentie toe waarvoor je bidt.",
+            "sv": "Lägg till ett böneämne med +.",
+            "hr": "Dodaj nakanu za koju se moliš tipkom +.",
+            "tr": "Dua ettiğin bir niyeti + ile ekle."
+        ]
+        t["ui_intentions_home_hint"] = [
+            "pl": "Módl się w swoich intencjach",
+            "en": "Pray for your intentions",
+            "la": "Ora pro intentionibus tuis",
+            "de": "Bete für deine Anliegen",
+            "fr": "Prie à tes intentions",
+            "it": "Prega per le tue intenzioni",
+            "es": "Reza por tus intenciones",
+            "pt": "Reze por suas intenções",
+            "nl": "Bid voor je intenties",
+            "sv": "Be för dina böneämnen",
+            "hr": "Moli na svoje nakane",
+            "tr": "Niyetlerin için dua et"
+        ]
+        t["ui_intention_mark_answered"] = [
+            "pl": "Wysłuchana",
+            "en": "Answered",
+            "la": "Exaudita",
+            "de": "Erhört",
+            "fr": "Exaucée",
+            "it": "Esaudita",
+            "es": "Escuchada",
+            "pt": "Atendida",
+            "nl": "Verhoord",
+            "sv": "Bönhörd",
+            "hr": "Uslišana",
+            "tr": "Kabul oldu"
+        ]
+        t["ui_intention_mark_active"] = [
+            "pl": "Przywróć",
+            "en": "Restore",
+            "la": "Restitue",
+            "de": "Zurückholen",
+            "fr": "Rétablir",
+            "it": "Ripristina",
+            "es": "Restaurar",
+            "pt": "Restaurar",
+            "nl": "Terugzetten",
+            "sv": "Återställ",
+            "hr": "Vrati",
+            "tr": "Geri al"
+        ]
+        t["ui_intention_prayers"] = [
+            "pl": "Modlitwy",
+            "en": "Prayers",
+            "la": "Orationes",
+            "de": "Gebete",
+            "fr": "Prières",
+            "it": "Preghiere",
+            "es": "Oraciones",
+            "pt": "Orações",
+            "nl": "Gebeden",
+            "sv": "Böner",
+            "hr": "Molitve",
+            "tr": "Dualar"
+        ]
+        t["ui_in_intention"] = [
+            "pl": "W intencji",
+            "en": "For",
+            "la": "Pro",
+            "de": "Für",
+            "fr": "À l’intention",
+            "it": "Per",
+            "es": "Por",
+            "pt": "Pela intenção",
+            "nl": "Voor",
+            "sv": "För",
+            "hr": "Na nakanu",
+            "tr": "Niyet"
+        ]
+        t["ui_intention_delete"] = [
+            "pl": "Usuń intencję",
+            "en": "Delete intention",
+            "la": "Dele intentionem",
+            "de": "Anliegen löschen",
+            "fr": "Supprimer l’intention",
+            "it": "Elimina intenzione",
+            "es": "Eliminar intención",
+            "pt": "Apagar intenção",
+            "nl": "Intentie verwijderen",
+            "sv": "Radera böneämne",
+            "hr": "Izbriši nakanu",
+            "tr": "Niyeti sil"
+        ]
+        t["ui_intention_delete_title"] = [
+            "pl": "Usunąć intencję?",
+            "en": "Delete the intention?",
+            "la": "Delerene intentionem?",
+            "de": "Anliegen löschen?",
+            "fr": "Supprimer l’intention ?",
+            "it": "Eliminare l’intenzione?",
+            "es": "¿Eliminar la intención?",
+            "pt": "Apagar a intenção?",
+            "nl": "Intentie verwijderen?",
+            "sv": "Radera böneämnet?",
+            "hr": "Izbrisati nakanu?",
+            "tr": "Niyet silinsin mi?"
+        ]
+        t["ui_intention_delete_message"] = [
+            "pl": "Modlitwy odmówione w tej intencji zostaną w historii.",
+            "en": "Prayers offered for this intention stay in your history.",
+            "la": "Orationes pro hac intentione in historia manent.",
+            "de": "Gebete für dieses Anliegen bleiben im Verlauf.",
+            "fr": "Les prières offertes à cette intention restent dans l’historique.",
+            "it": "Le preghiere offerte per questa intenzione restano nella cronologia.",
+            "es": "Las oraciones por esta intención se quedan en el historial.",
+            "pt": "As orações por esta intenção continuam no histórico.",
+            "nl": "Gebeden voor deze intentie blijven in de geschiedenis.",
+            "sv": "Böner för detta böneämne finns kvar i historiken.",
+            "hr": "Molitve za ovu nakanu ostaju u povijesti.",
+            "tr": "Bu niyetle edilen dualar geçmişte kalır."
+        ]
+        t["guide_intentions_t"] = [
+            "pl": "Intencje",
+            "en": "Intentions",
+            "la": "Intentiones",
+            "de": "Anliegen",
+            "fr": "Intentions",
+            "it": "Intenzioni",
+            "es": "Intenciones",
+            "pt": "Intenções",
+            "nl": "Intenties",
+            "sv": "Böneämnen",
+            "hr": "Nakane",
+            "tr": "Niyetler"
+        ]
+        t["guide_intentions_b"] = [
+            "pl": "Na ekranie głównym w „Intencjach” zapiszesz własne intencje, np. „za zdrowie mamy”. W trakcie modlitwy stuknij serce u góry ekranu i wybierz intencję – zostanie zapisana razem z modlitwą w historii, a przy intencji zobaczysz, ile modlitw w niej odmówiłeś. Gdy intencja zostanie wysłuchana, przesuń ją w prawo. Intencje zostają tylko na Twoim telefonie.",
+            "en": "In “Intentions” on the home screen you can write down your own intentions, e.g. “for Mom’s health”. While praying, tap the heart at the top of the screen and choose an intention – it is saved with the prayer in your history, and each intention shows how many prayers you have offered for it. When an intention is answered, swipe it right. Intentions stay only on your phone.",
+            "la": "In «Intentionibus» in pagina prima tuas intentiones scribis, e.g. «pro valetudine matris». Inter orandum cor in summa pagina tange et intentionem elige – cum oratione in historia servatur, et apud intentionem vides quot orationes pro ea obtulisti. Cum intentio exaudita est, eam dextrorsum trahe. Intentiones solum in telephono tuo manent.",
+            "de": "Unter „Anliegen“ auf dem Startbildschirm schreibst du eigene Anliegen auf, z. B. „für Mamas Gesundheit“. Tippe beim Beten oben auf das Herz und wähle ein Anliegen – es wird mit dem Gebet im Verlauf gespeichert, und beim Anliegen siehst du, wie viele Gebete du dafür gebetet hast. Wenn ein Anliegen erhört wurde, wische es nach rechts. Die Anliegen bleiben nur auf deinem Telefon.",
+            "fr": "Dans « Intentions » sur l’écran d’accueil, tu notes tes propres intentions, p. ex. « pour la santé de maman ». Pendant la prière, touche le cœur en haut de l’écran et choisis une intention – elle est enregistrée avec la prière dans l’historique, et chaque intention montre combien de prières tu as offertes. Quand une intention est exaucée, balaie-la vers la droite. Les intentions restent uniquement sur ton téléphone.",
+            "it": "In «Intenzioni» nella schermata iniziale annoti le tue intenzioni, ad es. «per la salute della mamma». Mentre preghi tocca il cuore in alto e scegli un’intenzione – viene salvata con la preghiera nella cronologia, e accanto a ogni intenzione vedi quante preghiere hai offerto. Quando un’intenzione è esaudita, scorrila a destra. Le intenzioni restano solo sul tuo telefono.",
+            "es": "En «Intenciones», en la pantalla de inicio, anotas tus propias intenciones, p. ej. «por la salud de mamá». Mientras rezas, toca el corazón arriba y elige una intención: se guarda con la oración en el historial y en cada intención ves cuántas oraciones has ofrecido. Cuando una intención sea escuchada, deslízala a la derecha. Las intenciones se quedan solo en tu teléfono.",
+            "pt": "Em «Intenções», na tela inicial, você anota suas próprias intenções, por ex. «pela saúde da mãe». Enquanto reza, toque no coração no alto da tela e escolha uma intenção – ela fica salva com a oração no histórico, e em cada intenção você vê quantas orações ofereceu. Quando uma intenção for atendida, deslize-a para a direita. As intenções ficam só no seu telefone.",
+            "nl": "Bij ‘Intenties’ op het startscherm schrijf je je eigen intenties op, bijv. ‘voor de gezondheid van mama’. Tik tijdens het bidden op het hartje bovenaan en kies een intentie – die wordt met het gebed in de geschiedenis bewaard, en bij elke intentie zie je hoeveel gebeden je ervoor hebt gebeden. Als een intentie verhoord is, veeg je haar naar rechts. Intenties blijven alleen op je telefoon.",
+            "sv": "Under ”Böneämnen” på startskärmen skriver du ner egna böneämnen, t.ex. ”för mammas hälsa”. Tryck på hjärtat högst upp medan du ber och välj ett böneämne – det sparas med bönen i historiken, och vid varje böneämne ser du hur många böner du har bett för det. När ett böneämne är bönhört sveper du det åt höger. Böneämnena stannar bara på din telefon.",
+            "hr": "U „Nakanama” na početnom zaslonu zapisuješ svoje nakane, npr. „za mamino zdravlje”. Tijekom molitve dodirni srce na vrhu zaslona i odaberi nakanu – sprema se s molitvom u povijest, a uz svaku nakanu vidiš koliko si molitava za nju izmolio. Kad nakana bude uslišana, povuci je udesno. Nakane ostaju samo na tvom telefonu.",
+            "tr": "Ana ekrandaki “Niyetler” bölümünde kendi niyetlerini yazarsın, ör. “annemin sağlığı için”. Dua ederken ekranın üstündeki kalbe dokunup bir niyet seç – dua ile birlikte geçmişe kaydedilir ve her niyette kaç dua ettiğini görürsün. Bir niyet kabul olunca onu sağa kaydır. Niyetler yalnızca telefonunda kalır."
+        ]
+        t["ui_angelus_reminder"] = [
+            "pl": "Anioł Pański",
+            "en": "Angelus",
+            "la": "Angelus Domini",
+            "de": "Engel des Herrn",
+            "fr": "Angélus",
+            "it": "Angelus",
+            "es": "Ángelus",
+            "pt": "Ângelus",
+            "nl": "Angelus",
+            "sv": "Angelus",
+            "hr": "Anđeo Gospodnji",
+            "tr": "Angelus duası"
+        ]
+        t["ui_angelus_hint"] = [
+            "pl": "Anioł Pański przypomina o modlitwie w południe; od Wielkanocy do Zesłania Ducha Świętego – Królowo nieba.",
+            "en": "The Angelus reminds you to pray at noon; from Easter to Pentecost it is the Regina Caeli.",
+            "la": "Angelus Domini meridie ad orationem admonet; a Paschate usque ad Pentecosten – Regina Caeli.",
+            "de": "Der Engel des Herrn erinnert mittags an das Gebet; von Ostern bis Pfingsten das Regina Caeli.",
+            "fr": "L’Angélus rappelle la prière de midi ; de Pâques à la Pentecôte, c’est le Regina Caeli.",
+            "it": "L’Angelus ricorda la preghiera di mezzogiorno; da Pasqua a Pentecoste, il Regina Caeli.",
+            "es": "El Ángelus recuerda la oración del mediodía; de Pascua a Pentecostés, el Regina Caeli.",
+            "pt": "O Ângelus lembra a oração do meio-dia; da Páscoa a Pentecostes, o Regina Caeli.",
+            "nl": "Het Angelus herinnert aan het middaggebed; van Pasen tot Pinksteren het Regina Caeli.",
+            "sv": "Angelus påminner om middagsbönen; från påsk till pingst är det Regina Caeli.",
+            "hr": "Anđeo Gospodnji podsjeća na podnevnu molitvu; od Uskrsa do Duhova – Kraljice neba.",
+            "tr": "Angelus öğle duasını hatırlatır; Paskalya’dan Pentekost’a kadar Regina Caeli."
+        ]
+        t["notif_angelus_body"] = [
+            "pl": "Czas na Anioł Pański.",
+            "en": "Time for the Angelus.",
+            "la": "Tempus est Angelus Domini.",
+            "de": "Zeit für den Engel des Herrn.",
+            "fr": "C’est l’heure de l’Angélus.",
+            "it": "È l’ora dell’Angelus.",
+            "es": "Es la hora del Ángelus.",
+            "pt": "É hora do Ângelus.",
+            "nl": "Tijd voor het Angelus.",
+            "sv": "Dags för Angelus.",
+            "hr": "Vrijeme je za Anđeo Gospodnji.",
+            "tr": "Angelus duası zamanı."
+        ]
+        t["notif_regina_body"] = [
+            "pl": "Czas na Królowo nieba.",
+            "en": "Time for the Regina Caeli.",
+            "la": "Tempus est Regina Caeli.",
+            "de": "Zeit für das Regina Caeli.",
+            "fr": "C’est l’heure du Regina Caeli.",
+            "it": "È l’ora del Regina Caeli.",
+            "es": "Es la hora del Regina Caeli.",
+            "pt": "É hora do Regina Caeli.",
+            "nl": "Tijd voor het Regina Caeli.",
+            "sv": "Dags för Regina Caeli.",
+            "hr": "Vrijeme je za Kraljice neba.",
+            "tr": "Regina Caeli duası zamanı."
+        ]
+        t["ui_icloud_sync"] = [
+            "pl": "Synchronizacja z iCloud",
+            "en": "Sync with iCloud",
+            "la": "Synchronizatio cum iCloud",
+            "de": "Mit iCloud synchronisieren",
+            "fr": "Synchroniser avec iCloud",
+            "it": "Sincronizza con iCloud",
+            "es": "Sincronizar con iCloud",
+            "pt": "Sincronizar com o iCloud",
+            "nl": "Synchroniseren met iCloud",
+            "sv": "Synka med iCloud",
+            "hr": "Sinkronizacija s iCloudom",
+            "tr": "iCloud ile eşzamanla"
+        ]
+        t["ui_icloud_hint"] = [
+            "pl": "Historia modlitw, intencje, nowenna i róże na wszystkich Twoich urządzeniach z tym samym kontem Apple. Dane trafiają tylko do Twojego iCloud. Ustawienia zostają osobno na każdym urządzeniu.",
+            "en": "Your prayer history, intentions, novena and roses on all your devices with the same Apple Account. The data goes only to your own iCloud. Settings stay separate on each device.",
+            "la": "Historia orationum, intentiones, novena et rosae in omnibus instrumentis tuis cum eadem ratione Apple. Data solum in tuum iCloud eunt. Optiones in unoquoque instrumento separatim manent.",
+            "de": "Gebetsverlauf, Anliegen, Novene und Rosen auf allen deinen Geräten mit demselben Apple Account. Die Daten gehen nur in dein eigenes iCloud. Die Einstellungen bleiben auf jedem Gerät getrennt.",
+            "fr": "Ton historique de prière, tes intentions, la neuvaine et les roses sur tous tes appareils avec le même compte Apple. Les données vont seulement dans ton iCloud. Les réglages restent propres à chaque appareil.",
+            "it": "Cronologia delle preghiere, intenzioni, novena e rose su tutti i tuoi dispositivi con lo stesso Account Apple. I dati vanno solo nel tuo iCloud. Le impostazioni restano separate su ogni dispositivo.",
+            "es": "Tu historial de oración, intenciones, novena y rosas en todos tus dispositivos con la misma cuenta de Apple. Los datos van solo a tu iCloud. Los ajustes se quedan en cada dispositivo.",
+            "pt": "Seu histórico de oração, intenções, novena e rosas em todos os seus dispositivos com a mesma Conta Apple. Os dados vão só para o seu iCloud. Os ajustes ficam separados em cada dispositivo.",
+            "nl": "Je gebedsgeschiedenis, intenties, noveen en rozen op al je apparaten met hetzelfde Apple Account. De gegevens gaan alleen naar je eigen iCloud. Instellingen blijven per apparaat apart.",
+            "sv": "Bönehistorik, böneämnen, novena och rosor på alla dina enheter med samma Apple-konto. Datan går bara till ditt eget iCloud. Inställningarna stannar separat på varje enhet.",
+            "hr": "Povijest molitava, nakane, devetnica i ruže na svim tvojim uređajima s istim Apple računom. Podaci idu samo u tvoj iCloud. Postavke ostaju zasebno na svakom uređaju.",
+            "tr": "Dua geçmişin, niyetlerin, novena ve güller aynı Apple Hesabı’na sahip tüm aygıtlarında. Veriler yalnızca kendi iCloud’una gider. Ayarlar her aygıtta ayrı kalır."
+        ]
+        t["ui_icloud_unavailable"] = [
+            "pl": "Zaloguj się do iCloud w Ustawieniach iPhone’a, aby synchronizować.",
+            "en": "Sign in to iCloud in your iPhone’s Settings to sync.",
+            "la": "In iCloud in optionibus iPhone intra, ut synchronizes.",
+            "de": "Melde dich in den iPhone-Einstellungen bei iCloud an, um zu synchronisieren.",
+            "fr": "Connecte-toi à iCloud dans les Réglages de l’iPhone pour synchroniser.",
+            "it": "Accedi a iCloud nelle Impostazioni dell’iPhone per sincronizzare.",
+            "es": "Inicia sesión en iCloud en los Ajustes del iPhone para sincronizar.",
+            "pt": "Inicie sessão no iCloud nos Ajustes do iPhone para sincronizar.",
+            "nl": "Log in bij iCloud in de iPhone-instellingen om te synchroniseren.",
+            "sv": "Logga in på iCloud i iPhones inställningar för att synka.",
+            "hr": "Prijavi se na iCloud u postavkama iPhonea za sinkronizaciju.",
+            "tr": "Eşzamanlamak için iPhone Ayarları’nda iCloud’a giriş yap."
+        ]
+        t["guide_icloud_t"] = [
+            "pl": "iCloud",
+            "en": "iCloud",
+            "la": "iCloud",
+            "de": "iCloud",
+            "fr": "iCloud",
+            "it": "iCloud",
+            "es": "iCloud",
+            "pt": "iCloud",
+            "nl": "iCloud",
+            "sv": "iCloud",
+            "hr": "iCloud",
+            "tr": "iCloud"
+        ]
+        t["guide_icloud_b"] = [
+            "pl": "Masz iPhone’a i iPada? Włącz w ustawieniach „Synchronizacja z iCloud” na obu – historia modlitw, intencje, nowenna pompejańska i róże będą wszędzie takie same. Dane trafiają tylko do Twojego iCloud, a nie do autora aplikacji. Bez włączenia wszystko zostaje na tym urządzeniu.",
+            "en": "Have an iPhone and an iPad? Turn on “Sync with iCloud” in settings on both – your prayer history, intentions, Pompeian Novena and roses will be the same everywhere. The data goes only to your own iCloud, not to the app’s author. Without it, everything stays on this device.",
+            "la": "Habes iPhone et iPad? In optionibus utriusque «Synchronizatio cum iCloud» accende – historia orationum, intentiones, novena Pompeiana et rosae ubique eaedem erunt. Data solum in tuum iCloud eunt, non ad auctorem. Sine ea omnia in hoc instrumento manent.",
+            "de": "Du hast ein iPhone und ein iPad? Schalte auf beiden „Mit iCloud synchronisieren“ ein – Gebetsverlauf, Anliegen, pompejanische Novene und Rosen sind dann überall gleich. Die Daten gehen nur in dein iCloud, nicht an den Entwickler. Ohne das bleibt alles auf diesem Gerät.",
+            "fr": "Tu as un iPhone et un iPad ? Active « Synchroniser avec iCloud » dans les réglages des deux – historique, intentions, neuvaine de Pompéi et roses seront partout les mêmes. Les données vont seulement dans ton iCloud, pas à l’auteur de l’app. Sinon, tout reste sur cet appareil.",
+            "it": "Hai un iPhone e un iPad? Attiva «Sincronizza con iCloud» nelle impostazioni di entrambi – cronologia, intenzioni, novena di Pompei e rose saranno ovunque uguali. I dati vanno solo nel tuo iCloud, non all’autore dell’app. Altrimenti tutto resta su questo dispositivo.",
+            "es": "¿Tienes iPhone y iPad? Activa «Sincronizar con iCloud» en los ajustes de ambos: historial, intenciones, novena de Pompeya y rosas serán iguales en todos. Los datos van solo a tu iCloud, no al autor de la app. Si no, todo se queda en este dispositivo.",
+            "pt": "Tem iPhone e iPad? Ative «Sincronizar com o iCloud» nos ajustes dos dois – histórico, intenções, novena de Pompeia e rosas ficarão iguais em todos. Os dados vão só para o seu iCloud, não para o autor do app. Sem isso, tudo fica neste dispositivo.",
+            "nl": "Heb je een iPhone en een iPad? Zet op beide ‘Synchroniseren met iCloud’ aan – gebedsgeschiedenis, intenties, pompejaanse noveen en rozen zijn dan overal gelijk. De gegevens gaan alleen naar je eigen iCloud, niet naar de maker van de app. Zonder dit blijft alles op dit apparaat.",
+            "sv": "Har du iPhone och iPad? Slå på ”Synka med iCloud” i inställningarna på båda – bönehistorik, böneämnen, den pompejanska novenan och rosor blir likadana överallt. Datan går bara till ditt iCloud, inte till appens skapare. Annars stannar allt på den här enheten.",
+            "hr": "Imaš iPhone i iPad? Uključi „Sinkronizacija s iCloudom” u postavkama na oba – povijest molitava, nakane, Pompejska devetnica i ruže bit će posvuda iste. Podaci idu samo u tvoj iCloud, a ne autoru aplikacije. Bez toga sve ostaje na ovom uređaju.",
+            "tr": "iPhone ve iPad’in mi var? İkisinde de ayarlardan “iCloud ile eşzamanla”yı aç – dua geçmişin, niyetlerin, Pompey novenası ve güller her yerde aynı olur. Veriler yalnızca kendi iCloud’una gider, uygulamanın yapımcısına değil. Açmazsan her şey bu aygıtta kalır."
+        ]
+        t["ui_read_aloud"] = [
+            "pl": "Czytaj na głos",
+            "en": "Read aloud",
+            "la": "Lege voce",
+            "de": "Vorlesen",
+            "fr": "Lire à voix haute",
+            "it": "Leggi ad alta voce",
+            "es": "Leer en voz alta",
+            "pt": "Ler em voz alta",
+            "nl": "Voorlezen",
+            "sv": "Läs upp",
+            "hr": "Čitaj naglas",
+            "tr": "Sesli oku"
+        ]
+        t["ui_stop_reading"] = [
+            "pl": "Zatrzymaj czytanie",
+            "en": "Stop reading",
+            "la": "Desine legere",
+            "de": "Vorlesen beenden",
+            "fr": "Arrêter la lecture",
+            "it": "Interrompi la lettura",
+            "es": "Detener la lectura",
+            "pt": "Parar a leitura",
+            "nl": "Stoppen met voorlezen",
+            "sv": "Sluta läsa upp",
+            "hr": "Zaustavi čitanje",
+            "tr": "Okumayı durdur"
+        ]
+        t["ui_no_voice_title"] = [
+            "pl": "Brak głosu",
+            "en": "No voice",
+            "la": "Nulla vox",
+            "de": "Keine Stimme",
+            "fr": "Aucune voix",
+            "it": "Nessuna voce",
+            "es": "Sin voz",
+            "pt": "Sem voz",
+            "nl": "Geen stem",
+            "sv": "Ingen röst",
+            "hr": "Nema glasa",
+            "tr": "Ses yok"
+        ]
+        t["ui_no_voice_message"] = [
+            "pl": "iPhone nie ma głosu w języku tej modlitwy (np. po łacinie nie ma żadnego). Głosy pobierzesz w Ustawieniach: Dostępność → Treść mówiona → Głosy.",
+            "en": "Your iPhone has no voice in the language of this prayer (Latin has none at all). You can download voices in Settings: Accessibility → Spoken Content → Voices.",
+            "la": "iPhone vocem in lingua huius orationis non habet (Latina nullam habet). Voces in optionibus deponere potes: Accessibility → Spoken Content → Voices.",
+            "de": "Dein iPhone hat keine Stimme in der Sprache dieses Gebets (für Latein gibt es keine). Stimmen lädst du in den Einstellungen: Bedienungshilfen → Gesprochene Inhalte → Stimmen.",
+            "fr": "Ton iPhone n’a pas de voix dans la langue de cette prière (le latin n’en a aucune). Télécharge des voix dans Réglages : Accessibilité → Contenu énoncé → Voix.",
+            "it": "L’iPhone non ha una voce nella lingua di questa preghiera (per il latino non ce n’è). Scarica le voci in Impostazioni: Accessibilità → Contenuto letto → Voci.",
+            "es": "Tu iPhone no tiene voz en el idioma de esta oración (el latín no tiene ninguna). Descarga voces en Ajustes: Accesibilidad → Contenido leído → Voces.",
+            "pt": "Seu iPhone não tem voz no idioma desta oração (o latim não tem nenhuma). Baixe vozes em Ajustes: Acessibilidade → Conteúdo Falado → Vozes.",
+            "nl": "Je iPhone heeft geen stem in de taal van dit gebed (Latijn heeft er geen). Download stemmen via Instellingen: Toegankelijkheid → Gesproken materiaal → Stemmen.",
+            "sv": "Din iPhone har ingen röst på bönens språk (latin har ingen alls). Hämta röster i Inställningar: Hjälpmedel → Uppläst innehåll → Röster.",
+            "hr": "iPhone nema glas na jeziku ove molitve (latinski nema nijedan). Glasove preuzmi u Postavkama: Pristupačnost → Izgovoreni sadržaj → Glasovi.",
+            "tr": "iPhone’unda bu duanın dilinde ses yok (Latince için hiç yok). Sesleri Ayarlar’dan indirebilirsin: Erişilebilirlik → Sesli İçerik → Sesler."
+        ]
+        t["guide_voice_t"] = [
+            "pl": "Modlitwa na głos",
+            "en": "Prayer read aloud",
+            "la": "Oratio voce lecta",
+            "de": "Gebet vorlesen",
+            "fr": "Prière à voix haute",
+            "it": "Preghiera ad alta voce",
+            "es": "Oración en voz alta",
+            "pt": "Oração em voz alta",
+            "nl": "Gebed voorlezen",
+            "sv": "Bön som läses upp",
+            "hr": "Molitva naglas",
+            "tr": "Sesli dua"
+        ]
+        t["guide_voice_b"] = [
+            "pl": "W trakcie modlitwy stuknij głośnik u góry ekranu: telefon czyta modlitwę głosem systemowym, a po każdej sama przechodzi do następnej – możesz modlić się bez patrzenia, np. w drodze. Ponowne stuknięcie zatrzymuje czytanie. Głos działa bez internetu; łacina nie ma głosu w iPhonie.",
+            "en": "While praying, tap the speaker at the top of the screen: your phone reads the prayer with a system voice and moves on to the next one by itself – you can pray without looking, e.g. on the way. Tap again to stop. The voice works without the internet; there is no Latin voice on iPhone.",
+            "la": "Inter orandum altoloquens in summa pagina tange: telephonum orationem voce systematis legit et ipsum ad sequentem transit – sine aspectu orare potes. Iterum tange ut desinat. Vox sine interreti operatur; Latina vocem in iPhone non habet.",
+            "de": "Tippe beim Beten oben auf den Lautsprecher: Das Telefon liest das Gebet mit einer Systemstimme vor und geht von selbst zum nächsten – du kannst ohne hinzusehen beten, z. B. unterwegs. Erneut tippen beendet das Vorlesen. Die Stimme funktioniert ohne Internet; für Latein gibt es auf dem iPhone keine Stimme.",
+            "fr": "Pendant la prière, touche le haut-parleur en haut de l’écran : le téléphone lit la prière avec une voix du système et passe seul à la suivante – tu peux prier sans regarder, p. ex. en chemin. Touche à nouveau pour arrêter. La voix fonctionne sans internet ; il n’y a pas de voix latine sur iPhone.",
+            "it": "Mentre preghi tocca l’altoparlante in alto: il telefono legge la preghiera con una voce di sistema e passa da solo alla successiva – puoi pregare senza guardare, ad es. in cammino. Tocca di nuovo per fermare. La voce funziona senza internet; per il latino non c’è voce sull’iPhone.",
+            "es": "Mientras rezas, toca el altavoz arriba: el teléfono lee la oración con una voz del sistema y pasa sola a la siguiente; puedes rezar sin mirar, p. ej. de camino. Toca otra vez para detener. La voz funciona sin internet; no hay voz en latín en el iPhone.",
+            "pt": "Enquanto reza, toque no alto-falante no topo da tela: o telefone lê a oração com uma voz do sistema e passa sozinho para a próxima – você pode rezar sem olhar, por ex. no caminho. Toque de novo para parar. A voz funciona sem internet; não há voz em latim no iPhone.",
+            "nl": "Tik tijdens het bidden bovenaan op de luidspreker: je telefoon leest het gebed voor met een systeemstem en gaat zelf door naar het volgende – je kunt bidden zonder te kijken, bijv. onderweg. Tik nogmaals om te stoppen. De stem werkt zonder internet; voor Latijn is er geen stem op de iPhone.",
+            "sv": "Tryck på högtalaren högst upp medan du ber: telefonen läser bönen med en systemröst och går själv vidare till nästa – du kan be utan att titta, t.ex. på väg. Tryck igen för att sluta. Rösten fungerar utan internet; det finns ingen latinsk röst på iPhone.",
+            "hr": "Tijekom molitve dodirni zvučnik na vrhu zaslona: telefon čita molitvu glasom sustava i sam prelazi na sljedeću – možeš moliti bez gledanja, npr. na putu. Ponovni dodir zaustavlja čitanje. Glas radi bez interneta; latinski nema glas na iPhoneu.",
+            "tr": "Dua ederken ekranın üstündeki hoparlöre dokun: telefon duayı sistem sesiyle okur ve kendiliğinden sonrakine geçer – bakmadan dua edebilirsin, ör. yolda. Durdurmak için yeniden dokun. Ses internetsiz çalışır; iPhone’da Latince ses yoktur."
+        ]
+        t["guide_watch_t"] = [
+            "pl": "Apple Watch",
+            "en": "Apple Watch",
+            "la": "Apple Watch",
+            "de": "Apple Watch",
+            "fr": "Apple Watch",
+            "it": "Apple Watch",
+            "es": "Apple Watch",
+            "pt": "Apple Watch",
+            "nl": "Apple Watch",
+            "sv": "Apple Watch",
+            "hr": "Apple Watch",
+            "tr": "Apple Watch"
+        ]
+        t["guide_watch_b"] = [
+            "pl": "Na zegarku Apple Watch wybierz tajemnice (dzisiejsze są pierwsze) i licz paciorki stuknięciem w ekran albo obrotem koronki – zegarek delikatnie wibruje przy każdym paciorku, a mocniej na koniec dziesiątki. Nazwy tajemnic zegarek dostaje z iPhone’a, a odmówiony różaniec trafia do historii na iPhonie.",
+            "en": "On Apple Watch, choose the mysteries (today’s come first) and count the beads by tapping the screen or turning the Digital Crown – the watch taps gently at each bead and more strongly at the end of a decade. The watch gets the names of the mysteries from your iPhone, and a finished rosary goes into the history on your iPhone.",
+            "la": "In Apple Watch mysteria elige (hodierna prima sunt) et grana tactu paginae vel conversione coronae numera – horologium leniter ad singula grana vibrat, fortius in fine decadis. Nomina mysteriorum ab iPhone accipit, et rosarium perfectum in historiam iPhone transit.",
+            "de": "Wähle auf der Apple Watch die Geheimnisse (die heutigen zuerst) und zähle die Perlen durch Tippen oder Drehen der Digital Crown – die Uhr tippt bei jeder Perle sanft und am Ende eines Gesätzes stärker. Die Namen der Geheimnisse kommen vom iPhone, und ein beendeter Rosenkranz landet im Verlauf auf dem iPhone.",
+            "fr": "Sur l’Apple Watch, choisis les mystères (ceux du jour en premier) et compte les grains en touchant l’écran ou en tournant la Digital Crown – la montre tapote doucement à chaque grain et plus fort à la fin d’une dizaine. Les noms des mystères viennent de l’iPhone, et un rosaire terminé va dans l’historique de l’iPhone.",
+            "it": "Su Apple Watch scegli i misteri (quelli di oggi per primi) e conta i grani toccando lo schermo o ruotando la Digital Crown – l’orologio vibra leggermente a ogni grano e più forte alla fine di una decina. I nomi dei misteri arrivano dall’iPhone, e il rosario finito va nella cronologia dell’iPhone.",
+            "es": "En el Apple Watch elige los misterios (los de hoy primero) y cuenta las cuentas tocando la pantalla o girando la Digital Crown: el reloj vibra suavemente en cada cuenta y más fuerte al terminar una decena. Los nombres de los misterios llegan del iPhone, y el rosario terminado pasa al historial del iPhone.",
+            "pt": "No Apple Watch, escolha os mistérios (os de hoje primeiro) e conte as contas tocando na tela ou girando a Digital Crown – o relógio vibra levemente a cada conta e mais forte no fim de uma dezena. Os nomes dos mistérios vêm do iPhone, e o rosário terminado vai para o histórico do iPhone.",
+            "nl": "Kies op de Apple Watch de geheimen (die van vandaag eerst) en tel de kralen door op het scherm te tikken of de Digital Crown te draaien – het horloge tikt zacht bij elke kraal en sterker aan het eind van een tientje. De namen van de geheimen komen van je iPhone, en een voltooide rozenkrans komt in de geschiedenis op je iPhone.",
+            "sv": "Välj mysterierna på Apple Watch (dagens först) och räkna pärlorna genom att trycka på skärmen eller vrida på Digital Crown – klockan knackar lätt vid varje pärla och kraftigare i slutet av en dekad. Mysteriernas namn kommer från iPhone, och en avslutad rosenkrans hamnar i historiken på iPhone.",
+            "hr": "Na Apple Watchu odaberi otajstva (današnja su prva) i broji zrnca dodirom zaslona ili okretanjem krunice sata – sat lagano vibrira na svakom zrnu i jače na kraju desetice. Nazive otajstava sat dobiva s iPhonea, a izmoljena krunica ide u povijest na iPhoneu.",
+            "tr": "Apple Watch’ta sırları seç (bugünküler önce gelir) ve boncukları ekrana dokunarak ya da Digital Crown’u çevirerek say – saat her boncukta hafifçe, onluğun sonunda daha güçlü titrer. Sırların adları iPhone’dan gelir, tamamlanan tesbih iPhone’daki geçmişe eklenir."
+        ]
+        t["ui_year_summary"] = [
+            "pl": "Podsumowanie roku",
+            "en": "Year in review",
+            "la": "Annus recensitus",
+            "de": "Jahresrückblick",
+            "fr": "Bilan de l’année",
+            "it": "Riepilogo dell’anno",
+            "es": "Resumen del año",
+            "pt": "Retrospectiva do ano",
+            "nl": "Jaaroverzicht",
+            "sv": "Året i korthet",
+            "hr": "Pregled godine",
+            "tr": "Yılın özeti"
+        ]
+        t["ui_year_summary_title"] = [
+            "pl": "Twój rok w modlitwie",
+            "en": "Your year in prayer",
+            "la": "Annus tuus in oratione",
+            "de": "Dein Jahr im Gebet",
+            "fr": "Ton année de prière",
+            "it": "Il tuo anno di preghiera",
+            "es": "Tu año de oración",
+            "pt": "Seu ano de oração",
+            "nl": "Jouw jaar in gebed",
+            "sv": "Ditt år i bön",
+            "hr": "Tvoja godina u molitvi",
+            "tr": "Duayla geçen yılın"
+        ]
+        t["ui_year_summary_home_hint"] = [
+            "pl": "Zobacz, jak się modliłeś w tym roku",
+            "en": "See how you prayed this year",
+            "la": "Vide quomodo hoc anno orasti",
+            "de": "Sieh, wie du dieses Jahr gebetet hast",
+            "fr": "Vois comment tu as prié cette année",
+            "it": "Guarda come hai pregato quest’anno",
+            "es": "Mira cómo has rezado este año",
+            "pt": "Veja como você rezou neste ano",
+            "nl": "Bekijk hoe je dit jaar hebt gebeden",
+            "sv": "Se hur du har bett i år",
+            "hr": "Pogledaj kako si se molio ove godine",
+            "tr": "Bu yıl nasıl dua ettiğine bak"
+        ]
+        t["ui_year"] = [
+            "pl": "Rok",
+            "en": "Year",
+            "la": "Annus",
+            "de": "Jahr",
+            "fr": "Année",
+            "it": "Anno",
+            "es": "Año",
+            "pt": "Ano",
+            "nl": "Jaar",
+            "sv": "År",
+            "hr": "Godina",
+            "tr": "Yıl"
+        ]
+        t["ui_year_empty"] = [
+            "pl": "W tym roku nie ma jeszcze modlitw w historii.",
+            "en": "There are no prayers in the history for this year yet.",
+            "la": "Hoc anno nullae adhuc orationes in historia sunt.",
+            "de": "In diesem Jahr gibt es noch keine Gebete im Verlauf.",
+            "fr": "Il n’y a pas encore de prières dans l’historique cette année.",
+            "it": "Quest’anno non ci sono ancora preghiere nella cronologia.",
+            "es": "Este año aún no hay oraciones en el historial.",
+            "pt": "Ainda não há orações no histórico deste ano.",
+            "nl": "Dit jaar staan er nog geen gebeden in de geschiedenis.",
+            "sv": "Det finns inga böner i historiken för i år ännu.",
+            "hr": "Ove godine još nema molitava u povijesti.",
+            "tr": "Bu yıl geçmişte henüz dua yok."
+        ]
+        t["ui_year_prayers"] = [
+            "pl": "Wszystkie modlitwy",
+            "en": "All prayers",
+            "la": "Orationes",
+            "de": "Gebete",
+            "fr": "Prières",
+            "it": "Preghiere",
+            "es": "Oraciones",
+            "pt": "Orações",
+            "nl": "Gebeden",
+            "sv": "Böner",
+            "hr": "Molitve",
+            "tr": "Dualar"
+        ]
+        t["ui_year_rosaries"] = [
+            "pl": "Różańce",
+            "en": "Rosaries",
+            "la": "Rosaria",
+            "de": "Rosenkränze",
+            "fr": "Rosaires",
+            "it": "Rosari",
+            "es": "Rosarios",
+            "pt": "Rosários",
+            "nl": "Rozenkransen",
+            "sv": "Rosenkransar",
+            "hr": "Krunice",
+            "tr": "Tesbihler"
+        ]
+        t["ui_year_chaplets"] = [
+            "pl": "Koronki",
+            "en": "Chaplets",
+            "la": "Coronae",
+            "de": "Barmherzigkeitsrosenkränze",
+            "fr": "Chapelets",
+            "it": "Coroncine",
+            "es": "Coronillas",
+            "pt": "Terços da misericórdia",
+            "nl": "Barmhartigheidsrozenkransen",
+            "sv": "Barmhärtighetens rosenkransar",
+            "hr": "Krunice milosrđa",
+            "tr": "Merhamet tespihleri"
+        ]
+        t["ui_year_pompeian"] = [
+            "pl": "Części nowenny pompejańskiej",
+            "en": "Pompeian Novena parts",
+            "la": "Partes novenae Pompeianae",
+            "de": "Teile der pompejanischen Novene",
+            "fr": "Parties de la neuvaine de Pompéi",
+            "it": "Parti della novena di Pompei",
+            "es": "Partes de la novena de Pompeya",
+            "pt": "Partes da novena de Pompeia",
+            "nl": "Delen van de pompejaanse noveen",
+            "sv": "Delar av den pompejanska novenan",
+            "hr": "Dijelovi Pompejske devetnice",
+            "tr": "Pompey novenası bölümleri"
+        ]
+        t["ui_year_rose"] = [
+            "pl": "Dziesiątki Róży Różańcowej",
+            "en": "Living Rosary decades",
+            "la": "Decades Rosarii Viventis",
+            "de": "Gesätze im Lebendigen Rosenkranz",
+            "fr": "Dizaines du Rosaire vivant",
+            "it": "Decine del Rosario vivente",
+            "es": "Decenas del Rosario viviente",
+            "pt": "Dezenas do Rosário vivo",
+            "nl": "Tientjes van de Levende Rozenkrans",
+            "sv": "Dekader i Levande rosenkransen",
+            "hr": "Desetice Živoga ružarija",
+            "tr": "Yaşayan Tesbih onlukları"
+        ]
+        t["ui_year_longest_streak"] = [
+            "pl": "Najdłuższa seria dni",
+            "en": "Longest streak in days",
+            "la": "Longissima series dierum",
+            "de": "Längste Serie in Tagen",
+            "fr": "Plus longue série de jours",
+            "it": "Serie più lunga di giorni",
+            "es": "Racha más larga de días",
+            "pt": "Maior sequência de dias",
+            "nl": "Langste reeks dagen",
+            "sv": "Längsta svit i dagar",
+            "hr": "Najdulji niz dana",
+            "tr": "En uzun gün serisi"
+        ]
+        t["ui_year_answered"] = [
+            "pl": "Wysłuchane intencje",
+            "en": "Answered intentions",
+            "la": "Intentiones exauditae",
+            "de": "Erhörte Anliegen",
+            "fr": "Intentions exaucées",
+            "it": "Intenzioni esaudite",
+            "es": "Intenciones escuchadas",
+            "pt": "Intenções atendidas",
+            "nl": "Verhoorde intenties",
+            "sv": "Bönhörda böneämnen",
+            "hr": "Uslišane nakane",
+            "tr": "Kabul olan niyetler"
+        ]
+        t["ui_year_top_mysteries"] = [
+            "pl": "Najczęściej odmawiane",
+            "en": "Prayed most often",
+            "la": "Saepissime orata",
+            "de": "Am häufigsten gebetet",
+            "fr": "Priés le plus souvent",
+            "it": "Pregati più spesso",
+            "es": "Rezados con más frecuencia",
+            "pt": "Rezados com mais frequência",
+            "nl": "Het vaakst gebeden",
+            "sv": "Oftast bedda",
+            "hr": "Najčešće moljena",
+            "tr": "En sık dua edilen"
+        ]
+        t["ui_year_time_of_day"] = [
+            "pl": "Najczęstsza pora modlitwy",
+            "en": "Your usual time to pray",
+            "la": "Hora orandi solita",
+            "de": "Deine übliche Gebetszeit",
+            "fr": "Ton moment habituel de prière",
+            "it": "Il tuo momento abituale di preghiera",
+            "es": "Tu momento habitual de oración",
+            "pt": "Seu horário habitual de oração",
+            "nl": "Je gebruikelijke gebedsmoment",
+            "sv": "Din vanliga bönetid",
+            "hr": "Tvoje uobičajeno vrijeme molitve",
+            "tr": "Genelde dua ettiğin vakit"
+        ]
+        t["ui_year_busiest_month"] = [
+            "pl": "Najbardziej modlitewny miesiąc",
+            "en": "Month with the most prayers",
+            "la": "Mensis plurimarum orationum",
+            "de": "Monat mit den meisten Gebeten",
+            "fr": "Mois avec le plus de prières",
+            "it": "Mese con più preghiere",
+            "es": "Mes con más oraciones",
+            "pt": "Mês com mais orações",
+            "nl": "Maand met de meeste gebeden",
+            "sv": "Månaden med flest böner",
+            "hr": "Mjesec s najviše molitava",
+            "tr": "En çok dua edilen ay"
+        ]
+        t["ui_time_morning"] = [
+            "pl": "Rano",
+            "en": "Morning",
+            "la": "Mane",
+            "de": "Morgens",
+            "fr": "Le matin",
+            "it": "Al mattino",
+            "es": "Por la mañana",
+            "pt": "De manhã",
+            "nl": "’s Ochtends",
+            "sv": "På morgonen",
+            "hr": "Ujutro",
+            "tr": "Sabah"
+        ]
+        t["ui_time_afternoon"] = [
+            "pl": "Po południu",
+            "en": "Afternoon",
+            "la": "Post meridiem",
+            "de": "Nachmittags",
+            "fr": "L’après-midi",
+            "it": "Al pomeriggio",
+            "es": "Por la tarde",
+            "pt": "À tarde",
+            "nl": "’s Middags",
+            "sv": "På eftermiddagen",
+            "hr": "Poslijepodne",
+            "tr": "Öğleden sonra"
+        ]
+        t["ui_time_evening"] = [
+            "pl": "Wieczorem",
+            "en": "Evening",
+            "la": "Vesperi",
+            "de": "Abends",
+            "fr": "Le soir",
+            "it": "La sera",
+            "es": "Por la noche",
+            "pt": "À noite",
+            "nl": "’s Avonds",
+            "sv": "På kvällen",
+            "hr": "Navečer",
+            "tr": "Akşam"
+        ]
+        t["ui_time_night"] = [
+            "pl": "W nocy",
+            "en": "Night",
+            "la": "Noctu",
+            "de": "Nachts",
+            "fr": "La nuit",
+            "it": "Di notte",
+            "es": "De madrugada",
+            "pt": "De madrugada",
+            "nl": "’s Nachts",
+            "sv": "På natten",
+            "hr": "Noću",
+            "tr": "Gece"
+        ]
+        t["guide_year_t"] = [
+            "pl": "Podsumowanie roku",
+            "en": "Year in review",
+            "la": "Annus recensitus",
+            "de": "Jahresrückblick",
+            "fr": "Bilan de l’année",
+            "it": "Riepilogo dell’anno",
+            "es": "Resumen del año",
+            "pt": "Retrospectiva do ano",
+            "nl": "Jaaroverzicht",
+            "sv": "Året i korthet",
+            "hr": "Pregled godine",
+            "tr": "Yılın özeti"
+        ]
+        t["guide_year_b"] = [
+            "pl": "W historii (ikona wykresu u góry) zobaczysz swój rok w modlitwie: ile modlitw, różańców i dni modlitwy, najdłuższą serię, najczęściej odmawiane tajemnice, ulubioną porę i wysłuchane intencje. Możesz je udostępnić jako obrazek. W grudniu i na początku stycznia zaproszenie pojawia się też na ekranie głównym.",
+            "en": "In the history (the chart icon at the top) you can see your year in prayer: how many prayers, rosaries and days of prayer, your longest streak, the mysteries you prayed most, your usual time and your answered intentions. You can share it as a picture. In December and early January an invitation also appears on the home screen.",
+            "la": "In historia (icon diagrammatis in summo) annum tuum in oratione vides: quot orationes, rosaria et dies orationis, longissimam seriem, mysteria saepissime orata, horam solitam et intentiones exauditas. Ut imaginem communicare potes. Mense Decembri et ineunte Ianuario invitatio etiam in pagina prima apparet.",
+            "de": "Im Verlauf (Diagramm-Symbol oben) siehst du dein Jahr im Gebet: wie viele Gebete, Rosenkränze und Gebetstage, deine längste Serie, die häufigsten Geheimnisse, deine übliche Zeit und erhörte Anliegen. Du kannst es als Bild teilen. Im Dezember und Anfang Januar erscheint auch eine Einladung auf dem Startbildschirm.",
+            "fr": "Dans l’historique (icône de graphique en haut), tu vois ton année de prière : combien de prières, de rosaires et de jours de prière, ta plus longue série, les mystères les plus priés, ton moment habituel et les intentions exaucées. Tu peux la partager en image. En décembre et début janvier, une invitation apparaît aussi sur l’écran d’accueil.",
+            "it": "Nella cronologia (icona del grafico in alto) vedi il tuo anno di preghiera: quante preghiere, rosari e giorni di preghiera, la serie più lunga, i misteri più pregati, il momento abituale e le intenzioni esaudite. Puoi condividerlo come immagine. A dicembre e a inizio gennaio un invito appare anche nella schermata iniziale.",
+            "es": "En el historial (icono de gráfico arriba) ves tu año de oración: cuántas oraciones, rosarios y días de oración, tu racha más larga, los misterios más rezados, tu momento habitual y las intenciones escuchadas. Puedes compartirlo como imagen. En diciembre y a principios de enero aparece también una invitación en la pantalla de inicio.",
+            "pt": "No histórico (ícone de gráfico no alto) você vê seu ano de oração: quantas orações, rosários e dias de oração, sua maior sequência, os mistérios mais rezados, seu horário habitual e as intenções atendidas. Você pode compartilhá-lo como imagem. Em dezembro e no início de janeiro, um convite aparece também na tela inicial.",
+            "nl": "In de geschiedenis (grafiekpictogram bovenaan) zie je jouw jaar in gebed: hoeveel gebeden, rozenkransen en gebedsdagen, je langste reeks, de meest gebeden geheimen, je gebruikelijke moment en verhoorde intenties. Je kunt het als afbeelding delen. In december en begin januari verschijnt ook een uitnodiging op het startscherm.",
+            "sv": "I historiken (diagramsymbolen högst upp) ser du ditt år i bön: hur många böner, rosenkransar och bönedagar, din längsta svit, de mest bedda mysterierna, din vanliga tid och bönhörda böneämnen. Du kan dela det som en bild. I december och i början av januari visas också en inbjudan på startskärmen.",
+            "hr": "U povijesti (ikona grafikona na vrhu) vidiš svoju godinu u molitvi: koliko molitava, krunica i dana molitve, najdulji niz, najčešće moljena otajstva, uobičajeno vrijeme i uslišane nakane. Možeš je podijeliti kao sliku. U prosincu i početkom siječnja poziv se pojavljuje i na početnom zaslonu.",
+            "tr": "Geçmişte (üstteki grafik simgesi) duayla geçen yılını görürsün: kaç dua, tesbih ve dua günü, en uzun serin, en sık dua edilen sırlar, genelde dua ettiğin vakit ve kabul olan niyetler. Bunu resim olarak paylaşabilirsin. Aralık ve ocak başında ana ekranda da bir davet görünür."
+        ]
+        t["lit_season_advent"] = [
+            "pl": "Adwent",
+            "en": "Advent",
+            "la": "Adventus",
+            "de": "Advent",
+            "fr": "Avent",
+            "it": "Avvento",
+            "es": "Adviento",
+            "pt": "Advento",
+            "nl": "Advent",
+            "sv": "Advent",
+            "hr": "Došašće",
+            "tr": "Advent"
+        ]
+        t["lit_season_christmas"] = [
+            "pl": "Okres Bożego Narodzenia",
+            "en": "Christmas season",
+            "la": "Tempus Nativitatis",
+            "de": "Weihnachtszeit",
+            "fr": "Temps de Noël",
+            "it": "Tempo di Natale",
+            "es": "Tiempo de Navidad",
+            "pt": "Tempo do Natal",
+            "nl": "Kersttijd",
+            "sv": "Jultiden",
+            "hr": "Božićno vrijeme",
+            "tr": "Noel dönemi"
+        ]
+        t["lit_season_lent"] = [
+            "pl": "Wielki Post",
+            "en": "Lent",
+            "la": "Quadragesima",
+            "de": "Fastenzeit",
+            "fr": "Carême",
+            "it": "Quaresima",
+            "es": "Cuaresma",
+            "pt": "Quaresma",
+            "nl": "Veertigdagentijd",
+            "sv": "Fastan",
+            "hr": "Korizma",
+            "tr": "Büyük Perhiz"
+        ]
+        t["lit_season_triduum"] = [
+            "pl": "Triduum Paschalne",
+            "en": "Easter Triduum",
+            "la": "Triduum Paschale",
+            "de": "Österliches Triduum",
+            "fr": "Triduum pascal",
+            "it": "Triduo pasquale",
+            "es": "Triduo pascual",
+            "pt": "Tríduo pascal",
+            "nl": "Paastriduüm",
+            "sv": "Påskens tre dagar",
+            "hr": "Vazmeno trodnevlje",
+            "tr": "Paskalya Üç Günü"
+        ]
+        t["lit_season_easter"] = [
+            "pl": "Okres Wielkanocny",
+            "en": "Easter season",
+            "la": "Tempus Paschale",
+            "de": "Osterzeit",
+            "fr": "Temps pascal",
+            "it": "Tempo di Pasqua",
+            "es": "Tiempo de Pascua",
+            "pt": "Tempo pascal",
+            "nl": "Paastijd",
+            "sv": "Påsktiden",
+            "hr": "Vazmeno vrijeme",
+            "tr": "Paskalya dönemi"
+        ]
+        t["lit_season_ordinary"] = [
+            "pl": "Okres zwykły",
+            "en": "Ordinary Time",
+            "la": "Tempus per annum",
+            "de": "Zeit im Jahreskreis",
+            "fr": "Temps ordinaire",
+            "it": "Tempo ordinario",
+            "es": "Tiempo ordinario",
+            "pt": "Tempo comum",
+            "nl": "Door het jaar",
+            "sv": "Tiden under året",
+            "hr": "Kroz godinu",
+            "tr": "Olağan dönem"
+        ]
+        t["lit_maryMotherOfGod"] = [
+            "pl": "Świętej Bożej Rodzicielki Maryi",
+            "en": "Mary, Mother of God",
+            "la": "Sanctae Dei Genetricis Mariae",
+            "de": "Hochfest der Gottesmutter Maria",
+            "fr": "Sainte Marie, Mère de Dieu",
+            "it": "Maria Santissima Madre di Dio",
+            "es": "Santa María, Madre de Dios",
+            "pt": "Santa Maria, Mãe de Deus",
+            "nl": "Maria, Moeder van God",
+            "sv": "Guds moder Maria",
+            "hr": "Sveta Marija Bogorodica",
+            "tr": "Tanrı’nın Annesi Meryem"
+        ]
+        t["lit_epiphany"] = [
+            "pl": "Objawienie Pańskie",
+            "en": "Epiphany of the Lord",
+            "la": "Epiphania Domini",
+            "de": "Erscheinung des Herrn",
+            "fr": "Épiphanie du Seigneur",
+            "it": "Epifania del Signore",
+            "es": "Epifanía del Señor",
+            "pt": "Epifania do Senhor",
+            "nl": "Openbaring des Heren",
+            "sv": "Trettondedag jul",
+            "hr": "Bogojavljenje",
+            "tr": "Rab’bin Görünümü"
+        ]
+        t["lit_baptismOfTheLord"] = [
+            "pl": "Chrzest Pański",
+            "en": "Baptism of the Lord",
+            "la": "Baptismatis Domini",
+            "de": "Taufe des Herrn",
+            "fr": "Baptême du Seigneur",
+            "it": "Battesimo del Signore",
+            "es": "Bautismo del Señor",
+            "pt": "Batismo do Senhor",
+            "nl": "Doop van de Heer",
+            "sv": "Herrens dop",
+            "hr": "Krštenje Gospodinovo",
+            "tr": "Rab’bin Vaftizi"
+        ]
+        t["lit_presentation"] = [
+            "pl": "Ofiarowanie Pańskie",
+            "en": "Presentation of the Lord",
+            "la": "Praesentationis Domini",
+            "de": "Darstellung des Herrn",
+            "fr": "Présentation du Seigneur",
+            "it": "Presentazione del Signore",
+            "es": "Presentación del Señor",
+            "pt": "Apresentação do Senhor",
+            "nl": "Opdracht van de Heer",
+            "sv": "Kyndelsmässodagen",
+            "hr": "Prikazanje Gospodinovo",
+            "tr": "Rab’bin Tapınağa Sunuluşu"
+        ]
+        t["lit_stJoseph"] = [
+            "pl": "Świętego Józefa",
+            "en": "Saint Joseph",
+            "la": "Sancti Ioseph",
+            "de": "Heiliger Josef",
+            "fr": "Saint Joseph",
+            "it": "San Giuseppe",
+            "es": "San José",
+            "pt": "São José",
+            "nl": "Heilige Jozef",
+            "sv": "Den helige Josef",
+            "hr": "Sveti Josip",
+            "tr": "Aziz Yusuf"
+        ]
+        t["lit_annunciation"] = [
+            "pl": "Zwiastowanie Pańskie",
+            "en": "Annunciation of the Lord",
+            "la": "Annuntiationis Domini",
+            "de": "Verkündigung des Herrn",
+            "fr": "Annonciation du Seigneur",
+            "it": "Annunciazione del Signore",
+            "es": "Anunciación del Señor",
+            "pt": "Anunciação do Senhor",
+            "nl": "Aankondiging van de Heer",
+            "sv": "Jungfru Marie bebådelsedag",
+            "hr": "Navještenje Gospodinovo",
+            "tr": "Müjde Bayramı"
+        ]
+        t["lit_ashWednesday"] = [
+            "pl": "Środa Popielcowa",
+            "en": "Ash Wednesday",
+            "la": "Feria IV Cinerum",
+            "de": "Aschermittwoch",
+            "fr": "Mercredi des Cendres",
+            "it": "Mercoledì delle Ceneri",
+            "es": "Miércoles de Ceniza",
+            "pt": "Quarta-feira de Cinzas",
+            "nl": "Aswoensdag",
+            "sv": "Askonsdagen",
+            "hr": "Čista srijeda",
+            "tr": "Kül Çarşambası"
+        ]
+        t["lit_palmSunday"] = [
+            "pl": "Niedziela Palmowa",
+            "en": "Palm Sunday",
+            "la": "Dominica in Palmis",
+            "de": "Palmsonntag",
+            "fr": "Dimanche des Rameaux",
+            "it": "Domenica delle Palme",
+            "es": "Domingo de Ramos",
+            "pt": "Domingo de Ramos",
+            "nl": "Palmzondag",
+            "sv": "Palmsöndagen",
+            "hr": "Cvjetnica",
+            "tr": "Hurma Pazarı"
+        ]
+        t["lit_holyThursday"] = [
+            "pl": "Wielki Czwartek",
+            "en": "Holy Thursday",
+            "la": "Feria V in Cena Domini",
+            "de": "Gründonnerstag",
+            "fr": "Jeudi saint",
+            "it": "Giovedì santo",
+            "es": "Jueves Santo",
+            "pt": "Quinta-feira Santa",
+            "nl": "Witte Donderdag",
+            "sv": "Skärtorsdagen",
+            "hr": "Veliki četvrtak",
+            "tr": "Kutsal Perşembe"
+        ]
+        t["lit_goodFriday"] = [
+            "pl": "Wielki Piątek",
+            "en": "Good Friday",
+            "la": "Feria VI in Passione Domini",
+            "de": "Karfreitag",
+            "fr": "Vendredi saint",
+            "it": "Venerdì santo",
+            "es": "Viernes Santo",
+            "pt": "Sexta-feira Santa",
+            "nl": "Goede Vrijdag",
+            "sv": "Långfredagen",
+            "hr": "Veliki petak",
+            "tr": "Kutsal Cuma"
+        ]
+        t["lit_holySaturday"] = [
+            "pl": "Wielka Sobota",
+            "en": "Holy Saturday",
+            "la": "Sabbatum Sanctum",
+            "de": "Karsamstag",
+            "fr": "Samedi saint",
+            "it": "Sabato santo",
+            "es": "Sábado Santo",
+            "pt": "Sábado Santo",
+            "nl": "Stille Zaterdag",
+            "sv": "Påskafton",
+            "hr": "Velika subota",
+            "tr": "Kutsal Cumartesi"
+        ]
+        t["lit_easter"] = [
+            "pl": "Niedziela Zmartwychwstania Pańskiego",
+            "en": "Easter Sunday",
+            "la": "Dominica Resurrectionis",
+            "de": "Ostersonntag",
+            "fr": "Dimanche de Pâques",
+            "it": "Domenica di Pasqua",
+            "es": "Domingo de Resurrección",
+            "pt": "Domingo de Páscoa",
+            "nl": "Paaszondag",
+            "sv": "Påskdagen",
+            "hr": "Uskrs",
+            "tr": "Paskalya Pazarı"
+        ]
+        t["lit_divineMercy"] = [
+            "pl": "Niedziela Miłosierdzia Bożego",
+            "en": "Divine Mercy Sunday",
+            "la": "Dominica de Divina Misericordia",
+            "de": "Sonntag der Barmherzigkeit",
+            "fr": "Dimanche de la Divine Miséricorde",
+            "it": "Domenica della Divina Misericordia",
+            "es": "Domingo de la Divina Misericordia",
+            "pt": "Domingo da Divina Misericórdia",
+            "nl": "Zondag van de Goddelijke Barmhartigheid",
+            "sv": "Den gudomliga barmhärtighetens söndag",
+            "hr": "Nedjelja Božanskog milosrđa",
+            "tr": "İlahi Merhamet Pazarı"
+        ]
+        t["lit_ascension"] = [
+            "pl": "Wniebowstąpienie Pańskie",
+            "en": "Ascension of the Lord",
+            "la": "Ascensio Domini",
+            "de": "Christi Himmelfahrt",
+            "fr": "Ascension du Seigneur",
+            "it": "Ascensione del Signore",
+            "es": "Ascensión del Señor",
+            "pt": "Ascensão do Senhor",
+            "nl": "Hemelvaart van de Heer",
+            "sv": "Kristi himmelsfärds dag",
+            "hr": "Uzašašće Gospodinovo",
+            "tr": "Rab’bin Göğe Yükselişi"
+        ]
+        t["lit_pentecost"] = [
+            "pl": "Zesłanie Ducha Świętego",
+            "en": "Pentecost",
+            "la": "Dominica Pentecostes",
+            "de": "Pfingsten",
+            "fr": "Pentecôte",
+            "it": "Pentecoste",
+            "es": "Pentecostés",
+            "pt": "Pentecostes",
+            "nl": "Pinksteren",
+            "sv": "Pingstdagen",
+            "hr": "Duhovi",
+            "tr": "Pentekost"
+        ]
+        t["lit_trinity"] = [
+            "pl": "Najświętszej Trójcy",
+            "en": "Most Holy Trinity",
+            "la": "Sanctissimae Trinitatis",
+            "de": "Dreifaltigkeitssonntag",
+            "fr": "Sainte Trinité",
+            "it": "Santissima Trinità",
+            "es": "Santísima Trinidad",
+            "pt": "Santíssima Trindade",
+            "nl": "Heilige Drie-eenheid",
+            "sv": "Heliga trefaldighets dag",
+            "hr": "Presveto Trojstvo",
+            "tr": "Kutsal Üçlü"
+        ]
+        t["lit_corpusChristi"] = [
+            "pl": "Boże Ciało",
+            "en": "Corpus Christi",
+            "la": "Sanctissimi Corporis et Sanguinis Christi",
+            "de": "Fronleichnam",
+            "fr": "Fête-Dieu",
+            "it": "Corpus Domini",
+            "es": "Corpus Christi",
+            "pt": "Corpus Christi",
+            "nl": "Sacramentsdag",
+            "sv": "Kristi kropps och blods högtid",
+            "hr": "Tijelovo",
+            "tr": "Mesih’in Bedeni ve Kanı"
+        ]
+        t["lit_sacredHeart"] = [
+            "pl": "Najświętszego Serca Pana Jezusa",
+            "en": "Sacred Heart of Jesus",
+            "la": "Sacratissimi Cordis Iesu",
+            "de": "Heiligstes Herz Jesu",
+            "fr": "Sacré-Cœur de Jésus",
+            "it": "Sacratissimo Cuore di Gesù",
+            "es": "Sagrado Corazón de Jesús",
+            "pt": "Sagrado Coração de Jesus",
+            "nl": "Heilig Hart van Jezus",
+            "sv": "Jesu heliga hjärta",
+            "hr": "Presveto Srce Isusovo",
+            "tr": "İsa’nın Kutsal Kalbi"
+        ]
+        t["lit_peterAndPaul"] = [
+            "pl": "Świętych Apostołów Piotra i Pawła",
+            "en": "Saints Peter and Paul",
+            "la": "Sanctorum Petri et Pauli",
+            "de": "Heilige Petrus und Paulus",
+            "fr": "Saints Pierre et Paul",
+            "it": "Santi Pietro e Paolo",
+            "es": "San Pedro y San Pablo",
+            "pt": "São Pedro e São Paulo",
+            "nl": "Heiligen Petrus en Paulus",
+            "sv": "Apostlarna Petrus och Paulus",
+            "hr": "Sveti Petar i Pavao",
+            "tr": "Aziz Petrus ve Pavlus"
+        ]
+        t["lit_transfiguration"] = [
+            "pl": "Przemienienie Pańskie",
+            "en": "Transfiguration of the Lord",
+            "la": "In Transfiguratione Domini",
+            "de": "Verklärung des Herrn",
+            "fr": "Transfiguration du Seigneur",
+            "it": "Trasfigurazione del Signore",
+            "es": "Transfiguración del Señor",
+            "pt": "Transfiguração do Senhor",
+            "nl": "Gedaanteverandering van de Heer",
+            "sv": "Kristi förklarings dag",
+            "hr": "Preobraženje Gospodinovo",
+            "tr": "Rab’bin Görünüm Değiştirmesi"
+        ]
+        t["lit_assumption"] = [
+            "pl": "Wniebowzięcie Najświętszej Maryi Panny",
+            "en": "Assumption of Mary",
+            "la": "In Assumptione Beatae Mariae Virginis",
+            "de": "Mariä Himmelfahrt",
+            "fr": "Assomption de la Vierge Marie",
+            "it": "Assunzione della Beata Vergine Maria",
+            "es": "Asunción de la Virgen María",
+            "pt": "Assunção de Nossa Senhora",
+            "nl": "Maria-Tenhemelopneming",
+            "sv": "Jungfru Marie upptagning i himlen",
+            "hr": "Uznesenje Blažene Djevice Marije",
+            "tr": "Meryem’in Göğe Alınışı"
+        ]
+        t["lit_nativityOfMary"] = [
+            "pl": "Narodzenie Najświętszej Maryi Panny",
+            "en": "Nativity of Mary",
+            "la": "In Nativitate Beatae Mariae Virginis",
+            "de": "Mariä Geburt",
+            "fr": "Nativité de la Vierge Marie",
+            "it": "Natività della Beata Vergine Maria",
+            "es": "Natividad de la Virgen María",
+            "pt": "Natividade de Nossa Senhora",
+            "nl": "Maria-Geboorte",
+            "sv": "Jungfru Marie födelse",
+            "hr": "Rođenje Blažene Djevice Marije",
+            "tr": "Meryem’in Doğumu"
+        ]
+        t["lit_ourLadyOfTheRosary"] = [
+            "pl": "Najświętszej Maryi Panny Różańcowej",
+            "en": "Our Lady of the Rosary",
+            "la": "Beatae Mariae Virginis a Rosario",
+            "de": "Unsere Liebe Frau vom Rosenkranz",
+            "fr": "Notre-Dame du Rosaire",
+            "it": "Beata Vergine Maria del Rosario",
+            "es": "Nuestra Señora del Rosario",
+            "pt": "Nossa Senhora do Rosário",
+            "nl": "Onze-Lieve-Vrouw van de Rozenkrans",
+            "sv": "Vår Fru av rosenkransen",
+            "hr": "Blažena Djevica Marija od Krunice",
+            "tr": "Tesbih Meryem Ana’sı"
+        ]
+        t["lit_allSaints"] = [
+            "pl": "Wszystkich Świętych",
+            "en": "All Saints",
+            "la": "Omnium Sanctorum",
+            "de": "Allerheiligen",
+            "fr": "Toussaint",
+            "it": "Tutti i Santi",
+            "es": "Todos los Santos",
+            "pt": "Todos os Santos",
+            "nl": "Allerheiligen",
+            "sv": "Alla helgons dag",
+            "hr": "Svi sveti",
+            "tr": "Tüm Azizler"
+        ]
+        t["lit_allSouls"] = [
+            "pl": "Wspomnienie Wszystkich Wiernych Zmarłych",
+            "en": "All Souls",
+            "la": "Commemoratio Omnium Fidelium Defunctorum",
+            "de": "Allerseelen",
+            "fr": "Commémoration des fidèles défunts",
+            "it": "Commemorazione dei defunti",
+            "es": "Fieles Difuntos",
+            "pt": "Fiéis Defuntos",
+            "nl": "Allerzielen",
+            "sv": "Alla själars dag",
+            "hr": "Dušni dan",
+            "tr": "Tüm Ölülerin Anması"
+        ]
+        t["lit_christTheKing"] = [
+            "pl": "Jezusa Chrystusa, Króla Wszechświata",
+            "en": "Christ the King",
+            "la": "Domini Nostri Iesu Christi Universorum Regis",
+            "de": "Christkönigssonntag",
+            "fr": "Christ, Roi de l’Univers",
+            "it": "Cristo Re dell’Universo",
+            "es": "Jesucristo, Rey del Universo",
+            "pt": "Cristo Rei do Universo",
+            "nl": "Christus Koning",
+            "sv": "Kristi konungadömes dag",
+            "hr": "Krist Kralj",
+            "tr": "Evrenin Kralı Mesih"
+        ]
+        t["lit_firstSundayOfAdvent"] = [
+            "pl": "Pierwsza Niedziela Adwentu",
+            "en": "First Sunday of Advent",
+            "la": "Dominica I Adventus",
+            "de": "Erster Adventssonntag",
+            "fr": "Premier dimanche de l’Avent",
+            "it": "Prima domenica di Avvento",
+            "es": "Primer domingo de Adviento",
+            "pt": "Primeiro domingo do Advento",
+            "nl": "Eerste zondag van de advent",
+            "sv": "Första söndagen i advent",
+            "hr": "Prva nedjelja došašća",
+            "tr": "Advent’in ilk Pazarı"
+        ]
+        t["lit_immaculateConception"] = [
+            "pl": "Niepokalane Poczęcie Najświętszej Maryi Panny",
+            "en": "Immaculate Conception",
+            "la": "In Conceptione Immaculata Beatae Mariae Virginis",
+            "de": "Mariä Empfängnis",
+            "fr": "Immaculée Conception",
+            "it": "Immacolata Concezione",
+            "es": "Inmaculada Concepción",
+            "pt": "Imaculada Conceição",
+            "nl": "Onbevlekte Ontvangenis",
+            "sv": "Jungfru Marie obefläckade avlelse",
+            "hr": "Bezgrešno začeće Blažene Djevice Marije",
+            "tr": "Lekesiz Gebelik"
+        ]
+        t["lit_christmas"] = [
+            "pl": "Boże Narodzenie",
+            "en": "Christmas",
+            "la": "Nativitas Domini",
+            "de": "Weihnachten",
+            "fr": "Noël",
+            "it": "Natale del Signore",
+            "es": "Navidad",
+            "pt": "Natal do Senhor",
+            "nl": "Kerstmis",
+            "sv": "Juldagen",
+            "hr": "Božić",
+            "tr": "Noel"
+        ]
+        t["ui_liturgy"] = [
+            "pl": "Kalendarz liturgiczny",
+            "en": "Liturgical calendar",
+            "la": "Calendarium liturgicum",
+            "de": "Liturgischer Kalender",
+            "fr": "Calendrier liturgique",
+            "it": "Calendario liturgico",
+            "es": "Calendario litúrgico",
+            "pt": "Calendário litúrgico",
+            "nl": "Liturgische kalender",
+            "sv": "Liturgisk kalender",
+            "hr": "Liturgijski kalendar",
+            "tr": "Litürji takvimi"
+        ]
+        t["ui_liturgy_today"] = [
+            "pl": "Dziś",
+            "en": "Today",
+            "la": "Hodie",
+            "de": "Heute",
+            "fr": "Aujourd’hui",
+            "it": "Oggi",
+            "es": "Hoy",
+            "pt": "Hoje",
+            "nl": "Vandaag",
+            "sv": "I dag",
+            "hr": "Danas",
+            "tr": "Bugün"
+        ]
+        t["ui_liturgy_upcoming"] = [
+            "pl": "Najbliższe uroczystości i święta",
+            "en": "Coming solemnities and feasts",
+            "la": "Proximae sollemnitates et festa",
+            "de": "Kommende Hochfeste und Feste",
+            "fr": "Prochaines solennités et fêtes",
+            "it": "Prossime solennità e feste",
+            "es": "Próximas solemnidades y fiestas",
+            "pt": "Próximas solenidades e festas",
+            "nl": "Komende hoogfeesten en feesten",
+            "sv": "Kommande högtider och fester",
+            "hr": "Nadolazeće svetkovine i blagdani",
+            "tr": "Yaklaşan bayramlar"
+        ]
+        t["ui_liturgy_suggested"] = [
+            "pl": "Modlitwa na dziś",
+            "en": "Prayer for today",
+            "la": "Oratio hodierna",
+            "de": "Gebet für heute",
+            "fr": "Prière pour aujourd’hui",
+            "it": "Preghiera per oggi",
+            "es": "Oración para hoy",
+            "pt": "Oração para hoje",
+            "nl": "Gebed voor vandaag",
+            "sv": "Bön för i dag",
+            "hr": "Molitva za danas",
+            "tr": "Bugünün duası"
+        ]
+        t["ui_liturgy_hint"] = [
+            "pl": "Według ogólnego kalendarza Kościoła. W niektórych krajach część świąt obchodzi się w inny dzień (np. Wniebowstąpienie w niedzielę).",
+            "en": "Following the General Roman Calendar. Some countries keep certain feasts on another day (e.g. the Ascension on Sunday).",
+            "la": "Secundum Calendarium Romanum Generale. In quibusdam nationibus quaedam festa alio die celebrantur (e.g. Ascensio Dominica).",
+            "de": "Nach dem Allgemeinen Römischen Kalender. Manche Länder feiern einige Feste an einem anderen Tag (z. B. Christi Himmelfahrt am Sonntag).",
+            "fr": "Selon le calendrier romain général. Certains pays célèbrent quelques fêtes un autre jour (p. ex. l’Ascension le dimanche).",
+            "it": "Secondo il Calendario romano generale. Alcuni Paesi celebrano certe feste in un altro giorno (ad es. l’Ascensione la domenica).",
+            "es": "Según el Calendario romano general. Algunos países celebran ciertas fiestas otro día (p. ej. la Ascensión en domingo).",
+            "pt": "Segundo o Calendário Romano Geral. Alguns países celebram certas festas em outro dia (p. ex. a Ascensão no domingo).",
+            "nl": "Volgens de algemene Romeinse kalender. Sommige landen vieren bepaalde feesten op een andere dag (bijv. Hemelvaart op zondag).",
+            "sv": "Enligt den allmänna romerska kalendern. Vissa länder firar en del fester en annan dag (t.ex. Kristi himmelsfärd på söndag).",
+            "hr": "Prema općem rimskom kalendaru. Neke zemlje slave pojedine blagdane drugoga dana (npr. Uzašašće u nedjelju).",
+            "tr": "Genel Roma Takvimi’ne göre. Bazı ülkeler bazı bayramları başka bir günde kutlar (ör. Göğe Yükseliş’i Pazar günü)."
+        ]
+        t["lit_tip_mercy_novena"] = [
+            "pl": "Nowenna przed Niedzielą Miłosierdzia – odmów koronkę",
+            "en": "Novena before Divine Mercy Sunday – pray the chaplet",
+            "la": "Novena ante Dominicam de Divina Misericordia – coronam ora",
+            "de": "Novene vor dem Barmherzigkeitssonntag – bete den Barmherzigkeitsrosenkranz",
+            "fr": "Neuvaine avant le dimanche de la Miséricorde – prie le chapelet",
+            "it": "Novena prima della Domenica della Misericordia – prega la coroncina",
+            "es": "Novena antes del Domingo de la Misericordia – reza la coronilla",
+            "pt": "Novena antes do Domingo da Misericórdia – reze o terço",
+            "nl": "Noveen voor de Barmhartigheidszondag – bid de rozenkrans",
+            "sv": "Novena före barmhärtighetens söndag – be rosenkransen",
+            "hr": "Devetnica prije Nedjelje milosrđa – moli krunicu",
+            "tr": "Merhamet Pazarı öncesi novena – merhamet tespihini dua et"
+        ]
+        t["lit_tip_friday"] = [
+            "pl": "Piątek – Godzina Miłosierdzia o 15:00",
+            "en": "Friday – the Hour of Mercy at 3 pm",
+            "la": "Feria VI – Hora Misericordiae hora XV",
+            "de": "Freitag – Stunde der Barmherzigkeit um 15 Uhr",
+            "fr": "Vendredi – l’Heure de la Miséricorde à 15 h",
+            "it": "Venerdì – l’Ora della Misericordia alle 15",
+            "es": "Viernes – la Hora de la Misericordia a las 15",
+            "pt": "Sexta-feira – a Hora da Misericórdia às 15h",
+            "nl": "Vrijdag – het Uur van de Barmhartigheid om 15 uur",
+            "sv": "Fredag – barmhärtighetens timme kl. 15",
+            "hr": "Petak – Čas milosrđa u 15 sati",
+            "tr": "Cuma – saat 15’te Merhamet Saati"
+        ]
+        t["lit_tip_october"] = [
+            "pl": "Październik – miesiąc różańca",
+            "en": "October – the month of the rosary",
+            "la": "October – mensis rosarii",
+            "de": "Oktober – Rosenkranzmonat",
+            "fr": "Octobre – mois du rosaire",
+            "it": "Ottobre – mese del rosario",
+            "es": "Octubre – mes del rosario",
+            "pt": "Outubro – mês do rosário",
+            "nl": "Oktober – rozenkransmaand",
+            "sv": "Oktober – rosenkransens månad",
+            "hr": "Listopad – mjesec krunice",
+            "tr": "Ekim – tesbih ayı"
+        ]
+        t["lit_tip_may"] = [
+            "pl": "Maj – miesiąc maryjny",
+            "en": "May – the month of Mary",
+            "la": "Maius – mensis Marianus",
+            "de": "Mai – Marienmonat",
+            "fr": "Mai – mois de Marie",
+            "it": "Maggio – mese mariano",
+            "es": "Mayo – mes de María",
+            "pt": "Maio – mês de Maria",
+            "nl": "Mei – Mariamaand",
+            "sv": "Maj – Marias månad",
+            "hr": "Svibanj – Marijin mjesec",
+            "tr": "Mayıs – Meryem ayı"
+        ]
+        t["lit_tip_angelus"] = [
+            "pl": "W południe – Anioł Pański",
+            "en": "At noon – the Angelus",
+            "la": "Meridie – Angelus Domini",
+            "de": "Am Mittag – Engel des Herrn",
+            "fr": "À midi – l’Angélus",
+            "it": "A mezzogiorno – l’Angelus",
+            "es": "Al mediodía – el Ángelus",
+            "pt": "Ao meio-dia – o Ângelus",
+            "nl": "Om twaalf uur – het Angelus",
+            "sv": "Vid middagstid – Angelus",
+            "hr": "U podne – Anđeo Gospodnji",
+            "tr": "Öğlen – Angelus duası"
+        ]
+        t["lit_tip_regina"] = [
+            "pl": "W południe – Królowo nieba",
+            "en": "At noon – the Regina Caeli",
+            "la": "Meridie – Regina Caeli",
+            "de": "Am Mittag – Regina Caeli",
+            "fr": "À midi – le Regina Caeli",
+            "it": "A mezzogiorno – il Regina Caeli",
+            "es": "Al mediodía – el Regina Caeli",
+            "pt": "Ao meio-dia – o Regina Caeli",
+            "nl": "Om twaalf uur – het Regina Caeli",
+            "sv": "Vid middagstid – Regina Caeli",
+            "hr": "U podne – Kraljice neba",
+            "tr": "Öğlen – Regina Caeli"
+        ]
+        t["guide_liturgy_t"] = [
+            "pl": "Kalendarz liturgiczny",
+            "en": "Liturgical calendar",
+            "la": "Calendarium liturgicum",
+            "de": "Liturgischer Kalender",
+            "fr": "Calendrier liturgique",
+            "it": "Calendario liturgico",
+            "es": "Calendario litúrgico",
+            "pt": "Calendário litúrgico",
+            "nl": "Liturgische kalender",
+            "sv": "Liturgisk kalender",
+            "hr": "Liturgijski kalendar",
+            "tr": "Litürji takvimi"
+        ]
+        t["guide_liturgy_b"] = [
+            "pl": "Na ekranie głównym znajdziesz okres liturgiczny z jego kolorem, dzisiejszą uroczystość i najbliższe święta – liczone w telefonie, bez internetu. Aplikacja podpowiada też modlitwy z tego, co w niej jest: koronkę w nowennie przed Niedzielą Miłosierdzia i w piątki, różaniec w październiku i maju.",
+            "en": "On the home screen you will find the liturgical season with its color, today’s celebration and the coming feasts – worked out on the phone, without the internet. The app also suggests prayers it has: the chaplet in the novena before Divine Mercy Sunday and on Fridays, the rosary in October and May.",
+            "la": "In pagina prima tempus liturgicum cum colore, celebrationem hodiernam et festa proxima invenies – in telephono computata, sine interreti. Applicatio etiam orationes suas suggerit: coronam in novena ante Dominicam de Divina Misericordia et feriis VI, rosarium mensibus Octobri et Maio.",
+            "de": "Auf dem Startbildschirm findest du die liturgische Zeit mit ihrer Farbe, die heutige Feier und die nächsten Feste – auf dem Telefon berechnet, ohne Internet. Die App schlägt auch Gebete vor, die sie hat: den Barmherzigkeitsrosenkranz in der Novene vor dem Barmherzigkeitssonntag und freitags, den Rosenkranz im Oktober und Mai.",
+            "fr": "Sur l’écran d’accueil, tu trouves le temps liturgique avec sa couleur, la célébration du jour et les prochaines fêtes – calculés sur le téléphone, sans internet. L’app suggère aussi ses prières : le chapelet pendant la neuvaine avant le dimanche de la Miséricorde et le vendredi, le rosaire en octobre et en mai.",
+            "it": "Nella schermata iniziale trovi il tempo liturgico con il suo colore, la celebrazione di oggi e le prossime feste – calcolati sul telefono, senza internet. L’app suggerisce anche le sue preghiere: la coroncina nella novena prima della Domenica della Misericordia e il venerdì, il rosario a ottobre e maggio.",
+            "es": "En la pantalla de inicio encuentras el tiempo litúrgico con su color, la celebración de hoy y las próximas fiestas, calculados en el teléfono, sin internet. La app también sugiere sus oraciones: la coronilla en la novena antes del Domingo de la Misericordia y los viernes, el rosario en octubre y mayo.",
+            "pt": "Na tela inicial você encontra o tempo litúrgico com sua cor, a celebração de hoje e as próximas festas – calculados no telefone, sem internet. O app também sugere suas orações: o terço da misericórdia na novena antes do Domingo da Misericórdia e às sextas, o rosário em outubro e maio.",
+            "nl": "Op het startscherm vind je de liturgische tijd met zijn kleur, de viering van vandaag en de komende feesten – berekend op de telefoon, zonder internet. De app stelt ook gebeden voor die erin staan: de barmhartigheidsrozenkrans in de noveen voor de Barmhartigheidszondag en op vrijdag, de rozenkrans in oktober en mei.",
+            "sv": "På startskärmen hittar du kyrkoårets tid med dess färg, dagens högtid och de kommande festerna – beräknade i telefonen, utan internet. Appen föreslår också böner den har: barmhärtighetens rosenkrans i novenan före barmhärtighetens söndag och på fredagar, rosenkransen i oktober och maj.",
+            "hr": "Na početnom zaslonu naći ćeš liturgijsko vrijeme s njegovom bojom, današnje slavlje i nadolazeće blagdane – izračunate na telefonu, bez interneta. Aplikacija predlaže i svoje molitve: krunicu milosrđa u devetnici prije Nedjelje milosrđa i petkom, krunicu u listopadu i svibnju.",
+            "tr": "Ana ekranda litürji dönemini rengiyle, bugünün kutlamasını ve yaklaşan bayramları bulursun – telefonda, internetsiz hesaplanır. Uygulama içindeki duaları da önerir: Merhamet Pazarı öncesi novenada ve cumaları merhamet tespihi, ekim ve mayısta tesbih."
+        ]
+        t["text_regina_caeli"] = [
+            "pl": "Królowo nieba",
+            "en": "Regina Caeli",
+            "la": "Regina Caeli",
+            "de": "Regina Caeli",
+            "fr": "Regina Caeli",
+            "it": "Regina Caeli",
+            "es": "Regina Caeli",
+            "pt": "Rainha do Céu",
+            "nl": "Koningin des hemels",
+            "sv": "Regina caeli",
+            "hr": "Kraljice neba",
+            "tr": "Regina Caeli"
+        ]
+        t["ui_angelus_english_note"] = [
+            "pl": "Ta modlitwa nie ma oficjalnego tłumaczenia w tym języku, dlatego jest po angielsku.",
+            "en": "This prayer has no official translation in this language, so it is in English.",
+            "la": "Haec oratio in hac lingua translationem officialem non habet, itaque Anglice est.",
+            "de": "Für dieses Gebet gibt es in dieser Sprache keine offizielle Übersetzung, daher steht es auf Englisch.",
+            "fr": "Cette prière n’a pas de traduction officielle dans cette langue ; elle est donc en anglais.",
+            "it": "Questa preghiera non ha una traduzione ufficiale in questa lingua, perciò è in inglese.",
+            "es": "Esta oración no tiene traducción oficial en este idioma, por eso está en inglés.",
+            "pt": "Esta oração não tem tradução oficial neste idioma, por isso está em inglês.",
+            "nl": "Dit gebed heeft geen officiële vertaling in deze taal, daarom staat het in het Engels.",
+            "sv": "Den här bönen har ingen officiell översättning på det här språket, därför är den på engelska.",
+            "hr": "Ova molitva nema službeni prijevod na ovom jeziku, stoga je na engleskom.",
+            "tr": "Bu duanın bu dilde resmî bir çevirisi olmadığı için İngilizce verilmiştir."
+        ]
+        t["guide_widget_t"] = ["pl": "Widżet", "en": "Widget", "la": "Instrumentum", "de": "Widget", "fr": "Widget", "it": "Widget",
+                               "es": "Widget", "pt": "Widget", "nl": "Widget", "sv": "Widget", "hr": "Widget", "tr": "Widget"]
+        t["guide_widget_b"] = [
+            "pl": "Dodaj widżet „Modlitwa na dziś” na ekran początkowy lub ekran blokady: przytrzymaj palec na ekranie, stuknij „Edytuj” i „Dodaj widżet”, a potem wybierz Pray. Pokazuje tajemnice dnia, serię dni modlitwy i nowennę pompejańską, w wyglądzie aplikacji. Stuknięcie od razu otwiera różaniec.",
+            "en": "Add the “Today's prayer” widget to the Home Screen or the Lock Screen: touch and hold the screen, tap “Edit” and “Add Widget”, then choose Pray. It shows the mysteries of the day, your prayer streak and the Pompeian Novena, in the look of the app. A tap opens the rosary right away.",
+            "la": "Adde instrumentum «Oratio hodierna» in paginam primam vel paginam clausam: tene digitum in pagina, tange «Edit» et «Add Widget», deinde elige Pray. Mysteria diei, seriem dierum orationis et novenam Pompeianam ostendit, specie applicationis. Tactus statim rosarium aperit.",
+            "de": "Füge das Widget „Gebet für heute“ zum Home-Bildschirm oder Sperrbildschirm hinzu: Bildschirm gedrückt halten, „Bearbeiten“ und „Widget hinzufügen“ tippen, dann Pray wählen. Es zeigt die Geheimnisse des Tages, deine Gebetsserie und die pompejanische Novene im Aussehen der App. Ein Tippen öffnet sofort den Rosenkranz.",
+            "fr": "Ajoute le widget « Prière du jour » à l’écran d’accueil ou à l’écran verrouillé : maintiens le doigt sur l’écran, touche « Modifier » puis « Ajouter un widget », et choisis Pray. Il montre les mystères du jour, ta série de jours de prière et la neuvaine de Pompéi, dans l’apparence de l’app. Un toucher ouvre aussitôt le rosaire.",
+            "it": "Aggiungi il widget «Preghiera di oggi» alla schermata Home o alla schermata di blocco: tieni premuto lo schermo, tocca «Modifica» e «Aggiungi widget», poi scegli Pray. Mostra i misteri del giorno, la tua serie di giorni di preghiera e la novena di Pompei, con l’aspetto dell’app. Un tocco apre subito il rosario.",
+            "es": "Añade el widget «Oración de hoy» a la pantalla de inicio o a la pantalla bloqueada: mantén pulsada la pantalla, toca «Editar» y «Añadir widget» y elige Pray. Muestra los misterios del día, tu racha de oración y la novena de Pompeya, con el aspecto de la app. Al tocarlo se abre el rosario.",
+            "pt": "Adicione o widget «Oração de hoje» à tela de início ou à tela bloqueada: mantenha o dedo na tela, toque em «Editar» e «Adicionar widget» e escolha Pray. Ele mostra os mistérios do dia, sua sequência de oração e a novena de Pompeia, com a aparência do app. Um toque abre o rosário na hora.",
+            "nl": "Voeg de widget ‘Gebed voor vandaag’ toe aan het beginscherm of het toegangsscherm: houd je vinger op het scherm, tik op ‘Wijzig’ en ‘Voeg widget toe’ en kies Pray. Hij toont de geheimen van de dag, je gebedsreeks en de pompejaanse noveen, in de stijl van de app. Een tik opent meteen de rozenkrans.",
+            "sv": "Lägg till widgeten ”Dagens bön” på hemskärmen eller låsskärmen: håll fingret på skärmen, tryck på ”Redigera” och ”Lägg till widget” och välj Pray. Den visar dagens mysterier, din bönesvit och den pompejanska novenan, i appens utseende. Ett tryck öppnar rosenkransen direkt.",
+            "hr": "Dodaj widget „Molitva za danas” na početni ili zaključani zaslon: drži prst na zaslonu, dodirni „Uredi” i „Dodaj widget”, zatim odaberi Pray. Prikazuje otajstva dana, tvoj niz dana molitve i Pompejsku devetnicu, u izgledu aplikacije. Dodir odmah otvara krunicu.",
+            "tr": "“Bugünün duası” widget’ını ana ekrana veya kilit ekranına ekle: ekrana basılı tut, “Düzenle” ve “Widget ekle”ye dokun, sonra Pray’i seç. Günün gizemlerini, dua serini ve Pompey novenasını uygulamanın görünümünde gösterir. Dokununca tesbih hemen açılır."
+        ]
         t["guide_appearance_t"] = [
             "pl": "Wygląd",
             "en": "Appearance",
@@ -1981,18 +3569,18 @@ enum Extras {
             "tr": "Bildirimler"
         ]
         t["guide_notifications_b"] = [
-            "pl": "W ustawieniach włączysz codzienne przypomnienie o wybranej godzinie oraz wieczorne przypomnienie o modlitwie rozpoczętej dziś i niedokończonej.",
-            "en": "In settings you can turn on a daily reminder at a chosen time and an evening reminder about a prayer started today but not finished.",
-            "la": "In optionibus monitionem cotidianam hora electa et monitionem vespertinam de oratione hodie incepta nec perfecta accendere potes.",
-            "de": "In den Einstellungen kannst du eine tägliche Erinnerung zur gewählten Uhrzeit einschalten und eine abendliche Erinnerung an ein heute begonnenes, nicht beendetes Gebet.",
-            "fr": "Dans les réglages, tu peux activer un rappel quotidien à l’heure choisie et un rappel le soir pour une prière commencée aujourd’hui mais non terminée.",
-            "it": "Nelle impostazioni puoi attivare un promemoria giornaliero all’ora scelta e un promemoria serale per una preghiera iniziata oggi e non finita.",
-            "es": "En los ajustes puedes activar un recordatorio diario a la hora elegida y un recordatorio por la noche de una oración empezada hoy y sin terminar.",
-            "pt": "Nos ajustes você pode ativar um lembrete diário no horário escolhido e um lembrete à noite de uma oração iniciada hoje e não concluída.",
-            "nl": "In de instellingen zet je een dagelijkse herinnering op een gekozen tijd aan, en een avondherinnering voor een gebed dat vandaag begonnen maar niet afgemaakt is.",
-            "sv": "I inställningarna kan du slå på en daglig påminnelse vid vald tid och en kvällspåminnelse om en bön som påbörjats idag men inte avslutats.",
-            "hr": "U postavkama možeš uključiti dnevni podsjetnik u odabrano vrijeme i večernji podsjetnik za molitvu započetu danas, a nedovršenu.",
-            "tr": "Ayarlarda seçtiğin saatte günlük bir hatırlatma ve bugün başlanıp bitirilmeyen bir dua için akşam hatırlatması açabilirsin."
+            "pl": "W ustawieniach włączysz codzienne przypomnienie o wybranej godzinie oraz wieczorne przypomnienie o modlitwie rozpoczętej dziś i niedokończonej. Możesz też włączyć Anioł Pański w południe – od Wielkanocy do Zesłania Ducha Świętego przypomnienie nazywa się Królowo nieba.",
+            "en": "In settings you can turn on a daily reminder at a chosen time and an evening reminder about a prayer started today but not finished. You can also turn on the Angelus at noon – from Easter to Pentecost the reminder is for the Regina Caeli.",
+            "la": "In optionibus monitionem cotidianam hora electa et monitionem vespertinam de oratione hodie incepta nec perfecta accendere potes. Etiam Angelus Domini meridie accendere potes – a Paschate usque ad Pentecosten monitio est Regina Caeli.",
+            "de": "In den Einstellungen kannst du eine tägliche Erinnerung zur gewählten Uhrzeit einschalten und eine abendliche Erinnerung an ein heute begonnenes, nicht beendetes Gebet. Du kannst auch den Engel des Herrn am Mittag einschalten – von Ostern bis Pfingsten erinnert er an das Regina Caeli.",
+            "fr": "Dans les réglages, tu peux activer un rappel quotidien à l’heure choisie et un rappel le soir pour une prière commencée aujourd’hui mais non terminée. Tu peux aussi activer l’Angélus à midi – de Pâques à la Pentecôte, le rappel est pour le Regina Caeli.",
+            "it": "Nelle impostazioni puoi attivare un promemoria giornaliero all’ora scelta e un promemoria serale per una preghiera iniziata oggi e non finita. Puoi anche attivare l’Angelus a mezzogiorno – da Pasqua a Pentecoste il promemoria è per il Regina Caeli.",
+            "es": "En los ajustes puedes activar un recordatorio diario a la hora elegida y un recordatorio por la noche de una oración empezada hoy y sin terminar. También puedes activar el Ángelus al mediodía; de Pascua a Pentecostés el recordatorio es para el Regina Caeli.",
+            "pt": "Nos ajustes você pode ativar um lembrete diário no horário escolhido e um lembrete à noite de uma oração iniciada hoje e não concluída. Você também pode ativar o Ângelus ao meio-dia – da Páscoa a Pentecostes o lembrete é para o Regina Caeli.",
+            "nl": "In de instellingen zet je een dagelijkse herinnering op een gekozen tijd aan, en een avondherinnering voor een gebed dat vandaag begonnen maar niet afgemaakt is. Je kunt ook het Angelus om twaalf uur aanzetten – van Pasen tot Pinksteren is de herinnering voor het Regina Caeli.",
+            "sv": "I inställningarna kan du slå på en daglig påminnelse vid vald tid och en kvällspåminnelse om en bön som påbörjats idag men inte avslutats. Du kan också slå på Angelus vid middagstid – från påsk till pingst gäller påminnelsen Regina Caeli.",
+            "hr": "U postavkama možeš uključiti dnevni podsjetnik u odabrano vrijeme i večernji podsjetnik za molitvu započetu danas, a nedovršenu. Možeš uključiti i Anđeo Gospodnji u podne – od Uskrsa do Duhova podsjetnik je za Kraljice neba.",
+            "tr": "Ayarlarda seçtiğin saatte günlük bir hatırlatma ve bugün başlanıp bitirilmeyen bir dua için akşam hatırlatması açabilirsin. Öğle vakti Angelus duasını da açabilirsin – Paskalya’dan Pentekost’a kadar hatırlatıcı Regina Caeli içindir."
         ]
         t["guide_privacy_t"] = [
             "pl": "Twoje dane",
@@ -2009,18 +3597,18 @@ enum Extras {
             "tr": "Verilerin"
         ]
         t["guide_privacy_b"] = [
-            "pl": "Historia i ustawienia są zapisane tylko na tym telefonie. Aplikacja nie wymaga konta ani internetu. Usunięcie aplikacji usuwa też historię.",
-            "en": "Your history and settings are stored only on this phone. The app needs no account or internet. Deleting the app also deletes your history.",
-            "la": "Historia et optiones tantum in hoc telephono servantur. Applicatio nec rationem nec interretem requirit. Deleta applicatione historia quoque deletur.",
-            "de": "Verlauf und Einstellungen werden nur auf diesem Telefon gespeichert. Die App braucht kein Konto und kein Internet. Wenn du die App löschst, wird auch der Verlauf gelöscht.",
-            "fr": "L’historique et les réglages sont enregistrés uniquement sur ce téléphone. L’app ne demande ni compte ni internet. Supprimer l’app supprime aussi l’historique.",
-            "it": "Cronologia e impostazioni sono salvate solo su questo telefono. L’app non richiede account né internet. Eliminando l’app si cancella anche la cronologia.",
-            "es": "El historial y los ajustes se guardan solo en este teléfono. La app no necesita cuenta ni internet. Al borrar la app también se borra el historial.",
-            "pt": "O histórico e os ajustes ficam salvos só neste telefone. O app não precisa de conta nem de internet. Apagar o app também apaga o histórico.",
-            "nl": "Geschiedenis en instellingen worden alleen op deze telefoon bewaard. De app heeft geen account of internet nodig. Als je de app verwijdert, verdwijnt ook de geschiedenis.",
-            "sv": "Historik och inställningar sparas bara på den här telefonen. Appen behöver inget konto eller internet. Om du tar bort appen raderas även historiken.",
-            "hr": "Povijest i postavke spremaju se samo na ovom telefonu. Aplikacija ne traži račun ni internet. Brisanjem aplikacije briše se i povijest.",
-            "tr": "Geçmiş ve ayarlar yalnızca bu telefonda saklanır. Uygulama hesap ya da internet gerektirmez. Uygulamayı silmek geçmişi de siler."
+            "pl": "Historia i ustawienia są zapisane tylko na tym telefonie. Aplikacja nie wymaga konta ani internetu. Usunięcie aplikacji usuwa też historię. Wyjątek: gdy włączysz synchronizację z iCloud, kopia historii i intencji trafia do Twojego własnego iCloud.",
+            "en": "Your history and settings are stored only on this phone. The app needs no account or internet. Deleting the app also deletes your history. The exception: if you turn on iCloud sync, a copy of your history and intentions goes to your own iCloud.",
+            "la": "Historia et optiones tantum in hoc telephono servantur. Applicatio nec rationem nec interretem requirit. Deleta applicatione historia quoque deletur. Exceptio: si synchronizationem cum iCloud accendis, exemplar historiae et intentionum in tuum iCloud it.",
+            "de": "Verlauf und Einstellungen werden nur auf diesem Telefon gespeichert. Die App braucht kein Konto und kein Internet. Wenn du die App löschst, wird auch der Verlauf gelöscht. Ausnahme: Wenn du die iCloud-Synchronisierung einschaltest, geht eine Kopie von Verlauf und Anliegen in dein eigenes iCloud.",
+            "fr": "L’historique et les réglages sont enregistrés uniquement sur ce téléphone. L’app ne demande ni compte ni internet. Supprimer l’app supprime aussi l’historique. Exception : si tu actives la synchronisation iCloud, une copie de l’historique et des intentions va dans ton propre iCloud.",
+            "it": "Cronologia e impostazioni sono salvate solo su questo telefono. L’app non richiede account né internet. Eliminando l’app si cancella anche la cronologia. Eccezione: se attivi la sincronizzazione con iCloud, una copia di cronologia e intenzioni va nel tuo iCloud.",
+            "es": "El historial y los ajustes se guardan solo en este teléfono. La app no necesita cuenta ni internet. Al borrar la app también se borra el historial. Excepción: si activas la sincronización con iCloud, una copia del historial y las intenciones va a tu propio iCloud.",
+            "pt": "O histórico e os ajustes ficam salvos só neste telefone. O app não precisa de conta nem de internet. Apagar o app também apaga o histórico. Exceção: se você ativar a sincronização com o iCloud, uma cópia do histórico e das intenções vai para o seu próprio iCloud.",
+            "nl": "Geschiedenis en instellingen worden alleen op deze telefoon bewaard. De app heeft geen account of internet nodig. Als je de app verwijdert, verdwijnt ook de geschiedenis. Uitzondering: als je iCloud-synchronisatie aanzet, gaat een kopie van je geschiedenis en intenties naar je eigen iCloud.",
+            "sv": "Historik och inställningar sparas bara på den här telefonen. Appen behöver inget konto eller internet. Om du tar bort appen raderas även historiken. Undantag: om du slår på iCloud-synkning går en kopia av historiken och böneämnena till ditt eget iCloud.",
+            "hr": "Povijest i postavke spremaju se samo na ovom telefonu. Aplikacija ne traži račun ni internet. Brisanjem aplikacije briše se i povijest. Iznimka: ako uključiš sinkronizaciju s iCloudom, kopija povijesti i nakana ide u tvoj vlastiti iCloud.",
+            "tr": "Geçmiş ve ayarlar yalnızca bu telefonda saklanır. Uygulama hesap ya da internet gerektirmez. Uygulamayı silmek geçmişi de siler. İstisna: iCloud eşzamanlamayı açarsan geçmişinin ve niyetlerinin bir kopyası kendi iCloud’una gider."
         ]
 
         // Fruits of the mysteries – 12 languages

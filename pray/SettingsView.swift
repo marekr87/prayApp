@@ -2,6 +2,8 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(Localizer.self) private var loc
+    @Environment(AppState.self) private var app
+    @AppStorage(SyncKeys.enabled) private var iCloudSync = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
 
@@ -19,6 +21,8 @@ struct SettingsView: View {
     @AppStorage(ReminderKeys.dailyOn) private var dailyOn = false
     @AppStorage(ReminderKeys.dailyTime) private var dailyTime = ReminderKeys.defaultDailyTime
     @AppStorage(ReminderKeys.unfinishedOn) private var unfinishedOn = false
+    @AppStorage(ReminderKeys.angelusOn) private var angelusOn = false
+    @AppStorage(ReminderKeys.angelusTime) private var angelusTime = ReminderKeys.defaultAngelusTime
     @AppStorage(ReminderKeys.unfinishedTime) private var unfinishedTime = ReminderKeys.defaultUnfinishedTime
 
     @State private var permissionDenied = false
@@ -87,10 +91,17 @@ struct SettingsView: View {
                         DatePicker(loc.string("ui_time"), selection: timeBinding($unfinishedTime),
                                    displayedComponents: .hourAndMinute)
                     }
+
+                    Toggle(loc.string("ui_angelus_reminder"), isOn: $angelusOn)
+                    if angelusOn {
+                        DatePicker(loc.string("ui_time"), selection: timeBinding($angelusTime),
+                                   displayedComponents: .hourAndMinute)
+                    }
                 } header: {
                     Text(loc.string("ui_notifications"))
                 } footer: {
-                    Text(permissionDenied ? loc.string("ui_notifications_denied") : loc.string("ui_unfinished_hint"))
+                    Text(permissionDenied ? loc.string("ui_notifications_denied")
+                         : "\(loc.string("ui_unfinished_hint"))\n\(loc.string("ui_angelus_hint"))")
                 }
 
                 Section(loc.title("text_theme")) {
@@ -159,6 +170,19 @@ struct SettingsView: View {
                     if isOn { SoundPlayer.shared.play([.click, .decadeEnd]) }
                 }
 
+                // The prayer data on all the user's devices, through their own iCloud
+                Section {
+                    Toggle(isOn: Binding(
+                        get: { iCloudSync },
+                        set: { iCloudSync = $0; CloudSync.shared.setEnabled($0, app: app) }
+                    )) {
+                        Label(loc.string("ui_icloud_sync"), systemImage: "icloud")
+                    }
+                } footer: {
+                    Text(iCloudSync && !CloudSync.shared.isAvailable
+                         ? loc.string("ui_icloud_unavailable") : loc.string("ui_icloud_hint"))
+                }
+
                 Section {
                     Button(loc.string("ui_factory_reset"), role: .destructive) {
                         confirmFactoryReset = true
@@ -199,6 +223,10 @@ struct SettingsView: View {
             .onChange(of: unfinishedOn) { _, isOn in
                 updateReminders(enabling: isOn) { unfinishedOn = false }
             }
+            .onChange(of: angelusOn) { _, isOn in
+                updateReminders(enabling: isOn) { angelusOn = false }
+            }
+            .onChange(of: angelusTime) { Reminders.scheduleAngelus(loc) }
             .onChange(of: dailyTime) { Reminders.rescheduleAll(loc) }
             .onChange(of: unfinishedTime) { Reminders.rescheduleAll(loc) }
             // The icon may have changed while the app was away (e.g. leaving during the iOS alert)
@@ -330,7 +358,9 @@ enum FactorySettings {
         "haptics", "sounds",
         PrayerLiveActivity.enabledKey, PrayerLiveActivity.showsTextKey,
         ReminderKeys.dailyOn, ReminderKeys.dailyTime, ReminderKeys.unfinishedOn, ReminderKeys.unfinishedTime,
-        ReminderKeys.roseOn, ReminderKeys.roseTime, RosaryAdditions.modeKey,
+        ReminderKeys.roseOn, ReminderKeys.roseTime, ReminderKeys.angelusOn, ReminderKeys.angelusTime,
+        SyncKeys.enabled,
+        RosaryAdditions.modeKey,
         RosaryAdditions.formKey,
     ]
 
@@ -342,6 +372,7 @@ enum FactorySettings {
         PrayerLiveActivity.endAll()
         AppAppearance.system.apply()
         AppIconChoice.purple.apply()
+        CloudSync.shared.stop()
     }
 
     /// Removes the settings only – separate so the tests can check it on their own store

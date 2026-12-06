@@ -102,6 +102,10 @@ struct PrayerLogEntry: Codable, Identifiable, Hashable {
     var timeUnknown: Bool? = nil
     /// For the decade of the Living Rosary: which mystery it was (e.g. "sorrowful.3")
     var roseMystery: String? = nil
+    /// The intention the prayer was offered for – its id and its words at that time
+    /// (kept in the history even if the intention is later changed or deleted)
+    var intentionId: UUID? = nil
+    var intention: String? = nil
 
     /// A prayer started and finished on the same day – counts towards prayer days.
     /// Older entries without a start date are treated as counted.
@@ -183,8 +187,43 @@ final class AppState {
         didSet {
             guard roses != oldValue else { return }
             RoseMembership.saveAll(roses, to: defaults)
+            if !isMerging { defaults.set(Date.now, forKey: SyncKeys.rosesUpdated) }
             if roses.map(\.id) != oldValue.map(\.id) { refreshRoseSummaries() }
         }
+    }
+
+    /// The user's own prayer intentions, newest first
+    var intentions: [PrayerIntention] = [] {
+        didSet {
+            guard intentions != oldValue else { return }
+            PrayerIntention.saveAll(intentions, to: defaults)
+        }
+    }
+
+    func addIntention(_ text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        intentions.insert(PrayerIntention(text: trimmed), at: 0)
+    }
+
+    func updateIntention(_ id: UUID, _ change: (inout PrayerIntention) -> Void) {
+        guard let index = intentions.firstIndex(where: { $0.id == id }) else { return }
+        var intention = intentions[index]
+        change(&intention)
+        intention.modified = .now
+        intentions[index] = intention
+    }
+
+    /// Prayers already offered for the intention stay in the history with its words
+    func removeIntention(_ id: UUID) {
+        intentions.removeAll { $0.id == id }
+        IntentionChoice.forgetEverywhere(id)
+        remember(id, in: SyncKeys.removedIntentions)
+    }
+
+    /// How many prayers were offered for an intention
+    func prayerCount(for intentionId: UUID) -> Int {
+        log.reduce(0) { $0 + ($1.intentionId == intentionId ? 1 : 0) }
     }
 
     /// The counter and achievements of each rose, cached like the other statistics
@@ -242,6 +281,7 @@ final class AppState {
             log = []
         }
         roses = RoseMembership.loadAll(from: defaults)
+        intentions = PrayerIntention.loadAll(from: defaults)
         migrateSingleRose()
         // Property observers do not run in init
         refreshLogStatistics()
@@ -290,6 +330,21 @@ final class AppState {
         defaults.set(completedRosaries, forKey: "completedRosaries")
         record("\(RosaryAdditions.idPrefix)\(set.rawValue)", outsideApp: outsideApp)
         completion = PrayerCompletion(kind: .additions(set), date: .now)
+    }
+
+    /// A rosary prayed on the Apple Watch – counted and logged like one prayed in the app,
+    /// without the summary sheet (the user is on the watch). Each one is logged once.
+    func finishRosaryFromWatch(_ set: MysterySet, startedAt: Date?, finishedAt: Date) {
+        let sessionId = "rosary.\(set.rawValue)"
+        guard !log.contains(where: { $0.sessionId == sessionId && abs($0.date.timeIntervalSince(finishedAt)) < 1 }) else { return }
+        completedRosaries += 1
+        defaults.set(completedRosaries, forKey: "completedRosaries")
+        record(sessionId, at: finishedAt, startedAt: startedAt)
+    }
+
+    /// The Angelus or the Regina Caeli
+    func finishAngelus(_ sessionId: String, outsideApp: Bool = false) {
+        record(sessionId, outsideApp: outsideApp)
     }
 
     func finishChaplet(outsideApp: Bool = false) {
@@ -383,6 +438,8 @@ final class AppState {
         log.remove(at: index)
         adjustCounter(for: entry.sessionId, by: -1)
         saveLog()
+        // So that iCloud does not bring it back from another device
+        remember(entry.id, in: SyncKeys.removedLog)
     }
 
     private func adjustCounter(for sessionId: String, by delta: Int) {
@@ -400,13 +457,17 @@ final class AppState {
     }
 
     private func record(_ sessionId: String, outsideApp: Bool = false, at date: Date = .now,
-                        timeUnknown: Bool = false, roseMystery: String? = nil) {
+                        timeUnknown: Bool = false, roseMystery: String? = nil, startedAt knownStart: Date? = nil) {
         let before = unlockedIds
-        // A prayer marked as prayed elsewhere was prayed at that time, whenever it was opened in the app
-        let startedAt = outsideApp ? date : SessionProgress.startDate(sessionId)
+        // A prayer marked as prayed elsewhere was prayed at that time, whenever it was opened in the app;
+        // one prayed on the watch brings its own start
+        let startedAt = knownStart ?? (outsideApp ? date : SessionProgress.startDate(sessionId))
+        // The intention chosen while praying (if it still exists) goes with the prayer into the history
+        let intention = IntentionChoice.chosen(for: sessionId).flatMap { id in intentions.first { $0.id == id } }
+        IntentionChoice.clear(sessionId)
         log.append(PrayerLogEntry(date: date, sessionId: sessionId, startedAt: startedAt,
                                   outsideApp: outsideApp ? true : nil, timeUnknown: timeUnknown ? true : nil,
-                                  roseMystery: roseMystery))
+                                  roseMystery: roseMystery, intentionId: intention?.id, intention: intention?.text))
         // Appending recomputes the cached achievements
         let after = unlockedIds
         newlyUnlocked += Achievements.all.map(\.id).filter { after.contains($0) && !before.contains($0) }
@@ -426,6 +487,63 @@ final class AppState {
     private func savePompeian() {
         if let data = try? JSONEncoder().encode(pompeian) {
             defaults.set(data, forKey: "pompeian")
+        }
+        if !isMerging { defaults.set(Date.now, forKey: SyncKeys.pompeianUpdated) }
+    }
+
+    // MARK: iCloud
+
+    /// While data from another device is being merged – those changes keep their own dates
+    private var isMerging = false
+
+    private func remember(_ id: UUID, in key: String) {
+        var ids = Set(defaults.stringArray(forKey: key) ?? [])
+        ids.insert(id.uuidString)
+        defaults.set(Array(ids), forKey: key)
+    }
+
+    private func removedIds(_ key: String) -> Set<UUID> {
+        Set((defaults.stringArray(forKey: key) ?? []).compactMap(UUID.init(uuidString:)))
+    }
+
+    /// Everything that is synced between devices
+    var syncPayload: SyncPayload {
+        SyncPayload(
+            log: log, removedLog: removedIds(SyncKeys.removedLog),
+            intentions: intentions, removedIntentions: removedIds(SyncKeys.removedIntentions),
+            pompeian: pompeian, pompeianUpdated: defaults.object(forKey: SyncKeys.pompeianUpdated) as? Date,
+            roses: roses, rosesUpdated: defaults.object(forKey: SyncKeys.rosesUpdated) as? Date,
+            completedRosaries: completedRosaries, completedChaplets: completedChaplets)
+    }
+
+    /// Takes in the data of another device: prayers from both, deletions from both, and for the
+    /// novena and the roses the more recent change. Nothing is shown as newly unlocked.
+    func merge(_ remote: SyncPayload) {
+        isMerging = true
+        defer { isMerging = false }
+        let merged = SyncPayload.merge(local: syncPayload, remote: remote)
+
+        defaults.set(merged.removedLog.map(\.uuidString), forKey: SyncKeys.removedLog)
+        defaults.set(merged.removedIntentions.map(\.uuidString), forKey: SyncKeys.removedIntentions)
+        if merged.log != log {
+            log = merged.log
+            saveLog()
+        }
+        if merged.intentions != intentions { intentions = merged.intentions }
+        if merged.pompeian != pompeian {
+            pompeian = merged.pompeian
+            savePompeian()
+        }
+        if let date = merged.pompeianUpdated { defaults.set(date, forKey: SyncKeys.pompeianUpdated) }
+        if merged.roses != roses { roses = merged.roses }
+        if let date = merged.rosesUpdated { defaults.set(date, forKey: SyncKeys.rosesUpdated) }
+        if merged.completedRosaries != completedRosaries {
+            completedRosaries = merged.completedRosaries
+            defaults.set(completedRosaries, forKey: "completedRosaries")
+        }
+        if merged.completedChaplets != completedChaplets {
+            completedChaplets = merged.completedChaplets
+            defaults.set(completedChaplets, forKey: "completedChaplets")
         }
     }
 }

@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 
 @main
 struct PrayApp: App {
@@ -6,6 +7,11 @@ struct PrayApp: App {
     @State private var localizer = Localizer()
     @State private var appState = AppState()
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
+
+    init() {
+        // Taps on notifications (the Angelus opens its prayer)
+        UNUserNotificationCenter.current().delegate = NotificationOpener.shared
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -26,6 +32,14 @@ struct PrayApp: App {
             if phase == .active { PrayerLiveActivity.endIfNoPrayerOpen() }
             // Windows created later (e.g. after returning to the app) get the chosen appearance too
             if phase == .active { appearance.apply() }
+            // A new day (e.g. the streak) – the widget data is written again if anything changed
+            if phase == .active || phase == .background {
+                TodayWidgetData.update(app: appState, loc: localizer)
+            }
+            // Prayers from the other devices (iCloud, when turned on)
+            if phase == .active { CloudSync.shared.pull() }
+            // A new day – the watch gets the mysteries for the coming days
+            if phase == .active { WatchBridge.shared.update(loc: localizer) }
         }
     }
 }
@@ -35,6 +49,10 @@ struct RootView: View {
     @Environment(Localizer.self) private var loc
     @AppStorage("haptics") private var haptics = true
     @State private var path: [Route] = []
+    // The widget takes the look of the app
+    @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
+    @AppStorage(AppPalette.storageKey) private var palette: AppPalette = .color
+    @AppStorage(AppFont.storageKey) private var font: AppFont = .system
     /// Title screen on every app launch
     @State private var showTitle = true
     @State private var titleExitEdge: Edge = .top
@@ -70,6 +88,52 @@ struct RootView: View {
         .sensoryFeedback(trigger: showTitle) { _, isShowing in
             haptics && !isShowing ? SensoryFeedback.impact(weight: .medium) : nil
         }
+        // A tap on a widget opens the prayer it shows
+        .onOpenURL { url in open(url) }
+        // Siri and Shortcuts ask for screens the same way
+        .onChange(of: IntentNavigation.shared.pending, initial: true) { _, routes in
+            guard let routes else { return }
+            show(routes)
+            IntentNavigation.shared.pending = nil
+        }
+        // The widget shows the history, the novena and the mysteries in the app language
+        .task(id: widgetState) { TodayWidgetData.update(app: app, loc: loc) }
+        // iCloud: start once, then send every change of the prayer data
+        .task { CloudSync.shared.start(app) }
+        // Apple Watch: the mysteries for counting, and the rosaries prayed there into the history
+        .task {
+            WatchBridge.shared.start(app: app)
+            try? await Task.sleep(for: .seconds(1))
+            WatchBridge.shared.update(loc: loc)
+        }
+        .onChange(of: loc.language(for: .rosary)) { WatchBridge.shared.update(loc: loc) }
+        .onChange(of: loc.language) { WatchBridge.shared.update(loc: loc) }
+        .task(id: syncState) { CloudSync.shared.push() }
+    }
+
+    /// Everything the widget shows depends on; a change saves new data for it
+    private var widgetState: [String] {
+        [String(app.log.count), String(app.prayerDays), String(app.pompeian.day), app.pompeian.done.joined(),
+         loc.language.rawValue, loc.language(for: .rosary).rawValue,
+         appearance.rawValue, palette.rawValue, font.rawValue]
+    }
+
+    /// The prayer data that is synced through iCloud
+    private var syncState: [String] {
+        [String(app.log.count), String(app.log.last?.id.hashValue ?? 0), String(app.intentions.hashValue),
+         String(app.pompeian.day), app.pompeian.done.joined(), String(app.roses.count),
+         String(app.roses.map(\.id).hashValue), String(app.completedRosaries), String(app.completedChaplets)]
+    }
+
+    /// Opens the screens of a link, skipping the title screen
+    private func open(_ url: URL) {
+        guard let routes = DeepLink.routes(for: url) else { return }
+        show(routes)
+    }
+
+    private func show(_ routes: [Route]) {
+        showTitle = false
+        path = routes
     }
 
     /// The title screen slides away in the direction of the swipe.
@@ -185,6 +249,22 @@ struct RootView: View {
 
         case .achievements:
             AchievementsView()
+
+        case .intentions:
+            IntentionsView()
+
+        case .yearSummary:
+            YearSummaryView()
+
+        case .liturgy:
+            LiturgyView()
+
+        case .angelus:
+            let session = Sessions.angelus(loc: loc)
+            PrayerSessionView(session: session) { outsideApp in
+                app.finishAngelus(session.id, outsideApp: outsideApp)
+                path.removeAll()
+            }
 
         case .guide:
             GuideView()
