@@ -3,16 +3,25 @@ import SwiftUI
 @main
 struct PrayWatchApp: App {
     @State private var progress = PrayerProgress()
+    /// The lists opened from the menu (the parts of the rosary, the roses)
+    @State private var path: [String] = []
 
     var body: some Scene {
         WindowGroup {
-            NavigationStack {
+            NavigationStack(path: $path) {
                 if let id = progress.prayerId, let prayer = WatchSession.shared.snapshot?.prayer(id) {
                     PrayerView(prayer: prayer, progress: progress)
                 } else {
                     HomeView(progress: progress)
+                        .navigationDestination(for: String.self) { id in
+                            if let section = WatchSession.shared.snapshot?.sections.first(where: { $0.id == id }) {
+                                SectionView(section: section, progress: progress)
+                            }
+                        }
                 }
             }
+            // A prayer chosen in a list opens in place of the menu – the list closes
+            .onChange(of: progress.prayerId) { _, id in if id != nil { path.removeAll() } }
             .task { WatchSession.shared.start() }
         }
     }
@@ -36,7 +45,7 @@ struct HomeView: View {
                 if section.prayers.count == 1, let id = section.prayers.first {
                     Button { progress.begin(id) } label: { SectionRow(section: section) }
                 } else {
-                    NavigationLink { SectionView(section: section, progress: progress) } label: { SectionRow(section: section) }
+                    NavigationLink(value: section.id) { SectionRow(section: section) }
                 }
             }
             .navigationTitle("Pray")
