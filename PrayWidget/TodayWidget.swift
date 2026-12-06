@@ -169,20 +169,25 @@ private enum Links {
 struct TodayWidgetView: View {
     @Environment(\.widgetFamily) private var family
     @Environment(\.colorScheme) private var systemScheme
+    @Environment(\.widgetRenderingMode) private var renderingMode
     let entry: TodayEntry
 
     var body: some View {
         content
-            .modifier(WidgetLook(look: look, filtersColors: isHomeScreen))
+            .modifier(WidgetLook(look: look, filtersColors: usesAppColors))
             .containerBackground(for: .widget) {
-                background.modifier(WidgetLook(look: look, filtersColors: isHomeScreen))
+                background.modifier(WidgetLook(look: look, filtersColors: usesAppColors))
             }
             .widgetURL(Links.rosary(entry.day?.mysterySet))
-            // Light or dark as chosen in the app; the Lock Screen keeps the system look
-            .environment(\.colorScheme, isHomeScreen ? look.scheme : systemScheme)
+            // Light or dark as chosen in the app; the Lock Screen and the glass looks keep the system's
+            .environment(\.colorScheme, usesAppColors ? look.scheme : systemScheme)
     }
 
     private var isHomeScreen: Bool { family == .systemSmall || family == .systemMedium }
+
+    /// The app's colors only in full color. With the clear or tinted Home Screen (Liquid Glass) the system
+    /// draws the widget as glass in its own color, with the transparency the person sets.
+    private var usesAppColors: Bool { isHomeScreen && renderingMode == .fullColor }
 
     private var look: WidgetLook.Look {
         let snapshot = entry.snapshot
@@ -252,6 +257,8 @@ struct TodayWidgetView: View {
         Label("\(entry.streak)", systemImage: "flame.fill")
             .font(.subheadline.weight(.semibold).monospacedDigit())
             .foregroundStyle(entry.prayedToday ? Color.orange : Color.secondary)
+            // A prayer day today stands out in the glass looks too
+            .widgetAccentable(entry.prayedToday)
             .accessibilityLabel("\(entry.snapshot?.streakTitle ?? ""): \(entry.streak)")
     }
 
