@@ -248,6 +248,11 @@ final class WatchBridge: NSObject, WCSessionDelegate {
         session.activate()
     }
 
+    /// A prayer finished on the watch, sent at once while the phone was near
+    nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        self.session(session, didReceiveUserInfo: message)
+    }
+
     /// A prayer finished on the watch – into the history, as if prayed in the app
     nonisolated func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
         guard let id = userInfo[Self.finishedSessionKey] as? String,

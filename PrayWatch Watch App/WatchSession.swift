@@ -43,7 +43,13 @@ final class WatchSession: NSObject, WCSessionDelegate {
         guard WCSession.isSupported() else { return }
         var info: [String: Any] = ["finishedSession": sessionId, "finished": finishedAt]
         if let startedAt { info["started"] = startedAt }
-        WCSession.default.transferUserInfo(info)
+        let session = WCSession.default
+        // At once when the phone is near; the queue as well, in case the message does not arrive
+        // (the phone keeps each prayer once)
+        if session.isReachable {
+            session.sendMessage(info, replyHandler: nil, errorHandler: nil)
+        }
+        session.transferUserInfo(info)
     }
 
     private func take(_ context: [String: Any]) {
