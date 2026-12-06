@@ -56,6 +56,7 @@ import marekr.pray.PompeianProgress
 import marekr.pray.RosaryAdditions
 import marekr.pray.Routes
 import marekr.pray.SessionInfo
+import marekr.pray.YearSummary
 import marekr.pray.roseMysteryFullTitle
 import java.time.LocalDate
 
@@ -118,6 +119,7 @@ fun HomeScreen(loc: Localizer, app: AppState, onOpen: (String) -> Unit) {
 
             WeekStrip(loc, app) { onOpen(Routes.HISTORY) }
             LiturgyRow(loc) { onOpen(Routes.LITURGY) }
+            if (YearSummary.isSeason() && app.log.isNotEmpty()) YearSummaryRow(loc) { onOpen(Routes.YEAR_SUMMARY) }
             IntentionsRow(loc, app) { onOpen(Routes.INTENTIONS) }
             AchievementsRow(loc, app) { onOpen(Routes.ACHIEVEMENTS) }
         }

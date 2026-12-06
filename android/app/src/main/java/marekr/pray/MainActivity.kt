@@ -3,6 +3,7 @@ package marekr.pray
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import kotlinx.coroutines.flow.first
 import android.content.pm.PackageManager
 import android.graphics.Color as AndroidColor
 import android.os.Build
@@ -44,6 +45,7 @@ import marekr.pray.ui.HistoryScreen
 import marekr.pray.ui.HomeScreen
 import marekr.pray.ui.LiturgyScreen
 import marekr.pray.ui.IntentionsScreen
+import marekr.pray.ui.YearSummaryScreen
 import androidx.compose.ui.platform.LocalContext
 import marekr.pray.ui.MysteriesScreen
 import marekr.pray.ui.PompeianScreen
@@ -152,6 +154,7 @@ object Routes {
     const val ANGELUS = "angelus"
     const val LITURGY = "liturgy"
     const val INTENTIONS = "intentions"
+    const val YEAR_SUMMARY = "year"
 
     fun rosary(set: MysterySet) = "rosary/${set.rawValue}"
     fun additions(set: MysterySet) = "additions/${set.rawValue}"
@@ -184,6 +187,8 @@ private fun PrayNavigation(
     LaunchedEffect(pendingRoute) {
         val route = pendingRoute ?: return@LaunchedEffect
         showTitle = false
+        // On a cold start the home screen is put on the stack first, so Back leads there
+        nav.currentBackStackEntryFlow.first()
         nav.popBackStack(Routes.HOME, inclusive = false)
         nav.navigate(route)
         onRouteOpened()
@@ -195,7 +200,7 @@ private fun PrayNavigation(
             SettingsScreen(loc, settings, reminders, onGuide = { nav.navigate(Routes.GUIDE) }, onBack = { nav.popBackStack() })
         }
         composable(Routes.GUIDE) { GuideScreen(loc, onBack = { nav.popBackStack() }) }
-        composable(Routes.HISTORY) { HistoryScreen(loc, app, onBack = { nav.popBackStack() }) }
+        composable(Routes.HISTORY) { HistoryScreen(loc, app, onYearSummary = { nav.navigate(Routes.YEAR_SUMMARY) }, onBack = { nav.popBackStack() }) }
             composable(Routes.ACHIEVEMENTS) { AchievementsScreen(loc, app, onBack = { nav.popBackStack() }) }
         val roseActions = RoseActions(
             openRose = { nav.navigate(Routes.roseDetail(it)) },
@@ -268,6 +273,9 @@ private fun PrayNavigation(
                     app.finishAngelus(session.id, outsideApp)
                     nav.popBackStack()
                 }
+            }
+            composable(Routes.YEAR_SUMMARY) {
+                YearSummaryScreen(loc, app, onBack = { nav.popBackStack() })
             }
             composable(Routes.INTENTIONS) {
                 IntentionsScreen(loc, app, onBack = { nav.popBackStack() })

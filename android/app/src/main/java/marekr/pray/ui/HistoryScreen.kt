@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AddCircleOutline
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Share
@@ -74,7 +75,7 @@ private val LATIN_MONTHS = listOf("Ianuarius", "Februarius", "Martius", "Aprilis
 
 /** Calendar of finished prayers, with adding prayers prayed elsewhere */
 @Composable
-fun HistoryScreen(loc: Localizer, app: AppState, onBack: () -> Unit) {
+fun HistoryScreen(loc: Localizer, app: AppState, onYearSummary: () -> Unit, onBack: () -> Unit) {
     var month by remember { mutableStateOf(YearMonth.now()) }
     var selected by remember { mutableStateOf(LocalDate.now()) }
     /** Prayer chosen to be added to the selected day (waiting for confirmation) */
@@ -87,6 +88,10 @@ fun HistoryScreen(loc: Localizer, app: AppState, onBack: () -> Unit) {
         SessionInfo.ROSARY_TINT,
         onBack,
         actions = {
+            // The whole year in numbers
+            IconButton(onClick = onYearSummary) {
+                Icon(Icons.Filled.BarChart, contentDescription = loc.string("ui_year_summary"))
+            }
             IconButton(onClick = { share(context, statsText(loc, app)) }) {
                 Icon(Icons.Filled.Share, contentDescription = loc.string("ui_share"))
             }
