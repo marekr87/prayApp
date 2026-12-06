@@ -165,7 +165,8 @@ struct PrayerView: View {
                 ScrollView {
                     StepContent(step: step, prayer: prayer, text: snapshot?.texts[safe: step.text] ?? "", tint: tint,
                                 position: "\(progress.step + 1) / \(prayer.steps.count)",
-                                textScale: snapshot?.textScale ?? 1, bold: snapshot?.boldText ?? false)
+                                // A small screen: at most half as large again as the system text
+                                textScale: min(snapshot?.textScale ?? 1, 1.5), bold: snapshot?.boldText ?? false)
                         .contentShape(.rect)
                         .onTapGesture { withAnimation(.snappy) { progress.advance(in: prayer) } }
                 }
@@ -257,7 +258,7 @@ struct StepContent: View {
             }
 
             Text(step.title)
-                .font(.system(size: titleSize * (step.isAnnouncement ? 1.15 : 1) * min(textScale, 1.6), weight: .bold))
+                .font(.system(size: titleSize * (step.isAnnouncement ? 1.15 : 1) * min(textScale, 1.25), weight: .bold))
                 .multilineTextAlignment(.center)
 
             if let fruit = step.fruit {
