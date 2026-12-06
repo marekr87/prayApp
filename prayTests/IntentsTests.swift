@@ -24,7 +24,7 @@ struct IntentsTests {
     /// Opening intents ask RootView for their screens
     @Test func intentsRequestScreens() async throws {
         let navigation = IntentNavigation.shared
-        var rosary = StartRosaryIntent()
+        let rosary = StartRosaryIntent()
         rosary.mysteries = .glorious
         _ = try await rosary.perform()
         #expect(navigation.pending == [.rosaryMysteries, .rosary(.glorious)])

@@ -30,7 +30,7 @@ enum Reminders {
     private static let scheduledRoseIdsKey = "scheduledRoseNotifications"
     private static let angelusId = "angelus"
     /// The Angelus reminders are planned day by day, because the name changes in the Easter season
-    static let angelusDaysAhead = 21
+    nonisolated static let angelusDaysAhead = 21
 
     private static var center: UNUserNotificationCenter { .current() }
     private static var defaults: UserDefaults { AppDefaults.store }

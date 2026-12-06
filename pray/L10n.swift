@@ -2340,6 +2340,90 @@ enum Extras {
             "hr": "Imaš iPhone i iPad? Uključi „Sinkronizacija s iCloudom” u postavkama na oba – povijest molitava, nakane, Pompejska devetnica i ruže bit će posvuda iste. Podaci idu samo u tvoj iCloud, a ne autoru aplikacije. Bez toga sve ostaje na ovom uređaju.",
             "tr": "iPhone ve iPad’in mi var? İkisinde de ayarlardan “iCloud ile eşzamanla”yı aç – dua geçmişin, niyetlerin, Pompey novenası ve güller her yerde aynı olur. Veriler yalnızca kendi iCloud’una gider, uygulamanın yapımcısına değil. Açmazsan her şey bu aygıtta kalır."
         ]
+        t["ui_read_aloud"] = [
+            "pl": "Czytaj na głos",
+            "en": "Read aloud",
+            "la": "Lege voce",
+            "de": "Vorlesen",
+            "fr": "Lire à voix haute",
+            "it": "Leggi ad alta voce",
+            "es": "Leer en voz alta",
+            "pt": "Ler em voz alta",
+            "nl": "Voorlezen",
+            "sv": "Läs upp",
+            "hr": "Čitaj naglas",
+            "tr": "Sesli oku"
+        ]
+        t["ui_stop_reading"] = [
+            "pl": "Zatrzymaj czytanie",
+            "en": "Stop reading",
+            "la": "Desine legere",
+            "de": "Vorlesen beenden",
+            "fr": "Arrêter la lecture",
+            "it": "Interrompi la lettura",
+            "es": "Detener la lectura",
+            "pt": "Parar a leitura",
+            "nl": "Stoppen met voorlezen",
+            "sv": "Sluta läsa upp",
+            "hr": "Zaustavi čitanje",
+            "tr": "Okumayı durdur"
+        ]
+        t["ui_no_voice_title"] = [
+            "pl": "Brak głosu",
+            "en": "No voice",
+            "la": "Nulla vox",
+            "de": "Keine Stimme",
+            "fr": "Aucune voix",
+            "it": "Nessuna voce",
+            "es": "Sin voz",
+            "pt": "Sem voz",
+            "nl": "Geen stem",
+            "sv": "Ingen röst",
+            "hr": "Nema glasa",
+            "tr": "Ses yok"
+        ]
+        t["ui_no_voice_message"] = [
+            "pl": "iPhone nie ma głosu w języku tej modlitwy (np. po łacinie nie ma żadnego). Głosy pobierzesz w Ustawieniach: Dostępność → Treść mówiona → Głosy.",
+            "en": "Your iPhone has no voice in the language of this prayer (Latin has none at all). You can download voices in Settings: Accessibility → Spoken Content → Voices.",
+            "la": "iPhone vocem in lingua huius orationis non habet (Latina nullam habet). Voces in optionibus deponere potes: Accessibility → Spoken Content → Voices.",
+            "de": "Dein iPhone hat keine Stimme in der Sprache dieses Gebets (für Latein gibt es keine). Stimmen lädst du in den Einstellungen: Bedienungshilfen → Gesprochene Inhalte → Stimmen.",
+            "fr": "Ton iPhone n’a pas de voix dans la langue de cette prière (le latin n’en a aucune). Télécharge des voix dans Réglages : Accessibilité → Contenu énoncé → Voix.",
+            "it": "L’iPhone non ha una voce nella lingua di questa preghiera (per il latino non ce n’è). Scarica le voci in Impostazioni: Accessibilità → Contenuto letto → Voci.",
+            "es": "Tu iPhone no tiene voz en el idioma de esta oración (el latín no tiene ninguna). Descarga voces en Ajustes: Accesibilidad → Contenido leído → Voces.",
+            "pt": "Seu iPhone não tem voz no idioma desta oração (o latim não tem nenhuma). Baixe vozes em Ajustes: Acessibilidade → Conteúdo Falado → Vozes.",
+            "nl": "Je iPhone heeft geen stem in de taal van dit gebed (Latijn heeft er geen). Download stemmen via Instellingen: Toegankelijkheid → Gesproken materiaal → Stemmen.",
+            "sv": "Din iPhone har ingen röst på bönens språk (latin har ingen alls). Hämta röster i Inställningar: Hjälpmedel → Uppläst innehåll → Röster.",
+            "hr": "iPhone nema glas na jeziku ove molitve (latinski nema nijedan). Glasove preuzmi u Postavkama: Pristupačnost → Izgovoreni sadržaj → Glasovi.",
+            "tr": "iPhone’unda bu duanın dilinde ses yok (Latince için hiç yok). Sesleri Ayarlar’dan indirebilirsin: Erişilebilirlik → Sesli İçerik → Sesler."
+        ]
+        t["guide_voice_t"] = [
+            "pl": "Modlitwa na głos",
+            "en": "Prayer read aloud",
+            "la": "Oratio voce lecta",
+            "de": "Gebet vorlesen",
+            "fr": "Prière à voix haute",
+            "it": "Preghiera ad alta voce",
+            "es": "Oración en voz alta",
+            "pt": "Oração em voz alta",
+            "nl": "Gebed voorlezen",
+            "sv": "Bön som läses upp",
+            "hr": "Molitva naglas",
+            "tr": "Sesli dua"
+        ]
+        t["guide_voice_b"] = [
+            "pl": "W trakcie modlitwy stuknij głośnik u góry ekranu: telefon czyta modlitwę głosem systemowym, a po każdej sama przechodzi do następnej – możesz modlić się bez patrzenia, np. w drodze. Ponowne stuknięcie zatrzymuje czytanie. Głos działa bez internetu; łacina nie ma głosu w iPhonie.",
+            "en": "While praying, tap the speaker at the top of the screen: your phone reads the prayer with a system voice and moves on to the next one by itself – you can pray without looking, e.g. on the way. Tap again to stop. The voice works without the internet; there is no Latin voice on iPhone.",
+            "la": "Inter orandum altoloquens in summa pagina tange: telephonum orationem voce systematis legit et ipsum ad sequentem transit – sine aspectu orare potes. Iterum tange ut desinat. Vox sine interreti operatur; Latina vocem in iPhone non habet.",
+            "de": "Tippe beim Beten oben auf den Lautsprecher: Das Telefon liest das Gebet mit einer Systemstimme vor und geht von selbst zum nächsten – du kannst ohne hinzusehen beten, z. B. unterwegs. Erneut tippen beendet das Vorlesen. Die Stimme funktioniert ohne Internet; für Latein gibt es auf dem iPhone keine Stimme.",
+            "fr": "Pendant la prière, touche le haut-parleur en haut de l’écran : le téléphone lit la prière avec une voix du système et passe seul à la suivante – tu peux prier sans regarder, p. ex. en chemin. Touche à nouveau pour arrêter. La voix fonctionne sans internet ; il n’y a pas de voix latine sur iPhone.",
+            "it": "Mentre preghi tocca l’altoparlante in alto: il telefono legge la preghiera con una voce di sistema e passa da solo alla successiva – puoi pregare senza guardare, ad es. in cammino. Tocca di nuovo per fermare. La voce funziona senza internet; per il latino non c’è voce sull’iPhone.",
+            "es": "Mientras rezas, toca el altavoz arriba: el teléfono lee la oración con una voz del sistema y pasa sola a la siguiente; puedes rezar sin mirar, p. ej. de camino. Toca otra vez para detener. La voz funciona sin internet; no hay voz en latín en el iPhone.",
+            "pt": "Enquanto reza, toque no alto-falante no topo da tela: o telefone lê a oração com uma voz do sistema e passa sozinho para a próxima – você pode rezar sem olhar, por ex. no caminho. Toque de novo para parar. A voz funciona sem internet; não há voz em latim no iPhone.",
+            "nl": "Tik tijdens het bidden bovenaan op de luidspreker: je telefoon leest het gebed voor met een systeemstem en gaat zelf door naar het volgende – je kunt bidden zonder te kijken, bijv. onderweg. Tik nogmaals om te stoppen. De stem werkt zonder internet; voor Latijn is er geen stem op de iPhone.",
+            "sv": "Tryck på högtalaren högst upp medan du ber: telefonen läser bönen med en systemröst och går själv vidare till nästa – du kan be utan att titta, t.ex. på väg. Tryck igen för att sluta. Rösten fungerar utan internet; det finns ingen latinsk röst på iPhone.",
+            "hr": "Tijekom molitve dodirni zvučnik na vrhu zaslona: telefon čita molitvu glasom sustava i sam prelazi na sljedeću – možeš moliti bez gledanja, npr. na putu. Ponovni dodir zaustavlja čitanje. Glas radi bez interneta; latinski nema glas na iPhoneu.",
+            "tr": "Dua ederken ekranın üstündeki hoparlöre dokun: telefon duayı sistem sesiyle okur ve kendiliğinden sonrakine geçer – bakmadan dua edebilirsin, ör. yolda. Durdurmak için yeniden dokun. Ses internetsiz çalışır; iPhone’da Latince ses yoktur."
+        ]
         t["guide_widget_t"] = ["pl": "Widżet", "en": "Widget", "la": "Instrumentum", "de": "Widget", "fr": "Widget", "it": "Widget",
                                "es": "Widget", "pt": "Widget", "nl": "Widget", "sv": "Widget", "hr": "Widget", "tr": "Widget"]
         t["guide_widget_b"] = [

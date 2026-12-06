@@ -23,6 +23,7 @@ struct GuideView: View {
         ("widget", "square.grid.2x2.fill"),
         ("siri", "mic.fill"),
         ("sounds", "speaker.wave.2.fill"),
+        ("voice", "waveform"),
         ("lockscreen", "lock.iphone"),
         ("notifications", "bell.fill"),
         ("icloud", "icloud.fill"),

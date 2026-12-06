@@ -33,6 +33,39 @@ struct PrayerSessionView: View {
 
     /// The intention this prayer is offered for (kept until the prayer is finished)
     @State private var intentionId: UUID?
+    /// Reading aloud: each step is read and the prayer moves on by itself
+    @State private var readingAloud = false
+    @State private var showNoVoice = false
+
+    private var language: AppLanguage { loc.language(for: session.domain) }
+
+    /// What is read for a step: for the announcement of a mystery its name and the meditation,
+    /// otherwise the prayer itself (with the addition in the rosary with additions)
+    private var spokenText: String {
+        let body = loc.stepBody(step, in: session)
+        return step.isAnnouncement ? "\(content(step.titleKey)). \(body)" : body
+    }
+
+    private func toggleReading() {
+        guard PrayerReader.voice(for: language) != nil else {
+            showNoVoice = true
+            return
+        }
+        readingAloud.toggle()
+        if readingAloud { readCurrentStep() } else { PrayerReader.shared.stop() }
+    }
+
+    private func readCurrentStep() {
+        PrayerReader.shared.read(spokenText, in: language) {
+            guard readingAloud else { return }
+            if isLast {
+                // The prayer is finished by the user, as always
+                readingAloud = false
+            } else {
+                withAnimation(.smooth) { index += 1 }
+            }
+        }
+    }
 
     private var intentionText: String? {
         intentionId.flatMap { id in app.intentions.first { $0.id == id }?.text }
@@ -98,6 +131,13 @@ struct PrayerSessionView: View {
                 IntentionMenu(sessionId: session.id, chosen: $intentionId)
             }
             ToolbarItem(placement: .topBarTrailing) {
+                Button(action: toggleReading) {
+                    Image(systemName: readingAloud ? "speaker.wave.2.fill" : "speaker.wave.2")
+                        .symbolEffect(.variableColor.iterative, isActive: readingAloud)
+                }
+                .accessibilityLabel(loc.string(readingAloud ? "ui_stop_reading" : "ui_read_aloud"))
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     withAnimation(.smooth) { index = 0 }
                 } label: {
@@ -139,6 +179,13 @@ struct PrayerSessionView: View {
             let seed = RosaryAdditions.seed(for: session.id)
             if runSeed != seed { runSeed = seed }
             PrayerLiveActivity.update(session: session, index: newValue, loc: loc)
+            // Reading aloud follows the card – also when the user moves on by hand
+            if readingAloud { readCurrentStep() }
+        }
+        .alert(loc.string("ui_no_voice_title"), isPresented: $showNoVoice) {
+            Button(loc.string("ui_done"), role: .cancel) {}
+        } message: {
+            Text(loc.string("ui_no_voice_message"))
         }
         // Steps changed with the Lock Screen buttons
         .task {
@@ -149,6 +196,11 @@ struct PrayerSessionView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { syncWithSavedProgress() }
+            // Reading aloud is for the open prayer only
+            if phase == .background, readingAloud {
+                readingAloud = false
+                PrayerReader.shared.stop()
+            }
             // The reminder about an unfinished prayer matters only once the prayer is left,
             // so it is scheduled then – not on every step while moving between cards
             if phase == .background { Reminders.refreshUnfinished(loc) }
@@ -173,6 +225,8 @@ struct PrayerSessionView: View {
             PrayerLiveActivity.start(session: session, index: index, loc: loc)
         }
         .onDisappear {
+            readingAloud = false
+            PrayerReader.shared.stop()
             UIApplication.shared.isIdleTimerDisabled = false
             PrayerLiveActivity.prayerClosed(sessionId: session.id)
             Reminders.refreshUnfinished(loc)
