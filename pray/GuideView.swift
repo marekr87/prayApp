@@ -22,6 +22,7 @@ struct GuideView: View {
         ("intentions", "heart.fill"),
         ("widget", "square.grid.2x2.fill"),
         ("siri", "mic.fill"),
+        ("watch", "applewatch"),
         ("sounds", "speaker.wave.2.fill"),
         ("voice", "waveform"),
         ("lockscreen", "lock.iphone"),

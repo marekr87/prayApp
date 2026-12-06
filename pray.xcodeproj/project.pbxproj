@@ -10,6 +10,7 @@
 		EA0D3EBB308E342F000DB9F4 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EA0D3EBA308E342F000DB9F4 /* WidgetKit.framework */; };
 		EA0D3EBD308E342F000DB9F4 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EA0D3EBC308E342F000DB9F4 /* SwiftUI.framework */; };
 		EA0D3EC8308E342F000DB9F4 /* PrayWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = EA0D3EB8308E342F000DB9F4 /* PrayWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		EAD376C330C554B90044839A /* PrayWatch Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = EAD376B930C554B90044839A /* PrayWatch Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -27,6 +28,13 @@
 			remoteGlobalIDString = A10000000000000000000006;
 			remoteInfo = pray;
 		};
+		EAD376C130C554B90044839A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000000000000000000010 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EAD376B830C554B90044839A;
+			remoteInfo = "PrayWatch Watch App";
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -41,6 +49,17 @@
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EAD376C430C554B90044839A /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				EAD376C330C554B90044839A /* PrayWatch Watch App.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -49,6 +68,7 @@
 		EA0D3EBA308E342F000DB9F4 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = /System/Library/Frameworks/WidgetKit.framework; sourceTree = "<absolute>"; };
 		EA0D3EBC308E342F000DB9F4 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = /System/Library/Frameworks/SwiftUI.framework; sourceTree = "<absolute>"; };
 		EACAF288308BC7BF00E93822 /* prayTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = prayTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		EAD376B930C554B90044839A /* PrayWatch Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "PrayWatch Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		EAE47FF13095244E00F31782 /* prayUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = prayUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		EAEC7CE430C44CCB00C703D3 /* PrayWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PrayWidgetExtension.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -82,6 +102,11 @@
 			path = prayTests;
 			sourceTree = "<group>";
 		};
+		EAD376BA30C554B90044839A /* PrayWatch Watch App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = "PrayWatch Watch App";
+			sourceTree = "<group>";
+		};
 		EAE47FF23095244E00F31782 /* prayUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = prayUITests;
@@ -113,6 +138,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EAD376B630C554B90044839A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		EAE47FEE3095244E00F31782 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -131,6 +163,7 @@
 				EACAF289308BC7BF00E93822 /* prayTests */,
 				EA0D3EBE308E342F000DB9F4 /* PrayWidget */,
 				EAE47FF23095244E00F31782 /* prayUITests */,
+				EAD376BA30C554B90044839A /* PrayWatch Watch App */,
 				EA0D3EB9308E342F000DB9F4 /* Frameworks */,
 				A10000000000000000000005 /* Products */,
 			);
@@ -143,6 +176,7 @@
 				EACAF288308BC7BF00E93822 /* prayTests.xctest */,
 				EA0D3EB8308E342F000DB9F4 /* PrayWidgetExtension.appex */,
 				EAE47FF13095244E00F31782 /* prayUITests.xctest */,
+				EAD376B930C554B90044839A /* PrayWatch Watch App.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -167,11 +201,13 @@
 				A10000000000000000000003 /* Frameworks */,
 				A10000000000000000000009 /* Resources */,
 				EA0D3EC9308E342F000DB9F4 /* Embed Foundation Extensions */,
+				EAD376C430C554B90044839A /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				EA0D3EC7308E342F000DB9F4 /* PBXTargetDependency */,
+				EAD376C230C554B90044839A /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A10000000000000000000002 /* pray */,
@@ -226,6 +262,28 @@
 			productReference = EACAF288308BC7BF00E93822 /* prayTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		EAD376B830C554B90044839A /* PrayWatch Watch App */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EAD376C730C554B90044839A /* Build configuration list for PBXNativeTarget "PrayWatch Watch App" */;
+			buildPhases = (
+				EAD376B530C554B90044839A /* Sources */,
+				EAD376B630C554B90044839A /* Frameworks */,
+				EAD376B730C554B90044839A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				EAD376BA30C554B90044839A /* PrayWatch Watch App */,
+			);
+			name = "PrayWatch Watch App";
+			packageProductDependencies = (
+			);
+			productName = "PrayWatch Watch App";
+			productReference = EAD376B930C554B90044839A /* PrayWatch Watch App.app */;
+			productType = "com.apple.product-type.application";
+		};
 		EAE47FF03095244E00F31782 /* prayUITests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = EAE47FF73095244E00F31782 /* Build configuration list for PBXNativeTarget "prayUITests" */;
@@ -255,7 +313,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2710;
+				LastSwiftUpdateCheck = 2720;
 				LastUpgradeCheck = 2720;
 				TargetAttributes = {
 					A10000000000000000000006 = {
@@ -267,6 +325,9 @@
 					EACAF287308BC7BF00E93822 = {
 						CreatedOnToolsVersion = 27.1;
 						TestTargetID = A10000000000000000000006;
+					};
+					EAD376B830C554B90044839A = {
+						CreatedOnToolsVersion = 27.2;
 					};
 					EAE47FF03095244E00F31782 = {
 						CreatedOnToolsVersion = 27.1;
@@ -301,6 +362,7 @@
 				EACAF287308BC7BF00E93822 /* prayTests */,
 				EA0D3EB7308E342F000DB9F4 /* PrayWidgetExtension */,
 				EAE47FF03095244E00F31782 /* prayUITests */,
+				EAD376B830C554B90044839A /* PrayWatch Watch App */,
 			);
 		};
 /* End PBXProject section */
@@ -321,6 +383,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		EACAF286308BC7BF00E93822 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EAD376B730C554B90044839A /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -358,6 +427,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EAD376B530C554B90044839A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		EAE47FED3095244E00F31782 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -377,6 +453,11 @@
 			isa = PBXTargetDependency;
 			target = A10000000000000000000006 /* pray */;
 			targetProxy = EACAF295308BCA7700E93822 /* PBXContainerItemProxy */;
+		};
+		EAD376C230C554B90044839A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EAD376B830C554B90044839A /* PrayWatch Watch App */;
+			targetProxy = EAD376C130C554B90044839A /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -732,6 +813,96 @@
 			};
 			name = Release;
 		};
+		EAD376C530C554B90044839A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 5;
+				ENABLE_PREVIEWS = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Pray;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = marekr.pray;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.2;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = marekr.pray.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		EAD376C630C554B90044839A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 5;
+				ENABLE_PREVIEWS = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Pray;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = marekr.pray;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.2;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = marekr.pray.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
 		EAE47FF53095244E00F31782 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -839,6 +1010,15 @@
 			buildConfigurations = (
 				EACAF28D308BC7BF00E93822 /* Debug */,
 				EACAF28E308BC7BF00E93822 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EAD376C730C554B90044839A /* Build configuration list for PBXNativeTarget "PrayWatch Watch App" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EAD376C530C554B90044839A /* Debug */,
+				EAD376C630C554B90044839A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

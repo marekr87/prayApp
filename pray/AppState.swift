@@ -332,6 +332,16 @@ final class AppState {
         completion = PrayerCompletion(kind: .additions(set), date: .now)
     }
 
+    /// A rosary prayed on the Apple Watch – counted and logged like one prayed in the app,
+    /// without the summary sheet (the user is on the watch). Each one is logged once.
+    func finishRosaryFromWatch(_ set: MysterySet, startedAt: Date?, finishedAt: Date) {
+        let sessionId = "rosary.\(set.rawValue)"
+        guard !log.contains(where: { $0.sessionId == sessionId && abs($0.date.timeIntervalSince(finishedAt)) < 1 }) else { return }
+        completedRosaries += 1
+        defaults.set(completedRosaries, forKey: "completedRosaries")
+        record(sessionId, at: finishedAt, startedAt: startedAt)
+    }
+
     func finishChaplet(outsideApp: Bool = false) {
         completedChaplets += 1
         defaults.set(completedChaplets, forKey: "completedChaplets")
@@ -442,10 +452,11 @@ final class AppState {
     }
 
     private func record(_ sessionId: String, outsideApp: Bool = false, at date: Date = .now,
-                        timeUnknown: Bool = false, roseMystery: String? = nil) {
+                        timeUnknown: Bool = false, roseMystery: String? = nil, startedAt knownStart: Date? = nil) {
         let before = unlockedIds
-        // A prayer marked as prayed elsewhere was prayed at that time, whenever it was opened in the app
-        let startedAt = outsideApp ? date : SessionProgress.startDate(sessionId)
+        // A prayer marked as prayed elsewhere was prayed at that time, whenever it was opened in the app;
+        // one prayed on the watch brings its own start
+        let startedAt = knownStart ?? (outsideApp ? date : SessionProgress.startDate(sessionId))
         // The intention chosen while praying (if it still exists) goes with the prayer into the history
         let intention = IntentionChoice.chosen(for: sessionId).flatMap { id in intentions.first { $0.id == id } }
         IntentionChoice.clear(sessionId)

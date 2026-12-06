@@ -32,6 +32,8 @@ struct PrayApp: App {
             }
             // Prayers from the other devices (iCloud, when turned on)
             if phase == .active { CloudSync.shared.pull() }
+            // A new day – the watch gets the mysteries for the coming days
+            if phase == .active { WatchBridge.shared.update(loc: localizer) }
         }
     }
 }
@@ -92,6 +94,14 @@ struct RootView: View {
         .task(id: widgetState) { TodayWidgetData.update(app: app, loc: loc) }
         // iCloud: start once, then send every change of the prayer data
         .task { CloudSync.shared.start(app) }
+        // Apple Watch: the mysteries for counting, and the rosaries prayed there into the history
+        .task {
+            WatchBridge.shared.start(app: app)
+            try? await Task.sleep(for: .seconds(1))
+            WatchBridge.shared.update(loc: loc)
+        }
+        .onChange(of: loc.language(for: .rosary)) { WatchBridge.shared.update(loc: loc) }
+        .onChange(of: loc.language) { WatchBridge.shared.update(loc: loc) }
         .task(id: syncState) { CloudSync.shared.push() }
     }
 

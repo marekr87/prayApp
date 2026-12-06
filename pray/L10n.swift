@@ -2424,6 +2424,34 @@ enum Extras {
             "hr": "Tijekom molitve dodirni zvučnik na vrhu zaslona: telefon čita molitvu glasom sustava i sam prelazi na sljedeću – možeš moliti bez gledanja, npr. na putu. Ponovni dodir zaustavlja čitanje. Glas radi bez interneta; latinski nema glas na iPhoneu.",
             "tr": "Dua ederken ekranın üstündeki hoparlöre dokun: telefon duayı sistem sesiyle okur ve kendiliğinden sonrakine geçer – bakmadan dua edebilirsin, ör. yolda. Durdurmak için yeniden dokun. Ses internetsiz çalışır; iPhone’da Latince ses yoktur."
         ]
+        t["guide_watch_t"] = [
+            "pl": "Apple Watch",
+            "en": "Apple Watch",
+            "la": "Apple Watch",
+            "de": "Apple Watch",
+            "fr": "Apple Watch",
+            "it": "Apple Watch",
+            "es": "Apple Watch",
+            "pt": "Apple Watch",
+            "nl": "Apple Watch",
+            "sv": "Apple Watch",
+            "hr": "Apple Watch",
+            "tr": "Apple Watch"
+        ]
+        t["guide_watch_b"] = [
+            "pl": "Na zegarku Apple Watch wybierz tajemnice (dzisiejsze są pierwsze) i licz paciorki stuknięciem w ekran albo obrotem koronki – zegarek delikatnie wibruje przy każdym paciorku, a mocniej na koniec dziesiątki. Nazwy tajemnic zegarek dostaje z iPhone’a, a odmówiony różaniec trafia do historii na iPhonie.",
+            "en": "On Apple Watch, choose the mysteries (today’s come first) and count the beads by tapping the screen or turning the Digital Crown – the watch taps gently at each bead and more strongly at the end of a decade. The watch gets the names of the mysteries from your iPhone, and a finished rosary goes into the history on your iPhone.",
+            "la": "In Apple Watch mysteria elige (hodierna prima sunt) et grana tactu paginae vel conversione coronae numera – horologium leniter ad singula grana vibrat, fortius in fine decadis. Nomina mysteriorum ab iPhone accipit, et rosarium perfectum in historiam iPhone transit.",
+            "de": "Wähle auf der Apple Watch die Geheimnisse (die heutigen zuerst) und zähle die Perlen durch Tippen oder Drehen der Digital Crown – die Uhr tippt bei jeder Perle sanft und am Ende eines Gesätzes stärker. Die Namen der Geheimnisse kommen vom iPhone, und ein beendeter Rosenkranz landet im Verlauf auf dem iPhone.",
+            "fr": "Sur l’Apple Watch, choisis les mystères (ceux du jour en premier) et compte les grains en touchant l’écran ou en tournant la Digital Crown – la montre tapote doucement à chaque grain et plus fort à la fin d’une dizaine. Les noms des mystères viennent de l’iPhone, et un rosaire terminé va dans l’historique de l’iPhone.",
+            "it": "Su Apple Watch scegli i misteri (quelli di oggi per primi) e conta i grani toccando lo schermo o ruotando la Digital Crown – l’orologio vibra leggermente a ogni grano e più forte alla fine di una decina. I nomi dei misteri arrivano dall’iPhone, e il rosario finito va nella cronologia dell’iPhone.",
+            "es": "En el Apple Watch elige los misterios (los de hoy primero) y cuenta las cuentas tocando la pantalla o girando la Digital Crown: el reloj vibra suavemente en cada cuenta y más fuerte al terminar una decena. Los nombres de los misterios llegan del iPhone, y el rosario terminado pasa al historial del iPhone.",
+            "pt": "No Apple Watch, escolha os mistérios (os de hoje primeiro) e conte as contas tocando na tela ou girando a Digital Crown – o relógio vibra levemente a cada conta e mais forte no fim de uma dezena. Os nomes dos mistérios vêm do iPhone, e o rosário terminado vai para o histórico do iPhone.",
+            "nl": "Kies op de Apple Watch de geheimen (die van vandaag eerst) en tel de kralen door op het scherm te tikken of de Digital Crown te draaien – het horloge tikt zacht bij elke kraal en sterker aan het eind van een tientje. De namen van de geheimen komen van je iPhone, en een voltooide rozenkrans komt in de geschiedenis op je iPhone.",
+            "sv": "Välj mysterierna på Apple Watch (dagens först) och räkna pärlorna genom att trycka på skärmen eller vrida på Digital Crown – klockan knackar lätt vid varje pärla och kraftigare i slutet av en dekad. Mysteriernas namn kommer från iPhone, och en avslutad rosenkrans hamnar i historiken på iPhone.",
+            "hr": "Na Apple Watchu odaberi otajstva (današnja su prva) i broji zrnca dodirom zaslona ili okretanjem krunice sata – sat lagano vibrira na svakom zrnu i jače na kraju desetice. Nazive otajstava sat dobiva s iPhonea, a izmoljena krunica ide u povijest na iPhoneu.",
+            "tr": "Apple Watch’ta sırları seç (bugünküler önce gelir) ve boncukları ekrana dokunarak ya da Digital Crown’u çevirerek say – saat her boncukta hafifçe, onluğun sonunda daha güçlü titrer. Sırların adları iPhone’dan gelir, tamamlanan tesbih iPhone’daki geçmişe eklenir."
+        ]
         t["guide_widget_t"] = ["pl": "Widżet", "en": "Widget", "la": "Instrumentum", "de": "Widget", "fr": "Widget", "it": "Widget",
                                "es": "Widget", "pt": "Widget", "nl": "Widget", "sv": "Widget", "hr": "Widget", "tr": "Widget"]
         t["guide_widget_b"] = [
