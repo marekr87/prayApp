@@ -246,7 +246,7 @@ fun SettingsScreen(
 /** Briefly, what is where and how it works (in the app language) */
 @Composable
 fun GuideScreen(loc: Localizer, onBack: () -> Unit) {
-    val sections = listOf("home", "rosary", "additions", "praying", "finish", "outside", "chaplet", "pompeian", "rose",
+    val sections = listOf("home", "rosary", "additions", "praying", "finish", "outside", "chaplet", "pompeian", "rose", "voice",
         "intentions", "history", "achievements", "year", "liturgy", "languages", "appearance", "sounds", "lockscreen", "notifications", "settings", "privacy")
     TintedScreen(SETTINGS_TINT, onBack) { modifier ->
         Column(

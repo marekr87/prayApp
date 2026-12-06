@@ -27,6 +27,48 @@
   "sv": "Jordgloben på startskärmen ändrar alla språk på en gång. I inställningarna väljer du separat språk för appen, rosenkransen, novenan och barmhärtighetens rosenkrans. Valet sparas efter omstart. Som standard använder appen systemspråket – överst i listan, under ”System” – eller engelska om appen inte stöder det. Väljer du systemspråket följer appen telefonen igen, som med systemtemat. ”Återställ standardspråk” sätter tillbaka det överallt.",
   "tr": "Ana ekrandaki küre tüm dilleri tek seferde değiştirir. Ayarlarda uygulama, tesbih, novena ve merhamet tespih duası dilini ayrı ayrı seçersin. Seçimin yeniden başlatınca da kalır. Uygulama varsayılan olarak sistem dilini kullanır – listenin en üstünde, “Sistem” başlığı altında – desteklemiyorsa İngilizceyi. Sistem dilini seçtiğinde uygulama, sistem temasında olduğu gibi yeniden telefonu izler. “Varsayılan dili geri yükle” onu her yerde geri getirir."
  },
+ "guide_privacy_b": {
+  "de": "Verlauf und Einstellungen werden nur auf diesem Telefon gespeichert. Die App braucht kein Konto und kein Internet. Wenn du die App löschst, wird auch der Verlauf gelöscht.",
+  "en": "Your history and settings are stored only on this phone. The app needs no account or internet. Deleting the app also deletes your history.",
+  "es": "El historial y los ajustes se guardan solo en este teléfono. La app no necesita cuenta ni internet. Al borrar la app también se borra el historial.",
+  "fr": "L’historique et les réglages sont enregistrés uniquement sur ce téléphone. L’app ne demande ni compte ni internet. Supprimer l’app supprime aussi l’historique.",
+  "hr": "Povijest i postavke spremaju se samo na ovom telefonu. Aplikacija ne traži račun ni internet. Brisanjem aplikacije briše se i povijest.",
+  "it": "Cronologia e impostazioni sono salvate solo su questo telefono. L’app non richiede account né internet. Eliminando l’app si cancella anche la cronologia.",
+  "la": "Historia et optiones tantum in hoc telephono servantur. Applicatio nec rationem nec interretem requirit. Deleta applicatione historia quoque deletur.",
+  "nl": "Geschiedenis en instellingen worden alleen op deze telefoon bewaard. De app heeft geen account of internet nodig. Als je de app verwijdert, verdwijnt ook de geschiedenis.",
+  "pl": "Historia i ustawienia są zapisane tylko na tym telefonie. Aplikacja nie wymaga konta ani internetu. Usunięcie aplikacji usuwa też historię.",
+  "pt": "O histórico e os ajustes ficam salvos só neste telefone. O app não precisa de conta nem de internet. Apagar o app também apaga o histórico.",
+  "sv": "Historik och inställningar sparas bara på den här telefonen. Appen behöver inget konto eller internet. Om du tar bort appen raderas även historiken.",
+  "tr": "Geçmiş ve ayarlar yalnızca bu telefonda saklanır. Uygulama hesap ya da internet gerektirmez. Uygulamayı silmek geçmişi de siler."
+ },
+ "guide_voice_b": {
+  "de": "Tippe beim Beten oben auf den Lautsprecher: Das Telefon liest das Gebet mit einer Systemstimme vor und geht von selbst zum nächsten – du kannst ohne hinzusehen beten, z. B. unterwegs. Erneut tippen beendet das Vorlesen. Die Stimme funktioniert ohne Internet; für Latein gibt es meist keine Stimme.",
+  "en": "While praying, tap the speaker at the top of the screen: your phone reads the prayer with a system voice and moves on to the next one by itself – you can pray without looking, e.g. on the way. Tap again to stop. The voice works without the internet; there is usually no Latin voice.",
+  "es": "Mientras rezas, toca el altavoz arriba: el teléfono lee la oración con una voz del sistema y pasa sola a la siguiente; puedes rezar sin mirar, p. ej. de camino. Toca otra vez para detener. La voz funciona sin internet; normalmente no hay voz en latín.",
+  "fr": "Pendant la prière, touche le haut-parleur en haut de l’écran : le téléphone lit la prière avec une voix du système et passe seul à la suivante – tu peux prier sans regarder, p. ex. en chemin. Touche à nouveau pour arrêter. La voix fonctionne sans internet ; il n’y a généralement pas de voix latine.",
+  "hr": "Tijekom molitve dodirni zvučnik na vrhu zaslona: telefon čita molitvu glasom sustava i sam prelazi na sljedeću – možeš moliti bez gledanja, npr. na putu. Ponovni dodir zaustavlja čitanje. Glas radi bez interneta; latinski obično nema glas.",
+  "it": "Mentre preghi tocca l’altoparlante in alto: il telefono legge la preghiera con una voce di sistema e passa da solo alla successiva – puoi pregare senza guardare, ad es. in cammino. Tocca di nuovo per fermare. La voce funziona senza internet; per il latino di solito non c’è voce.",
+  "la": "Inter orandum altoloquens in summa pagina tange: telephonum orationem voce systematis legit et ipsum ad sequentem transit – sine aspectu orare potes. Iterum tange ut desinat. Vox sine interreti operatur; Latina plerumque vocem non habet.",
+  "nl": "Tik tijdens het bidden bovenaan op de luidspreker: je telefoon leest het gebed voor met een systeemstem en gaat zelf door naar het volgende – je kunt bidden zonder te kijken, bijv. onderweg. Tik nogmaals om te stoppen. De stem werkt zonder internet; voor Latijn is er meestal geen stem.",
+  "pl": "W trakcie modlitwy stuknij głośnik u góry ekranu: telefon czyta modlitwę głosem systemowym, a po każdej sama przechodzi do następnej – możesz modlić się bez patrzenia, np. w drodze. Ponowne stuknięcie zatrzymuje czytanie. Głos działa bez internetu; łacina zwykle nie ma głosu.",
+  "pt": "Enquanto reza, toque no alto-falante no topo da tela: o telefone lê a oração com uma voz do sistema e passa sozinho para a próxima – você pode rezar sem olhar, por ex. no caminho. Toque de novo para parar. A voz funciona sem internet; geralmente não há voz em latim.",
+  "sv": "Tryck på högtalaren högst upp medan du ber: telefonen läser bönen med en systemröst och går själv vidare till nästa – du kan be utan att titta, t.ex. på väg. Tryck igen för att sluta. Rösten fungerar utan internet; för latin finns oftast ingen röst.",
+  "tr": "Dua ederken ekranın üstündeki hoparlöre dokun: telefon duayı sistem sesiyle okur ve kendiliğinden sonrakine geçer – bakmadan dua edebilirsin, ör. yolda. Durdurmak için yeniden dokun. Ses internetsiz çalışır; Latince için genellikle ses yoktur."
+ },
+ "ui_no_voice_message": {
+  "de": "Dein Telefon hat keine Stimme in der Sprache dieses Gebets (für Latein gibt es meist keine). Stimmen lädst du in den Einstellungen: Bedienungshilfen → Sprachausgabe.",
+  "en": "Your phone has no voice in the language of this prayer (there is usually none for Latin). You can download voices in Settings: Accessibility → Text-to-speech output.",
+  "es": "Tu teléfono no tiene voz en el idioma de esta oración (el latín no suele tener ninguna). Descarga voces en Ajustes: Accesibilidad → Salida de texto a voz.",
+  "fr": "Ton téléphone n’a pas de voix dans la langue de cette prière (le latin n’en a généralement aucune). Télécharge des voix dans Paramètres : Accessibilité → Synthèse vocale.",
+  "hr": "Telefon nema glas na jeziku ove molitve (za latinski obično nema nijednog). Glasove preuzmi u Postavkama: Pristupačnost → Pretvaranje teksta u govor.",
+  "it": "Il telefono non ha una voce nella lingua di questa preghiera (per il latino di solito non ce n’è). Scarica le voci in Impostazioni: Accessibilità → Output sintesi vocale.",
+  "la": "Telephonum vocem in lingua huius orationis non habet (Latina plerumque nullam habet). Voces in optionibus deponere potes: Accessibility → Text-to-speech output.",
+  "nl": "Je telefoon heeft geen stem in de taal van dit gebed (voor Latijn is er meestal geen). Download stemmen via Instellingen: Toegankelijkheid → Tekst-naar-spraakuitvoer.",
+  "pl": "Telefon nie ma głosu w języku tej modlitwy (po łacinie zwykle nie ma żadnego). Głosy pobierzesz w Ustawieniach: Ułatwienia dostępu → Zamiana tekstu na mowę.",
+  "pt": "Seu telefone não tem voz no idioma desta oração (o latim geralmente não tem nenhuma). Baixe vozes em Configurações: Acessibilidade → Saída de conversão de texto em voz.",
+  "sv": "Telefonen har ingen röst på bönens språk (för latin finns oftast ingen). Hämta röster i Inställningar: Tillgänglighet → Text till tal.",
+  "tr": "Telefonunda bu duanın dilinde ses yok (Latince için genellikle hiç yok). Sesleri Ayarlar’dan indirebilirsin: Erişilebilirlik → Metin okuma çıkışı."
+ },
  "ui_notifications_denied": {
   "de": "Mitteilungen sind in den Android-Einstellungen ausgeschaltet.",
   "en": "Notifications are turned off in Android settings.",

@@ -47,6 +47,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -75,6 +76,13 @@ import marekr.pray.AppState
 import marekr.pray.PrayerLockScreen
 import marekr.pray.PrayerSound
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.Lifecycle
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
+import marekr.pray.PrayerReader
+import marekr.pray.addition
+import marekr.pray.includesRest
 import marekr.pray.RosaryAdditions
 import marekr.pray.Settings
 import marekr.pray.SoundPlayer
@@ -128,6 +136,55 @@ fun PrayerScreen(
     fun content(key: String) = loc.string(key, session.domain)
     fun goTo(page: Int) = scope.launch { pager.animateScrollToPage(page) }
 
+    /** Reading aloud: each step is read and the prayer moves on by itself */
+    var readingAloud by remember { mutableStateOf(false) }
+    var showNoVoice by remember { mutableStateOf(false) }
+    val language = loc.language(session.domain)
+
+    /** What is read for a step: for the announcement of a mystery its name and the meditation,
+     *  otherwise the prayer itself (with the addition in the rosary with additions) */
+    fun spokenText(page: Int): String {
+        val s = session.steps[page]
+        var body = loc.stepBody(s, session)
+        additions.addition(s, session, loc, runSeed)?.let {
+            body = RosaryAdditions.compose(body, it, language, includesRest(s, session))
+        }
+        return if (s.isAnnouncement) "${content(s.titleKey)}. $body" else body
+    }
+
+    fun readStep(page: Int) {
+        PrayerReader.read(context, spokenText(page), language) {
+            if (!readingAloud) return@read
+            // The prayer is finished by the user, as always
+            if (page == lastIndex) readingAloud = false else goTo(page + 1)
+        }
+    }
+
+    fun toggleReading() {
+        if (readingAloud) {
+            readingAloud = false
+            PrayerReader.stop(context)
+            return
+        }
+        PrayerReader.hasVoice(context, language) { has ->
+            if (!has) {
+                showNoVoice = true
+            } else {
+                readingAloud = true
+                readStep(pager.currentPage)
+            }
+        }
+    }
+
+    // Reading aloud is for the open prayer only
+    DisposableEffect(session.id) { onDispose { PrayerReader.stop(context) } }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (readingAloud) {
+            readingAloud = false
+            PrayerReader.stop(context)
+        }
+    }
+
     fun finish(outsideApp: Boolean) {
         if (settings.sounds) SoundPlayer.play(PrayerSound.FINISH)
         // First write to the log (it needs the start date), then clear the progress
@@ -152,6 +209,8 @@ fun PrayerScreen(
             }
             followingLockScreen = false
             previous = page
+            // Reading aloud follows the card – also when the user moves on by hand
+            if (readingAloud) readStep(page)
             PrayerLockScreen.update(context, session, page)
         }
     }
@@ -187,6 +246,12 @@ fun PrayerScreen(
             IntentionMenu(loc, app, intentionId) { id ->
                 intentionId = id
                 app.intentionChoice.choose(id, session.id)
+            }
+            IconButton(onClick = ::toggleReading) {
+                // In the prayer's color while reading
+                Icon(if (readingAloud) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Outlined.VolumeUp,
+                    contentDescription = loc.string(if (readingAloud) "ui_stop_reading" else "ui_read_aloud"),
+                    tint = if (readingAloud) session.tint else LocalContentColor.current)
             }
             IconButton(onClick = { goTo(0) }) { Icon(Icons.Filled.Refresh, contentDescription = loc.string("ui_reset")) }
             // Prayed elsewhere (e.g. in church) – mark it without going through the steps
@@ -261,6 +326,15 @@ fun PrayerScreen(
             ownVersion++
             editing = null
         }
+    }
+
+    if (showNoVoice) {
+        PrayAlertDialog(
+            onDismissRequest = { showNoVoice = false },
+            title = { Text(loc.string("ui_no_voice_title")) },
+            text = { Text(loc.string("ui_no_voice_message")) },
+            confirmButton = { TextButton(onClick = { showNoVoice = false }) { Text(loc.string("ui_done")) } },
+        )
     }
 
     if (confirmOutsideApp) {

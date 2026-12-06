@@ -79,7 +79,9 @@ class MainActivity : ComponentActivity() {
         settings = Settings(prefs)
         // A leftover Lock Screen card from a prayer that is no longer open (the prayer screen shows it again)
         PrayerLockScreen.end(applicationContext)
-        if (savedInstanceState == null) pendingRoute.value = intent.getStringExtra(Reminders.EXTRA_ROUTE)
+        // A screen not opened yet stays to open also when the activity is recreated
+        pendingRoute.value = if (savedInstanceState == null) intent.getStringExtra(Reminders.EXTRA_ROUTE)
+            else savedInstanceState.getString(Reminders.EXTRA_ROUTE)
         val reminders = ReminderControls(
             requestPermission = ::requestNotifications,
             reschedule = { Reminders.rescheduleAll(applicationContext) },
@@ -97,6 +99,11 @@ class MainActivity : ComponentActivity() {
                 PrayNavigation(loc, app, additions, settings, reminders, pendingRoute.value) { pendingRoute.value = null }
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(Reminders.EXTRA_ROUTE, pendingRoute.value)
     }
 
     override fun onNewIntent(intent: Intent) {
