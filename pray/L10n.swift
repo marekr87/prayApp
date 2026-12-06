@@ -2746,6 +2746,678 @@ enum Extras {
             "hr": "U povijesti (ikona grafikona na vrhu) vidiš svoju godinu u molitvi: koliko molitava, krunica i dana molitve, najdulji niz, najčešće moljena otajstva, uobičajeno vrijeme i uslišane nakane. Možeš je podijeliti kao sliku. U prosincu i početkom siječnja poziv se pojavljuje i na početnom zaslonu.",
             "tr": "Geçmişte (üstteki grafik simgesi) duayla geçen yılını görürsün: kaç dua, tesbih ve dua günü, en uzun serin, en sık dua edilen sırlar, genelde dua ettiğin vakit ve kabul olan niyetler. Bunu resim olarak paylaşabilirsin. Aralık ve ocak başında ana ekranda da bir davet görünür."
         ]
+        t["lit_season_advent"] = [
+            "pl": "Adwent",
+            "en": "Advent",
+            "la": "Adventus",
+            "de": "Advent",
+            "fr": "Avent",
+            "it": "Avvento",
+            "es": "Adviento",
+            "pt": "Advento",
+            "nl": "Advent",
+            "sv": "Advent",
+            "hr": "Došašće",
+            "tr": "Advent"
+        ]
+        t["lit_season_christmas"] = [
+            "pl": "Okres Bożego Narodzenia",
+            "en": "Christmas season",
+            "la": "Tempus Nativitatis",
+            "de": "Weihnachtszeit",
+            "fr": "Temps de Noël",
+            "it": "Tempo di Natale",
+            "es": "Tiempo de Navidad",
+            "pt": "Tempo do Natal",
+            "nl": "Kersttijd",
+            "sv": "Jultiden",
+            "hr": "Božićno vrijeme",
+            "tr": "Noel dönemi"
+        ]
+        t["lit_season_lent"] = [
+            "pl": "Wielki Post",
+            "en": "Lent",
+            "la": "Quadragesima",
+            "de": "Fastenzeit",
+            "fr": "Carême",
+            "it": "Quaresima",
+            "es": "Cuaresma",
+            "pt": "Quaresma",
+            "nl": "Veertigdagentijd",
+            "sv": "Fastan",
+            "hr": "Korizma",
+            "tr": "Büyük Perhiz"
+        ]
+        t["lit_season_triduum"] = [
+            "pl": "Triduum Paschalne",
+            "en": "Easter Triduum",
+            "la": "Triduum Paschale",
+            "de": "Österliches Triduum",
+            "fr": "Triduum pascal",
+            "it": "Triduo pasquale",
+            "es": "Triduo pascual",
+            "pt": "Tríduo pascal",
+            "nl": "Paastriduüm",
+            "sv": "Påskens tre dagar",
+            "hr": "Vazmeno trodnevlje",
+            "tr": "Paskalya Üç Günü"
+        ]
+        t["lit_season_easter"] = [
+            "pl": "Okres Wielkanocny",
+            "en": "Easter season",
+            "la": "Tempus Paschale",
+            "de": "Osterzeit",
+            "fr": "Temps pascal",
+            "it": "Tempo di Pasqua",
+            "es": "Tiempo de Pascua",
+            "pt": "Tempo pascal",
+            "nl": "Paastijd",
+            "sv": "Påsktiden",
+            "hr": "Vazmeno vrijeme",
+            "tr": "Paskalya dönemi"
+        ]
+        t["lit_season_ordinary"] = [
+            "pl": "Okres zwykły",
+            "en": "Ordinary Time",
+            "la": "Tempus per annum",
+            "de": "Zeit im Jahreskreis",
+            "fr": "Temps ordinaire",
+            "it": "Tempo ordinario",
+            "es": "Tiempo ordinario",
+            "pt": "Tempo comum",
+            "nl": "Door het jaar",
+            "sv": "Tiden under året",
+            "hr": "Kroz godinu",
+            "tr": "Olağan dönem"
+        ]
+        t["lit_maryMotherOfGod"] = [
+            "pl": "Świętej Bożej Rodzicielki Maryi",
+            "en": "Mary, Mother of God",
+            "la": "Sanctae Dei Genetricis Mariae",
+            "de": "Hochfest der Gottesmutter Maria",
+            "fr": "Sainte Marie, Mère de Dieu",
+            "it": "Maria Santissima Madre di Dio",
+            "es": "Santa María, Madre de Dios",
+            "pt": "Santa Maria, Mãe de Deus",
+            "nl": "Maria, Moeder van God",
+            "sv": "Guds moder Maria",
+            "hr": "Sveta Marija Bogorodica",
+            "tr": "Tanrı’nın Annesi Meryem"
+        ]
+        t["lit_epiphany"] = [
+            "pl": "Objawienie Pańskie",
+            "en": "Epiphany of the Lord",
+            "la": "Epiphania Domini",
+            "de": "Erscheinung des Herrn",
+            "fr": "Épiphanie du Seigneur",
+            "it": "Epifania del Signore",
+            "es": "Epifanía del Señor",
+            "pt": "Epifania do Senhor",
+            "nl": "Openbaring des Heren",
+            "sv": "Trettondedag jul",
+            "hr": "Bogojavljenje",
+            "tr": "Rab’bin Görünümü"
+        ]
+        t["lit_baptismOfTheLord"] = [
+            "pl": "Chrzest Pański",
+            "en": "Baptism of the Lord",
+            "la": "Baptismatis Domini",
+            "de": "Taufe des Herrn",
+            "fr": "Baptême du Seigneur",
+            "it": "Battesimo del Signore",
+            "es": "Bautismo del Señor",
+            "pt": "Batismo do Senhor",
+            "nl": "Doop van de Heer",
+            "sv": "Herrens dop",
+            "hr": "Krštenje Gospodinovo",
+            "tr": "Rab’bin Vaftizi"
+        ]
+        t["lit_presentation"] = [
+            "pl": "Ofiarowanie Pańskie",
+            "en": "Presentation of the Lord",
+            "la": "Praesentationis Domini",
+            "de": "Darstellung des Herrn",
+            "fr": "Présentation du Seigneur",
+            "it": "Presentazione del Signore",
+            "es": "Presentación del Señor",
+            "pt": "Apresentação do Senhor",
+            "nl": "Opdracht van de Heer",
+            "sv": "Kyndelsmässodagen",
+            "hr": "Prikazanje Gospodinovo",
+            "tr": "Rab’bin Tapınağa Sunuluşu"
+        ]
+        t["lit_stJoseph"] = [
+            "pl": "Świętego Józefa",
+            "en": "Saint Joseph",
+            "la": "Sancti Ioseph",
+            "de": "Heiliger Josef",
+            "fr": "Saint Joseph",
+            "it": "San Giuseppe",
+            "es": "San José",
+            "pt": "São José",
+            "nl": "Heilige Jozef",
+            "sv": "Den helige Josef",
+            "hr": "Sveti Josip",
+            "tr": "Aziz Yusuf"
+        ]
+        t["lit_annunciation"] = [
+            "pl": "Zwiastowanie Pańskie",
+            "en": "Annunciation of the Lord",
+            "la": "Annuntiationis Domini",
+            "de": "Verkündigung des Herrn",
+            "fr": "Annonciation du Seigneur",
+            "it": "Annunciazione del Signore",
+            "es": "Anunciación del Señor",
+            "pt": "Anunciação do Senhor",
+            "nl": "Aankondiging van de Heer",
+            "sv": "Jungfru Marie bebådelsedag",
+            "hr": "Navještenje Gospodinovo",
+            "tr": "Müjde Bayramı"
+        ]
+        t["lit_ashWednesday"] = [
+            "pl": "Środa Popielcowa",
+            "en": "Ash Wednesday",
+            "la": "Feria IV Cinerum",
+            "de": "Aschermittwoch",
+            "fr": "Mercredi des Cendres",
+            "it": "Mercoledì delle Ceneri",
+            "es": "Miércoles de Ceniza",
+            "pt": "Quarta-feira de Cinzas",
+            "nl": "Aswoensdag",
+            "sv": "Askonsdagen",
+            "hr": "Čista srijeda",
+            "tr": "Kül Çarşambası"
+        ]
+        t["lit_palmSunday"] = [
+            "pl": "Niedziela Palmowa",
+            "en": "Palm Sunday",
+            "la": "Dominica in Palmis",
+            "de": "Palmsonntag",
+            "fr": "Dimanche des Rameaux",
+            "it": "Domenica delle Palme",
+            "es": "Domingo de Ramos",
+            "pt": "Domingo de Ramos",
+            "nl": "Palmzondag",
+            "sv": "Palmsöndagen",
+            "hr": "Cvjetnica",
+            "tr": "Hurma Pazarı"
+        ]
+        t["lit_holyThursday"] = [
+            "pl": "Wielki Czwartek",
+            "en": "Holy Thursday",
+            "la": "Feria V in Cena Domini",
+            "de": "Gründonnerstag",
+            "fr": "Jeudi saint",
+            "it": "Giovedì santo",
+            "es": "Jueves Santo",
+            "pt": "Quinta-feira Santa",
+            "nl": "Witte Donderdag",
+            "sv": "Skärtorsdagen",
+            "hr": "Veliki četvrtak",
+            "tr": "Kutsal Perşembe"
+        ]
+        t["lit_goodFriday"] = [
+            "pl": "Wielki Piątek",
+            "en": "Good Friday",
+            "la": "Feria VI in Passione Domini",
+            "de": "Karfreitag",
+            "fr": "Vendredi saint",
+            "it": "Venerdì santo",
+            "es": "Viernes Santo",
+            "pt": "Sexta-feira Santa",
+            "nl": "Goede Vrijdag",
+            "sv": "Långfredagen",
+            "hr": "Veliki petak",
+            "tr": "Kutsal Cuma"
+        ]
+        t["lit_holySaturday"] = [
+            "pl": "Wielka Sobota",
+            "en": "Holy Saturday",
+            "la": "Sabbatum Sanctum",
+            "de": "Karsamstag",
+            "fr": "Samedi saint",
+            "it": "Sabato santo",
+            "es": "Sábado Santo",
+            "pt": "Sábado Santo",
+            "nl": "Stille Zaterdag",
+            "sv": "Påskafton",
+            "hr": "Velika subota",
+            "tr": "Kutsal Cumartesi"
+        ]
+        t["lit_easter"] = [
+            "pl": "Niedziela Zmartwychwstania Pańskiego",
+            "en": "Easter Sunday",
+            "la": "Dominica Resurrectionis",
+            "de": "Ostersonntag",
+            "fr": "Dimanche de Pâques",
+            "it": "Domenica di Pasqua",
+            "es": "Domingo de Resurrección",
+            "pt": "Domingo de Páscoa",
+            "nl": "Paaszondag",
+            "sv": "Påskdagen",
+            "hr": "Uskrs",
+            "tr": "Paskalya Pazarı"
+        ]
+        t["lit_divineMercy"] = [
+            "pl": "Niedziela Miłosierdzia Bożego",
+            "en": "Divine Mercy Sunday",
+            "la": "Dominica de Divina Misericordia",
+            "de": "Sonntag der Barmherzigkeit",
+            "fr": "Dimanche de la Divine Miséricorde",
+            "it": "Domenica della Divina Misericordia",
+            "es": "Domingo de la Divina Misericordia",
+            "pt": "Domingo da Divina Misericórdia",
+            "nl": "Zondag van de Goddelijke Barmhartigheid",
+            "sv": "Den gudomliga barmhärtighetens söndag",
+            "hr": "Nedjelja Božanskog milosrđa",
+            "tr": "İlahi Merhamet Pazarı"
+        ]
+        t["lit_ascension"] = [
+            "pl": "Wniebowstąpienie Pańskie",
+            "en": "Ascension of the Lord",
+            "la": "Ascensio Domini",
+            "de": "Christi Himmelfahrt",
+            "fr": "Ascension du Seigneur",
+            "it": "Ascensione del Signore",
+            "es": "Ascensión del Señor",
+            "pt": "Ascensão do Senhor",
+            "nl": "Hemelvaart van de Heer",
+            "sv": "Kristi himmelsfärds dag",
+            "hr": "Uzašašće Gospodinovo",
+            "tr": "Rab’bin Göğe Yükselişi"
+        ]
+        t["lit_pentecost"] = [
+            "pl": "Zesłanie Ducha Świętego",
+            "en": "Pentecost",
+            "la": "Dominica Pentecostes",
+            "de": "Pfingsten",
+            "fr": "Pentecôte",
+            "it": "Pentecoste",
+            "es": "Pentecostés",
+            "pt": "Pentecostes",
+            "nl": "Pinksteren",
+            "sv": "Pingstdagen",
+            "hr": "Duhovi",
+            "tr": "Pentekost"
+        ]
+        t["lit_trinity"] = [
+            "pl": "Najświętszej Trójcy",
+            "en": "Most Holy Trinity",
+            "la": "Sanctissimae Trinitatis",
+            "de": "Dreifaltigkeitssonntag",
+            "fr": "Sainte Trinité",
+            "it": "Santissima Trinità",
+            "es": "Santísima Trinidad",
+            "pt": "Santíssima Trindade",
+            "nl": "Heilige Drie-eenheid",
+            "sv": "Heliga trefaldighets dag",
+            "hr": "Presveto Trojstvo",
+            "tr": "Kutsal Üçlü"
+        ]
+        t["lit_corpusChristi"] = [
+            "pl": "Boże Ciało",
+            "en": "Corpus Christi",
+            "la": "Sanctissimi Corporis et Sanguinis Christi",
+            "de": "Fronleichnam",
+            "fr": "Fête-Dieu",
+            "it": "Corpus Domini",
+            "es": "Corpus Christi",
+            "pt": "Corpus Christi",
+            "nl": "Sacramentsdag",
+            "sv": "Kristi kropps och blods högtid",
+            "hr": "Tijelovo",
+            "tr": "Mesih’in Bedeni ve Kanı"
+        ]
+        t["lit_sacredHeart"] = [
+            "pl": "Najświętszego Serca Pana Jezusa",
+            "en": "Sacred Heart of Jesus",
+            "la": "Sacratissimi Cordis Iesu",
+            "de": "Heiligstes Herz Jesu",
+            "fr": "Sacré-Cœur de Jésus",
+            "it": "Sacratissimo Cuore di Gesù",
+            "es": "Sagrado Corazón de Jesús",
+            "pt": "Sagrado Coração de Jesus",
+            "nl": "Heilig Hart van Jezus",
+            "sv": "Jesu heliga hjärta",
+            "hr": "Presveto Srce Isusovo",
+            "tr": "İsa’nın Kutsal Kalbi"
+        ]
+        t["lit_peterAndPaul"] = [
+            "pl": "Świętych Apostołów Piotra i Pawła",
+            "en": "Saints Peter and Paul",
+            "la": "Sanctorum Petri et Pauli",
+            "de": "Heilige Petrus und Paulus",
+            "fr": "Saints Pierre et Paul",
+            "it": "Santi Pietro e Paolo",
+            "es": "San Pedro y San Pablo",
+            "pt": "São Pedro e São Paulo",
+            "nl": "Heiligen Petrus en Paulus",
+            "sv": "Apostlarna Petrus och Paulus",
+            "hr": "Sveti Petar i Pavao",
+            "tr": "Aziz Petrus ve Pavlus"
+        ]
+        t["lit_transfiguration"] = [
+            "pl": "Przemienienie Pańskie",
+            "en": "Transfiguration of the Lord",
+            "la": "In Transfiguratione Domini",
+            "de": "Verklärung des Herrn",
+            "fr": "Transfiguration du Seigneur",
+            "it": "Trasfigurazione del Signore",
+            "es": "Transfiguración del Señor",
+            "pt": "Transfiguração do Senhor",
+            "nl": "Gedaanteverandering van de Heer",
+            "sv": "Kristi förklarings dag",
+            "hr": "Preobraženje Gospodinovo",
+            "tr": "Rab’bin Görünüm Değiştirmesi"
+        ]
+        t["lit_assumption"] = [
+            "pl": "Wniebowzięcie Najświętszej Maryi Panny",
+            "en": "Assumption of Mary",
+            "la": "In Assumptione Beatae Mariae Virginis",
+            "de": "Mariä Himmelfahrt",
+            "fr": "Assomption de la Vierge Marie",
+            "it": "Assunzione della Beata Vergine Maria",
+            "es": "Asunción de la Virgen María",
+            "pt": "Assunção de Nossa Senhora",
+            "nl": "Maria-Tenhemelopneming",
+            "sv": "Jungfru Marie upptagning i himlen",
+            "hr": "Uznesenje Blažene Djevice Marije",
+            "tr": "Meryem’in Göğe Alınışı"
+        ]
+        t["lit_nativityOfMary"] = [
+            "pl": "Narodzenie Najświętszej Maryi Panny",
+            "en": "Nativity of Mary",
+            "la": "In Nativitate Beatae Mariae Virginis",
+            "de": "Mariä Geburt",
+            "fr": "Nativité de la Vierge Marie",
+            "it": "Natività della Beata Vergine Maria",
+            "es": "Natividad de la Virgen María",
+            "pt": "Natividade de Nossa Senhora",
+            "nl": "Maria-Geboorte",
+            "sv": "Jungfru Marie födelse",
+            "hr": "Rođenje Blažene Djevice Marije",
+            "tr": "Meryem’in Doğumu"
+        ]
+        t["lit_ourLadyOfTheRosary"] = [
+            "pl": "Najświętszej Maryi Panny Różańcowej",
+            "en": "Our Lady of the Rosary",
+            "la": "Beatae Mariae Virginis a Rosario",
+            "de": "Unsere Liebe Frau vom Rosenkranz",
+            "fr": "Notre-Dame du Rosaire",
+            "it": "Beata Vergine Maria del Rosario",
+            "es": "Nuestra Señora del Rosario",
+            "pt": "Nossa Senhora do Rosário",
+            "nl": "Onze-Lieve-Vrouw van de Rozenkrans",
+            "sv": "Vår Fru av rosenkransen",
+            "hr": "Blažena Djevica Marija od Krunice",
+            "tr": "Tesbih Meryem Ana’sı"
+        ]
+        t["lit_allSaints"] = [
+            "pl": "Wszystkich Świętych",
+            "en": "All Saints",
+            "la": "Omnium Sanctorum",
+            "de": "Allerheiligen",
+            "fr": "Toussaint",
+            "it": "Tutti i Santi",
+            "es": "Todos los Santos",
+            "pt": "Todos os Santos",
+            "nl": "Allerheiligen",
+            "sv": "Alla helgons dag",
+            "hr": "Svi sveti",
+            "tr": "Tüm Azizler"
+        ]
+        t["lit_allSouls"] = [
+            "pl": "Wspomnienie Wszystkich Wiernych Zmarłych",
+            "en": "All Souls",
+            "la": "Commemoratio Omnium Fidelium Defunctorum",
+            "de": "Allerseelen",
+            "fr": "Commémoration des fidèles défunts",
+            "it": "Commemorazione dei defunti",
+            "es": "Fieles Difuntos",
+            "pt": "Fiéis Defuntos",
+            "nl": "Allerzielen",
+            "sv": "Alla själars dag",
+            "hr": "Dušni dan",
+            "tr": "Tüm Ölülerin Anması"
+        ]
+        t["lit_christTheKing"] = [
+            "pl": "Jezusa Chrystusa, Króla Wszechświata",
+            "en": "Christ the King",
+            "la": "Domini Nostri Iesu Christi Universorum Regis",
+            "de": "Christkönigssonntag",
+            "fr": "Christ, Roi de l’Univers",
+            "it": "Cristo Re dell’Universo",
+            "es": "Jesucristo, Rey del Universo",
+            "pt": "Cristo Rei do Universo",
+            "nl": "Christus Koning",
+            "sv": "Kristi konungadömes dag",
+            "hr": "Krist Kralj",
+            "tr": "Evrenin Kralı Mesih"
+        ]
+        t["lit_firstSundayOfAdvent"] = [
+            "pl": "Pierwsza Niedziela Adwentu",
+            "en": "First Sunday of Advent",
+            "la": "Dominica I Adventus",
+            "de": "Erster Adventssonntag",
+            "fr": "Premier dimanche de l’Avent",
+            "it": "Prima domenica di Avvento",
+            "es": "Primer domingo de Adviento",
+            "pt": "Primeiro domingo do Advento",
+            "nl": "Eerste zondag van de advent",
+            "sv": "Första söndagen i advent",
+            "hr": "Prva nedjelja došašća",
+            "tr": "Advent’in ilk Pazarı"
+        ]
+        t["lit_immaculateConception"] = [
+            "pl": "Niepokalane Poczęcie Najświętszej Maryi Panny",
+            "en": "Immaculate Conception",
+            "la": "In Conceptione Immaculata Beatae Mariae Virginis",
+            "de": "Mariä Empfängnis",
+            "fr": "Immaculée Conception",
+            "it": "Immacolata Concezione",
+            "es": "Inmaculada Concepción",
+            "pt": "Imaculada Conceição",
+            "nl": "Onbevlekte Ontvangenis",
+            "sv": "Jungfru Marie obefläckade avlelse",
+            "hr": "Bezgrešno začeće Blažene Djevice Marije",
+            "tr": "Lekesiz Gebelik"
+        ]
+        t["lit_christmas"] = [
+            "pl": "Boże Narodzenie",
+            "en": "Christmas",
+            "la": "Nativitas Domini",
+            "de": "Weihnachten",
+            "fr": "Noël",
+            "it": "Natale del Signore",
+            "es": "Navidad",
+            "pt": "Natal do Senhor",
+            "nl": "Kerstmis",
+            "sv": "Juldagen",
+            "hr": "Božić",
+            "tr": "Noel"
+        ]
+        t["ui_liturgy"] = [
+            "pl": "Kalendarz liturgiczny",
+            "en": "Liturgical calendar",
+            "la": "Calendarium liturgicum",
+            "de": "Liturgischer Kalender",
+            "fr": "Calendrier liturgique",
+            "it": "Calendario liturgico",
+            "es": "Calendario litúrgico",
+            "pt": "Calendário litúrgico",
+            "nl": "Liturgische kalender",
+            "sv": "Liturgisk kalender",
+            "hr": "Liturgijski kalendar",
+            "tr": "Litürji takvimi"
+        ]
+        t["ui_liturgy_today"] = [
+            "pl": "Dziś",
+            "en": "Today",
+            "la": "Hodie",
+            "de": "Heute",
+            "fr": "Aujourd’hui",
+            "it": "Oggi",
+            "es": "Hoy",
+            "pt": "Hoje",
+            "nl": "Vandaag",
+            "sv": "I dag",
+            "hr": "Danas",
+            "tr": "Bugün"
+        ]
+        t["ui_liturgy_upcoming"] = [
+            "pl": "Najbliższe uroczystości i święta",
+            "en": "Coming solemnities and feasts",
+            "la": "Proximae sollemnitates et festa",
+            "de": "Kommende Hochfeste und Feste",
+            "fr": "Prochaines solennités et fêtes",
+            "it": "Prossime solennità e feste",
+            "es": "Próximas solemnidades y fiestas",
+            "pt": "Próximas solenidades e festas",
+            "nl": "Komende hoogfeesten en feesten",
+            "sv": "Kommande högtider och fester",
+            "hr": "Nadolazeće svetkovine i blagdani",
+            "tr": "Yaklaşan bayramlar"
+        ]
+        t["ui_liturgy_suggested"] = [
+            "pl": "Modlitwa na dziś",
+            "en": "Prayer for today",
+            "la": "Oratio hodierna",
+            "de": "Gebet für heute",
+            "fr": "Prière pour aujourd’hui",
+            "it": "Preghiera per oggi",
+            "es": "Oración para hoy",
+            "pt": "Oração para hoje",
+            "nl": "Gebed voor vandaag",
+            "sv": "Bön för i dag",
+            "hr": "Molitva za danas",
+            "tr": "Bugünün duası"
+        ]
+        t["ui_liturgy_hint"] = [
+            "pl": "Według ogólnego kalendarza Kościoła. W niektórych krajach część świąt obchodzi się w inny dzień (np. Wniebowstąpienie w niedzielę).",
+            "en": "Following the General Roman Calendar. Some countries keep certain feasts on another day (e.g. the Ascension on Sunday).",
+            "la": "Secundum Calendarium Romanum Generale. In quibusdam nationibus quaedam festa alio die celebrantur (e.g. Ascensio Dominica).",
+            "de": "Nach dem Allgemeinen Römischen Kalender. Manche Länder feiern einige Feste an einem anderen Tag (z. B. Christi Himmelfahrt am Sonntag).",
+            "fr": "Selon le calendrier romain général. Certains pays célèbrent quelques fêtes un autre jour (p. ex. l’Ascension le dimanche).",
+            "it": "Secondo il Calendario romano generale. Alcuni Paesi celebrano certe feste in un altro giorno (ad es. l’Ascensione la domenica).",
+            "es": "Según el Calendario romano general. Algunos países celebran ciertas fiestas otro día (p. ej. la Ascensión en domingo).",
+            "pt": "Segundo o Calendário Romano Geral. Alguns países celebram certas festas em outro dia (p. ex. a Ascensão no domingo).",
+            "nl": "Volgens de algemene Romeinse kalender. Sommige landen vieren bepaalde feesten op een andere dag (bijv. Hemelvaart op zondag).",
+            "sv": "Enligt den allmänna romerska kalendern. Vissa länder firar en del fester en annan dag (t.ex. Kristi himmelsfärd på söndag).",
+            "hr": "Prema općem rimskom kalendaru. Neke zemlje slave pojedine blagdane drugoga dana (npr. Uzašašće u nedjelju).",
+            "tr": "Genel Roma Takvimi’ne göre. Bazı ülkeler bazı bayramları başka bir günde kutlar (ör. Göğe Yükseliş’i Pazar günü)."
+        ]
+        t["lit_tip_mercy_novena"] = [
+            "pl": "Nowenna przed Niedzielą Miłosierdzia – odmów koronkę",
+            "en": "Novena before Divine Mercy Sunday – pray the chaplet",
+            "la": "Novena ante Dominicam de Divina Misericordia – coronam ora",
+            "de": "Novene vor dem Barmherzigkeitssonntag – bete den Barmherzigkeitsrosenkranz",
+            "fr": "Neuvaine avant le dimanche de la Miséricorde – prie le chapelet",
+            "it": "Novena prima della Domenica della Misericordia – prega la coroncina",
+            "es": "Novena antes del Domingo de la Misericordia – reza la coronilla",
+            "pt": "Novena antes do Domingo da Misericórdia – reze o terço",
+            "nl": "Noveen voor de Barmhartigheidszondag – bid de rozenkrans",
+            "sv": "Novena före barmhärtighetens söndag – be rosenkransen",
+            "hr": "Devetnica prije Nedjelje milosrđa – moli krunicu",
+            "tr": "Merhamet Pazarı öncesi novena – merhamet tespihini dua et"
+        ]
+        t["lit_tip_friday"] = [
+            "pl": "Piątek – Godzina Miłosierdzia o 15:00",
+            "en": "Friday – the Hour of Mercy at 3 pm",
+            "la": "Feria VI – Hora Misericordiae hora XV",
+            "de": "Freitag – Stunde der Barmherzigkeit um 15 Uhr",
+            "fr": "Vendredi – l’Heure de la Miséricorde à 15 h",
+            "it": "Venerdì – l’Ora della Misericordia alle 15",
+            "es": "Viernes – la Hora de la Misericordia a las 15",
+            "pt": "Sexta-feira – a Hora da Misericórdia às 15h",
+            "nl": "Vrijdag – het Uur van de Barmhartigheid om 15 uur",
+            "sv": "Fredag – barmhärtighetens timme kl. 15",
+            "hr": "Petak – Čas milosrđa u 15 sati",
+            "tr": "Cuma – saat 15’te Merhamet Saati"
+        ]
+        t["lit_tip_october"] = [
+            "pl": "Październik – miesiąc różańca",
+            "en": "October – the month of the rosary",
+            "la": "October – mensis rosarii",
+            "de": "Oktober – Rosenkranzmonat",
+            "fr": "Octobre – mois du rosaire",
+            "it": "Ottobre – mese del rosario",
+            "es": "Octubre – mes del rosario",
+            "pt": "Outubro – mês do rosário",
+            "nl": "Oktober – rozenkransmaand",
+            "sv": "Oktober – rosenkransens månad",
+            "hr": "Listopad – mjesec krunice",
+            "tr": "Ekim – tesbih ayı"
+        ]
+        t["lit_tip_may"] = [
+            "pl": "Maj – miesiąc maryjny",
+            "en": "May – the month of Mary",
+            "la": "Maius – mensis Marianus",
+            "de": "Mai – Marienmonat",
+            "fr": "Mai – mois de Marie",
+            "it": "Maggio – mese mariano",
+            "es": "Mayo – mes de María",
+            "pt": "Maio – mês de Maria",
+            "nl": "Mei – Mariamaand",
+            "sv": "Maj – Marias månad",
+            "hr": "Svibanj – Marijin mjesec",
+            "tr": "Mayıs – Meryem ayı"
+        ]
+        t["lit_tip_angelus"] = [
+            "pl": "W południe – Anioł Pański",
+            "en": "At noon – the Angelus",
+            "la": "Meridie – Angelus Domini",
+            "de": "Am Mittag – Engel des Herrn",
+            "fr": "À midi – l’Angélus",
+            "it": "A mezzogiorno – l’Angelus",
+            "es": "Al mediodía – el Ángelus",
+            "pt": "Ao meio-dia – o Ângelus",
+            "nl": "Om twaalf uur – het Angelus",
+            "sv": "Vid middagstid – Angelus",
+            "hr": "U podne – Anđeo Gospodnji",
+            "tr": "Öğlen – Angelus duası"
+        ]
+        t["lit_tip_regina"] = [
+            "pl": "W południe – Królowo nieba",
+            "en": "At noon – the Regina Caeli",
+            "la": "Meridie – Regina Caeli",
+            "de": "Am Mittag – Regina Caeli",
+            "fr": "À midi – le Regina Caeli",
+            "it": "A mezzogiorno – il Regina Caeli",
+            "es": "Al mediodía – el Regina Caeli",
+            "pt": "Ao meio-dia – o Regina Caeli",
+            "nl": "Om twaalf uur – het Regina Caeli",
+            "sv": "Vid middagstid – Regina Caeli",
+            "hr": "U podne – Kraljice neba",
+            "tr": "Öğlen – Regina Caeli"
+        ]
+        t["guide_liturgy_t"] = [
+            "pl": "Kalendarz liturgiczny",
+            "en": "Liturgical calendar",
+            "la": "Calendarium liturgicum",
+            "de": "Liturgischer Kalender",
+            "fr": "Calendrier liturgique",
+            "it": "Calendario liturgico",
+            "es": "Calendario litúrgico",
+            "pt": "Calendário litúrgico",
+            "nl": "Liturgische kalender",
+            "sv": "Liturgisk kalender",
+            "hr": "Liturgijski kalendar",
+            "tr": "Litürji takvimi"
+        ]
+        t["guide_liturgy_b"] = [
+            "pl": "Na ekranie głównym znajdziesz okres liturgiczny z jego kolorem, dzisiejszą uroczystość i najbliższe święta – liczone w telefonie, bez internetu. Aplikacja podpowiada też modlitwy z tego, co w niej jest: koronkę w nowennie przed Niedzielą Miłosierdzia i w piątki, różaniec w październiku i maju.",
+            "en": "On the home screen you will find the liturgical season with its color, today’s celebration and the coming feasts – worked out on the phone, without the internet. The app also suggests prayers it has: the chaplet in the novena before Divine Mercy Sunday and on Fridays, the rosary in October and May.",
+            "la": "In pagina prima tempus liturgicum cum colore, celebrationem hodiernam et festa proxima invenies – in telephono computata, sine interreti. Applicatio etiam orationes suas suggerit: coronam in novena ante Dominicam de Divina Misericordia et feriis VI, rosarium mensibus Octobri et Maio.",
+            "de": "Auf dem Startbildschirm findest du die liturgische Zeit mit ihrer Farbe, die heutige Feier und die nächsten Feste – auf dem Telefon berechnet, ohne Internet. Die App schlägt auch Gebete vor, die sie hat: den Barmherzigkeitsrosenkranz in der Novene vor dem Barmherzigkeitssonntag und freitags, den Rosenkranz im Oktober und Mai.",
+            "fr": "Sur l’écran d’accueil, tu trouves le temps liturgique avec sa couleur, la célébration du jour et les prochaines fêtes – calculés sur le téléphone, sans internet. L’app suggère aussi ses prières : le chapelet pendant la neuvaine avant le dimanche de la Miséricorde et le vendredi, le rosaire en octobre et en mai.",
+            "it": "Nella schermata iniziale trovi il tempo liturgico con il suo colore, la celebrazione di oggi e le prossime feste – calcolati sul telefono, senza internet. L’app suggerisce anche le sue preghiere: la coroncina nella novena prima della Domenica della Misericordia e il venerdì, il rosario a ottobre e maggio.",
+            "es": "En la pantalla de inicio encuentras el tiempo litúrgico con su color, la celebración de hoy y las próximas fiestas, calculados en el teléfono, sin internet. La app también sugiere sus oraciones: la coronilla en la novena antes del Domingo de la Misericordia y los viernes, el rosario en octubre y mayo.",
+            "pt": "Na tela inicial você encontra o tempo litúrgico com sua cor, a celebração de hoje e as próximas festas – calculados no telefone, sem internet. O app também sugere suas orações: o terço da misericórdia na novena antes do Domingo da Misericórdia e às sextas, o rosário em outubro e maio.",
+            "nl": "Op het startscherm vind je de liturgische tijd met zijn kleur, de viering van vandaag en de komende feesten – berekend op de telefoon, zonder internet. De app stelt ook gebeden voor die erin staan: de barmhartigheidsrozenkrans in de noveen voor de Barmhartigheidszondag en op vrijdag, de rozenkrans in oktober en mei.",
+            "sv": "På startskärmen hittar du kyrkoårets tid med dess färg, dagens högtid och de kommande festerna – beräknade i telefonen, utan internet. Appen föreslår också böner den har: barmhärtighetens rosenkrans i novenan före barmhärtighetens söndag och på fredagar, rosenkransen i oktober och maj.",
+            "hr": "Na početnom zaslonu naći ćeš liturgijsko vrijeme s njegovom bojom, današnje slavlje i nadolazeće blagdane – izračunate na telefonu, bez interneta. Aplikacija predlaže i svoje molitve: krunicu milosrđa u devetnici prije Nedjelje milosrđa i petkom, krunicu u listopadu i svibnju.",
+            "tr": "Ana ekranda litürji dönemini rengiyle, bugünün kutlamasını ve yaklaşan bayramları bulursun – telefonda, internetsiz hesaplanır. Uygulama içindeki duaları da önerir: Merhamet Pazarı öncesi novenada ve cumaları merhamet tespihi, ekim ve mayısta tesbih."
+        ]
         t["guide_widget_t"] = ["pl": "Widżet", "en": "Widget", "la": "Instrumentum", "de": "Widget", "fr": "Widget", "it": "Widget",
                                "es": "Widget", "pt": "Widget", "nl": "Widget", "sv": "Widget", "hr": "Widget", "tr": "Widget"]
         t["guide_widget_b"] = [

@@ -83,6 +83,7 @@ enum Route: Hashable {
     case achievements
     case intentions
     case yearSummary
+    case liturgy
     case guide
 }
 

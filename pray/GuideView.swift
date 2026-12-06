@@ -18,6 +18,7 @@ struct GuideView: View {
         ("history", "clock.arrow.circlepath"),
         ("achievements", "trophy.fill"),
         ("year", "chart.bar.xaxis"),
+        ("liturgy", "book.closed.fill"),
         ("languages", "globe"),
         ("appearance", "paintpalette.fill"),
         ("intentions", "heart.fill"),

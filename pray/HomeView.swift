@@ -65,6 +65,7 @@ struct HomeView: View {
                             )
 
                             weekStrip
+                            liturgyRow
                             if YearSummary.isSeason() && !app.log.isEmpty {
                                 yearSummaryRow
                             }
@@ -226,6 +227,42 @@ struct HomeView: View {
     }
 
     // MARK: Achievements
+
+    /// The liturgical day: the season (with its color) and today's celebration
+    private var liturgyRow: some View {
+        let today = Date.now
+        let season = Liturgy.season(on: today)
+        let color = Color(red: season.color.red, green: season.color.green, blue: season.color.blue)
+        let feast = Liturgy.feasts(on: today).first
+        return NavigationLink(value: Route.liturgy) {
+            HStack(spacing: 14) {
+                Image(systemName: "book.closed.fill")
+                    .font(.title2)
+                    .frame(width: 52, height: 52)
+                    .glassEffect(.regular.tint(color.opacity(0.55)), in: .circle)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(feast.map { loc.string($0.titleKey) } ?? loc.string(season.titleKey))
+                        .font(.system(.headline))
+                        .lineLimit(2)
+                    Text(feast == nil ? loc.string("ui_liturgy") : loc.string(season.titleKey))
+                        .font(.footnote)
+                        .foregroundStyle(Color.primary.opacity(0.75))
+                }
+
+                Spacer(minLength: 0)
+
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.primary.opacity(0.6))
+            }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect(cornerRadius: 30))
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 30))
+    }
 
     /// From December to mid-January: an invitation to look back at the year
     private var yearSummaryRow: some View {

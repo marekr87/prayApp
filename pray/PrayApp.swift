@@ -250,6 +250,9 @@ struct RootView: View {
         case .yearSummary:
             YearSummaryView()
 
+        case .liturgy:
+            LiturgyView()
+
         case .guide:
             GuideView()
         }
