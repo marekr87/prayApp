@@ -252,6 +252,8 @@ object SessionInfo {
     }
 
     fun titleKey(id: String): String = when {
+        id == "angelus" -> "ui_angelus_reminder"
+        id == "regina" -> "text_regina_caeli"
         id.startsWith("chaplet") -> "text_chaplet"
         id.startsWith("pompeian") -> "text_pompeian"
         isRose(id) -> "text_rose"
@@ -260,6 +262,7 @@ object SessionInfo {
     }
 
     fun tint(id: String): Color = when {
+        id == "angelus" || id == "regina" -> ANGELUS_TINT
         isRose(id) -> ROSE_TINT
         else -> mysterySet(id)?.tint ?: CHAPLET_TINT
     }

@@ -2,6 +2,7 @@ package marekr.pray
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color as AndroidColor
 import android.os.Build
@@ -41,6 +42,8 @@ import marekr.pray.ui.AchievementsScreen
 import marekr.pray.ui.CompletionSheet
 import marekr.pray.ui.HistoryScreen
 import marekr.pray.ui.HomeScreen
+import marekr.pray.ui.LiturgyScreen
+import androidx.compose.ui.platform.LocalContext
 import marekr.pray.ui.MysteriesScreen
 import marekr.pray.ui.PompeianScreen
 import marekr.pray.ui.PrayTheme
@@ -54,6 +57,8 @@ import marekr.pray.ui.RoseScreen
 class MainActivity : ComponentActivity() {
     private lateinit var loc: Localizer
     private lateinit var settings: Settings
+    /** A screen to open from a tapped notification (e.g. the Angelus) */
+    private val pendingRoute = mutableStateOf<String?>(null)
 
     /** Where the answer to the notification permission question goes */
     private var onPermission: ((Boolean) -> Unit)? = null
@@ -71,6 +76,7 @@ class MainActivity : ComponentActivity() {
         settings = Settings(prefs)
         // A leftover Lock Screen card from a prayer that is no longer open (the prayer screen shows it again)
         PrayerLockScreen.end(applicationContext)
+        if (savedInstanceState == null) pendingRoute.value = intent.getStringExtra(Reminders.EXTRA_ROUTE)
         val reminders = ReminderControls(
             requestPermission = ::requestNotifications,
             reschedule = { Reminders.rescheduleAll(applicationContext) },
@@ -85,9 +91,14 @@ class MainActivity : ComponentActivity() {
                         navigationBarStyle = SystemBarStyle.auto(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT) { dark },
                     )
                 }
-                PrayNavigation(loc, app, additions, settings, reminders)
+                PrayNavigation(loc, app, additions, settings, reminders, pendingRoute.value) { pendingRoute.value = null }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        intent.getStringExtra(Reminders.EXTRA_ROUTE)?.let { pendingRoute.value = it }
     }
 
     override fun onResume() {
@@ -137,6 +148,8 @@ object Routes {
     const val ACHIEVEMENTS = "achievements"
     const val SETTINGS = "settings"
     const val GUIDE = "guide"
+    const val ANGELUS = "angelus"
+    const val LITURGY = "liturgy"
 
     fun rosary(set: MysterySet) = "rosary/${set.rawValue}"
     fun additions(set: MysterySet) = "additions/${set.rawValue}"
@@ -153,6 +166,8 @@ private fun PrayNavigation(
     additions: RosaryAdditions,
     settings: Settings,
     reminders: ReminderControls,
+    pendingRoute: String?,
+    onRouteOpened: () -> Unit,
 ) {
     val nav = rememberNavController()
     val setArgument = listOf(navArgument("set") { type = NavType.StringType })
@@ -162,6 +177,15 @@ private fun PrayNavigation(
 
     /** The title screen on every launch (not again after rotating the phone) */
     var showTitle by rememberSaveable { mutableStateOf(true) }
+
+    // A notification opens its screen straight away, over the home screen and without the title screen
+    LaunchedEffect(pendingRoute) {
+        val route = pendingRoute ?: return@LaunchedEffect
+        showTitle = false
+        nav.popBackStack(Routes.HOME, inclusive = false)
+        nav.navigate(route)
+        onRouteOpened()
+    }
 
     Box(Modifier.fillMaxSize()) {
         NavHost(navController = nav, startDestination = Routes.HOME) {
@@ -233,6 +257,18 @@ private fun PrayNavigation(
                     app.finishChaplet(outsideApp)
                     nav.popBackStack(Routes.HOME, inclusive = false)
                 }
+            }
+            composable(Routes.ANGELUS) {
+                val context = LocalContext.current
+                val language = loc.language(LanguageDomain.ROSARY)
+                val session = remember(language) { Sessions.angelus(context, loc) }
+                PrayerScreen(session, loc, app.progress, additions, settings, onLeave = reminders.reschedule, onBack = { nav.popBackStack() }) { outsideApp ->
+                    app.finishAngelus(session.id, outsideApp)
+                    nav.popBackStack()
+                }
+            }
+            composable(Routes.LITURGY) {
+                LiturgyScreen(loc, onBack = { nav.popBackStack() }) { nav.navigate(it) }
             }
             composable(Routes.POMPEIAN) {
                 PompeianScreen(loc, app, onBack = { nav.popBackStack() }) { nav.navigate(Routes.pompeianPart(it)) }

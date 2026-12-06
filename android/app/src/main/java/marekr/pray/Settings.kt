@@ -43,10 +43,14 @@ object ReminderKeys {
     const val UNFINISHED_TIME = "notifyUnfinishedTime"
     const val ROSE_ON = "notifyRose"
     const val ROSE_TIME = "notifyRoseTime"
+    const val ANGELUS_ON = "notifyAngelus"
+    const val ANGELUS_TIME = "notifyAngelusTime"
 
     const val DEFAULT_DAILY_TIME = 20 * 3600
     const val DEFAULT_UNFINISHED_TIME = 21 * 3600
     const val DEFAULT_ROSE_TIME = 19 * 3600
+    /** Noon */
+    const val DEFAULT_ANGELUS_TIME = 12 * 3600
 }
 
 /** The stored settings as Compose state, so screens redraw when they change */
@@ -68,6 +72,8 @@ class Settings(private val prefs: SharedPreferences) {
     var unfinishedTime by int(ReminderKeys.UNFINISHED_TIME, ReminderKeys.DEFAULT_UNFINISHED_TIME)
     var roseOn by bool(ReminderKeys.ROSE_ON, false)
     var roseTime by int(ReminderKeys.ROSE_TIME, ReminderKeys.DEFAULT_ROSE_TIME)
+    var angelusOn by bool(ReminderKeys.ANGELUS_ON, false)
+    var angelusTime by int(ReminderKeys.ANGELUS_TIME, ReminderKeys.DEFAULT_ANGELUS_TIME)
 
     /**
      * Puts every setting back as after installing the app. The prayer history, progress
@@ -88,6 +94,8 @@ class Settings(private val prefs: SharedPreferences) {
         unfinishedTime = ReminderKeys.DEFAULT_UNFINISHED_TIME
         roseOn = false
         roseTime = ReminderKeys.DEFAULT_ROSE_TIME
+        angelusOn = false
+        angelusTime = ReminderKeys.DEFAULT_ANGELUS_TIME
         loc.resetLanguages()
     }
 

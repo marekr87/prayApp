@@ -217,6 +217,11 @@ class AppState(private val prefs: SharedPreferences) {
         completion = PrayerCompletion(PrayerCompletion.Kind.Additions(set))
     }
 
+    /** The Angelus or the Regina Caeli – into the history, without the summary */
+    fun finishAngelus(sessionId: String, outsideApp: Boolean) {
+        record(sessionId, outsideApp)
+    }
+
     fun finishChaplet(outsideApp: Boolean) {
         completedChaplets++
         prefs.edit { putInt("completedChaplets", completedChaplets) }

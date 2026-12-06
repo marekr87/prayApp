@@ -1,0 +1,132 @@
+package marekr.pray
+
+import androidx.compose.ui.graphics.Color
+import java.time.DayOfWeek
+import java.time.LocalDate
+
+/** Dates of the liturgical year, worked out on the device (no network) – the same as Liturgy.swift */
+object Liturgy {
+    /** Easter Sunday in the Gregorian calendar (the "anonymous Gregorian" computus) */
+    fun easter(year: Int): LocalDate {
+        val a = year % 19
+        val b = year / 100
+        val c = year % 100
+        val d = b / 4
+        val e = b % 4
+        val f = (b + 8) / 25
+        val g = (b - f + 1) / 3
+        val h = (19 * a + b - d - g + 15) % 30
+        val i = c / 4
+        val k = c % 4
+        val l = (32 + 2 * e + 2 * i - h - k) % 7
+        val m = (a + 11 * h + 22 * l) / 451
+        val month = (h + l - 7 * m + 114) / 31
+        val day = (h + l - 7 * m + 114) % 31 + 1
+        return LocalDate.of(year, month, day)
+    }
+
+    fun pentecost(year: Int): LocalDate = easter(year).plusDays(49)
+
+    /** From Easter Sunday to Pentecost – the Regina Caeli is prayed instead of the Angelus */
+    fun isEasterSeason(date: LocalDate): Boolean = !date.isBefore(easter(date.year)) && !date.isAfter(pentecost(date.year))
+
+    /** The fourth Sunday before Christmas (between 27 November and 3 December) */
+    fun firstSundayOfAdvent(year: Int): LocalDate {
+        val christmas = LocalDate.of(year, 12, 25)
+        val back = if (christmas.dayOfWeek == DayOfWeek.SUNDAY) 7 else christmas.dayOfWeek.value % 7
+        return christmas.minusDays((back + 21).toLong())
+    }
+
+    /** The Sunday after 6 January – it closes the Christmas season */
+    fun baptismOfTheLord(year: Int): LocalDate {
+        val epiphany = LocalDate.of(year, 1, 6)
+        return epiphany.plusDays((7 - epiphany.dayOfWeek.value % 7).toLong())
+    }
+
+    enum class Season(val color: Color) {
+        ADVENT(Color(0.48f, 0.30f, 0.66f)), CHRISTMAS(Color(0.93f, 0.78f, 0.36f)), LENT(Color(0.48f, 0.30f, 0.66f)),
+        TRIDUUM(Color(0.78f, 0.18f, 0.22f)), EASTER(Color(0.93f, 0.78f, 0.36f)), ORDINARY(Color(0.30f, 0.62f, 0.38f));
+
+        val titleKey: String get() = "lit_season_" + name.lowercase()
+    }
+
+    fun season(date: LocalDate): Season {
+        val year = date.year
+        val easter = easter(year)
+        val ash = easter.minusDays(46)
+        val holyThursday = easter.minusDays(3)
+        return when {
+            !date.isAfter(baptismOfTheLord(year)) || !date.isBefore(LocalDate.of(year, 12, 25)) -> Season.CHRISTMAS
+            !date.isBefore(firstSundayOfAdvent(year)) -> Season.ADVENT
+            !date.isBefore(ash) && date.isBefore(holyThursday) -> Season.LENT
+            !date.isBefore(holyThursday) && date.isBefore(easter) -> Season.TRIDUUM
+            !date.isBefore(easter) && !date.isAfter(pentecost(year)) -> Season.EASTER
+            else -> Season.ORDINARY
+        }
+    }
+
+    /** Solemnities and feasts of the whole Church (no memorials of saints – they differ by country) */
+    enum class Feast(val key: String) {
+        MARY_MOTHER_OF_GOD("maryMotherOfGod"), EPIPHANY("epiphany"), BAPTISM_OF_THE_LORD("baptismOfTheLord"),
+        PRESENTATION("presentation"), ST_JOSEPH("stJoseph"), ANNUNCIATION("annunciation"), ASH_WEDNESDAY("ashWednesday"),
+        PALM_SUNDAY("palmSunday"), HOLY_THURSDAY("holyThursday"), GOOD_FRIDAY("goodFriday"), HOLY_SATURDAY("holySaturday"),
+        EASTER("easter"), DIVINE_MERCY("divineMercy"), ASCENSION("ascension"), PENTECOST("pentecost"), TRINITY("trinity"),
+        CORPUS_CHRISTI("corpusChristi"), SACRED_HEART("sacredHeart"), PETER_AND_PAUL("peterAndPaul"),
+        TRANSFIGURATION("transfiguration"), ASSUMPTION("assumption"), NATIVITY_OF_MARY("nativityOfMary"),
+        OUR_LADY_OF_THE_ROSARY("ourLadyOfTheRosary"), ALL_SAINTS("allSaints"), ALL_SOULS("allSouls"),
+        CHRIST_THE_KING("christTheKing"), FIRST_SUNDAY_OF_ADVENT("firstSundayOfAdvent"),
+        IMMACULATE_CONCEPTION("immaculateConception"), CHRISTMAS("christmas");
+
+        val titleKey: String get() = "lit_$key"
+
+        fun date(year: Int): LocalDate {
+            val easter = easter(year)
+            return when (this) {
+                MARY_MOTHER_OF_GOD -> LocalDate.of(year, 1, 1)
+                EPIPHANY -> LocalDate.of(year, 1, 6)
+                BAPTISM_OF_THE_LORD -> baptismOfTheLord(year)
+                PRESENTATION -> LocalDate.of(year, 2, 2)
+                ST_JOSEPH -> LocalDate.of(year, 3, 19)
+                ANNUNCIATION -> LocalDate.of(year, 3, 25)
+                ASH_WEDNESDAY -> easter.minusDays(46)
+                PALM_SUNDAY -> easter.minusDays(7)
+                HOLY_THURSDAY -> easter.minusDays(3)
+                GOOD_FRIDAY -> easter.minusDays(2)
+                HOLY_SATURDAY -> easter.minusDays(1)
+                EASTER -> easter
+                DIVINE_MERCY -> easter.plusDays(7)
+                ASCENSION -> easter.plusDays(39)
+                PENTECOST -> easter.plusDays(49)
+                TRINITY -> easter.plusDays(56)
+                CORPUS_CHRISTI -> easter.plusDays(60)
+                SACRED_HEART -> easter.plusDays(68)
+                PETER_AND_PAUL -> LocalDate.of(year, 6, 29)
+                TRANSFIGURATION -> LocalDate.of(year, 8, 6)
+                ASSUMPTION -> LocalDate.of(year, 8, 15)
+                NATIVITY_OF_MARY -> LocalDate.of(year, 9, 8)
+                OUR_LADY_OF_THE_ROSARY -> LocalDate.of(year, 10, 7)
+                ALL_SAINTS -> LocalDate.of(year, 11, 1)
+                ALL_SOULS -> LocalDate.of(year, 11, 2)
+                CHRIST_THE_KING -> firstSundayOfAdvent(year).minusDays(7)
+                FIRST_SUNDAY_OF_ADVENT -> firstSundayOfAdvent(year)
+                IMMACULATE_CONCEPTION -> LocalDate.of(year, 12, 8)
+                CHRISTMAS -> LocalDate.of(year, 12, 25)
+            }
+        }
+    }
+
+    fun feasts(date: LocalDate): List<Feast> = Feast.entries.filter { it.date(date.year) == date }
+
+    /** The next feasts from a day on (that day included), in date order */
+    fun upcoming(from: LocalDate, count: Int): List<Pair<Feast, LocalDate>> =
+        listOf(from.year, from.year + 1).flatMap { y -> Feast.entries.map { it to it.date(y) } }
+            .filter { !it.second.isBefore(from) }
+            .sortedBy { it.second }
+            .take(count)
+
+    /** The nine days before Divine Mercy Sunday: from Good Friday to the Saturday after Easter */
+    fun isDivineMercyNovena(date: LocalDate): Boolean {
+        val goodFriday = Feast.GOOD_FRIDAY.date(date.year)
+        return !date.isBefore(goodFriday) && !date.isAfter(easter(date.year).plusDays(6))
+    }
+}

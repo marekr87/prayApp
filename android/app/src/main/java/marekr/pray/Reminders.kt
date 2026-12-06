@@ -33,7 +33,10 @@ object Reminders {
     /** A window of a few minutes – Android lets the app set such alarms without the exact-alarm permission */
     private const val WINDOW_MILLIS = 5 * 60 * 1000L
 
-    private enum class Kind(val requestCode: Int) { DAILY(1), UNFINISHED(2), ROSE_DAILY(3), ROSE_CHANGE(4) }
+    private enum class Kind(val requestCode: Int) { DAILY(1), UNFINISHED(2), ROSE_DAILY(3), ROSE_CHANGE(4), ANGELUS(5) }
+
+    /** The screen a notification opens (a route in MainActivity) */
+    const val EXTRA_ROUTE = "route"
 
     fun prefs(context: Context): SharedPreferences = context.getSharedPreferences("pray", Context.MODE_PRIVATE)
 
@@ -48,6 +51,10 @@ object Reminders {
         // Daily reminder at the chosen time
         set(context, Kind.DAILY, null,
             if (prefs.getBoolean(ReminderKeys.DAILY_ON, false)) nextTime(now, time(prefs, ReminderKeys.DAILY_TIME, ReminderKeys.DEFAULT_DAILY_TIME)) else null)
+
+        // The Angelus at noon (or the chosen time) – the Regina Caeli in the Easter season, decided when it fires
+        set(context, Kind.ANGELUS, null,
+            if (prefs.getBoolean(ReminderKeys.ANGELUS_ON, false)) nextTime(now, time(prefs, ReminderKeys.ANGELUS_TIME, ReminderKeys.DEFAULT_ANGELUS_TIME)) else null)
 
         // Evening reminder if a prayer started today has not been finished
         set(context, Kind.UNFINISHED, null, if (prefs.getBoolean(ReminderKeys.UNFINISHED_ON, false)) unfinishedTime(prefs, now) else null)
@@ -135,9 +142,13 @@ object Reminders {
                     if (roses.size > 1) "${loc.roseName(rose, roses)}: $text" else text
                 }
             }
+            Kind.ANGELUS -> loc.string(if (Liturgy.isEasterSeason(LocalDate.now())) "notif_regina_body" else "notif_angelus_body")
+                .takeIf { prefs.getBoolean(ReminderKeys.ANGELUS_ON, false) }
             null -> null
         }
-        if (text != null && notificationsAllowed(context)) show(context, kind!!.requestCode, text)
+        // Tapping the Angelus reminder opens the prayer itself
+        val route = if (kind == Kind.ANGELUS) Routes.ANGELUS else null
+        if (text != null && notificationsAllowed(context)) show(context, kind!!.requestCode, text, route)
         rescheduleAll(context)
     }
 
@@ -147,11 +158,16 @@ object Reminders {
         return rose?.let { loc.roseName(it, roses) } ?: loc.sessionTitle(id)
     }
 
-    private fun show(context: Context, id: Int, text: String) {
+    private fun show(context: Context, id: Int, text: String, route: String?) {
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel(CHANNEL_ID, "Pray", NotificationManager.IMPORTANCE_DEFAULT))
-        val open = PendingIntent.getActivity(context, 0, Intent(context, MainActivity::class.java),
-            PendingIntent.FLAG_IMMUTABLE)
+        val intent = Intent(context, MainActivity::class.java).apply {
+            putExtra(EXTRA_ROUTE, route)
+            // The open app gets the route in onNewIntent instead of a second copy of itself
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        val open = PendingIntent.getActivity(context, id, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             // The app name as the title, so it is clear where the notification comes from

@@ -126,7 +126,8 @@ fun SettingsScreen(
             }
 
             Group(loc.string("ui_notifications"),
-                footer = loc.string(if (permissionDenied) "ui_notifications_denied" else "ui_unfinished_hint")) {
+                footer = if (permissionDenied) loc.string("ui_notifications_denied")
+                    else "${loc.string("ui_unfinished_hint")}\n${loc.string("ui_angelus_hint")}") {
                 SwitchRow(loc.string("ui_daily_reminder"), settings.dailyOn) { toggleReminder(it) { on -> settings.dailyOn = on } }
                 if (settings.dailyOn) {
                     TimeRow(loc, settings.dailyTime) { settings.dailyTime = it; reminders.reschedule() }
@@ -137,6 +138,13 @@ fun SettingsScreen(
                 }
                 if (settings.unfinishedOn) {
                     TimeRow(loc, settings.unfinishedTime) { settings.unfinishedTime = it; reminders.reschedule() }
+                }
+                RowDivider()
+                SwitchRow(loc.string("ui_angelus_reminder"), settings.angelusOn) {
+                    toggleReminder(it) { on -> settings.angelusOn = on }
+                }
+                if (settings.angelusOn) {
+                    TimeRow(loc, settings.angelusTime) { settings.angelusTime = it; reminders.reschedule() }
                 }
             }
 
@@ -239,7 +247,7 @@ fun SettingsScreen(
 @Composable
 fun GuideScreen(loc: Localizer, onBack: () -> Unit) {
     val sections = listOf("home", "rosary", "additions", "praying", "finish", "outside", "chaplet", "pompeian", "rose",
-        "history", "achievements", "languages", "appearance", "sounds", "lockscreen", "notifications", "settings", "privacy")
+        "history", "achievements", "liturgy", "languages", "appearance", "sounds", "lockscreen", "notifications", "settings", "privacy")
     TintedScreen(SETTINGS_TINT, onBack) { modifier ->
         Column(
             modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 30.dp),

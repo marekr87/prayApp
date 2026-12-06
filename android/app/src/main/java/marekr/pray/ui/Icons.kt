@@ -5,6 +5,7 @@ import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.FilterVintage
 import androidx.compose.material.icons.filled.FormatQuote
@@ -34,6 +35,7 @@ object PrayIcons {
 
     /** The icon of a prayer from the log */
     fun session(id: String): ImageVector = when {
+        id == "angelus" || id == "regina" -> Icons.Filled.Notifications
         SessionInfo.isRose(id) -> rose
         id == "chaplet" -> chaplet
         else -> SessionInfo.mysterySet(id)?.icon ?: chaplet

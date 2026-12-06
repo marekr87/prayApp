@@ -130,6 +130,14 @@ class Localizer(context: Context, private val prefs: SharedPreferences) {
     /** Whether all areas use the same language */
     val usesSingleLanguage: Boolean get() = LanguageDomain.entries.map { language(it) }.toSet().size == 1
 
+    /** A text in a given language (e.g. English when a prayer has no official text in the chosen one) */
+    fun string(key: String, lang: AppLanguage): String {
+        table[lang.rawValue]?.get(key)?.takeIf { it.isNotEmpty() }?.let { return it }
+        extraValue(key, lang.code)?.let { return it }
+        table[AppLanguage.ENGLISH.rawValue]?.get(key)?.takeIf { it.isNotEmpty() }?.let { return it }
+        return key
+    }
+
     /** Order: language file → extra texts in that language → extra texts in English → English file */
     fun string(key: String, domain: LanguageDomain = LanguageDomain.APP): String {
         val lang = language(domain)
