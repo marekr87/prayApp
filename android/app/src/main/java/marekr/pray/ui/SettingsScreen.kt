@@ -247,7 +247,7 @@ fun SettingsScreen(
 @Composable
 fun GuideScreen(loc: Localizer, onBack: () -> Unit) {
     val sections = listOf("home", "rosary", "additions", "praying", "finish", "outside", "chaplet", "pompeian", "rose",
-        "history", "achievements", "liturgy", "languages", "appearance", "sounds", "lockscreen", "notifications", "settings", "privacy")
+        "intentions", "history", "achievements", "liturgy", "languages", "appearance", "sounds", "lockscreen", "notifications", "settings", "privacy")
     TintedScreen(SETTINGS_TINT, onBack) { modifier ->
         Column(
             modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 30.dp),

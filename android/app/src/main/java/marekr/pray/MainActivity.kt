@@ -43,6 +43,7 @@ import marekr.pray.ui.CompletionSheet
 import marekr.pray.ui.HistoryScreen
 import marekr.pray.ui.HomeScreen
 import marekr.pray.ui.LiturgyScreen
+import marekr.pray.ui.IntentionsScreen
 import androidx.compose.ui.platform.LocalContext
 import marekr.pray.ui.MysteriesScreen
 import marekr.pray.ui.PompeianScreen
@@ -150,6 +151,7 @@ object Routes {
     const val GUIDE = "guide"
     const val ANGELUS = "angelus"
     const val LITURGY = "liturgy"
+    const val INTENTIONS = "intentions"
 
     fun rosary(set: MysterySet) = "rosary/${set.rawValue}"
     fun additions(set: MysterySet) = "additions/${set.rawValue}"
@@ -216,7 +218,7 @@ private fun PrayNavigation(
             val rose = app.rose(id)
             if (rose != null) {
                 val session = remember(id) { Sessions.rose(rose) }
-                PrayerScreen(session, loc, app.progress, additions, settings, onLeave = reminders.reschedule, onBack = { nav.popBackStack() }) { outsideApp ->
+                PrayerScreen(session, loc, app, additions, settings, onLeave = reminders.reschedule, onBack = { nav.popBackStack() }) { outsideApp ->
                     app.finishRose(id, outsideApp)
                     // Back to the rose, where the counter has just gone up
                     nav.popBackStack()
@@ -237,7 +239,7 @@ private fun PrayNavigation(
             composable(Routes.ADDITIONS, setArgument) { entry ->
                 val set = MysterySet.fromRaw(entry.arguments?.getString("set").orEmpty()) ?: MysterySet.forDay()
                 val session = remember(set) { Sessions.rosaryWithAdditions(set, additions.mode, additions.form) }
-                PrayerScreen(session, loc, app.progress, additions, settings, onLeave = reminders.reschedule, onBack = { nav.popBackStack() }) { outsideApp ->
+                PrayerScreen(session, loc, app, additions, settings, onLeave = reminders.reschedule, onBack = { nav.popBackStack() }) { outsideApp ->
                     app.finishRosaryWithAdditions(set, outsideApp)
                     nav.popBackStack(Routes.HOME, inclusive = false)
                 }
@@ -245,7 +247,7 @@ private fun PrayNavigation(
             composable(Routes.ROSARY, setArgument) { entry ->
                 val set = MysterySet.fromRaw(entry.arguments?.getString("set").orEmpty()) ?: MysterySet.forDay()
                 val session = remember(set) { Sessions.rosary(set) }
-                PrayerScreen(session, loc, app.progress, additions, settings, onLeave = reminders.reschedule, onBack = { nav.popBackStack() }) { outsideApp ->
+                PrayerScreen(session, loc, app, additions, settings, onLeave = reminders.reschedule, onBack = { nav.popBackStack() }) { outsideApp ->
                     app.finishRosary(set, outsideApp)
                     nav.popBackStack(Routes.HOME, inclusive = false)
                 }
@@ -253,7 +255,7 @@ private fun PrayNavigation(
             composable(Routes.CHAPLET) {
                 val language = loc.language(LanguageDomain.CHAPLET)
                 val session = remember(language) { Sessions.chaplet(language, loc) }
-                PrayerScreen(session, loc, app.progress, additions, settings, onLeave = reminders.reschedule, onBack = { nav.popBackStack() }) { outsideApp ->
+                PrayerScreen(session, loc, app, additions, settings, onLeave = reminders.reschedule, onBack = { nav.popBackStack() }) { outsideApp ->
                     app.finishChaplet(outsideApp)
                     nav.popBackStack(Routes.HOME, inclusive = false)
                 }
@@ -262,10 +264,13 @@ private fun PrayNavigation(
                 val context = LocalContext.current
                 val language = loc.language(LanguageDomain.ROSARY)
                 val session = remember(language) { Sessions.angelus(context, loc) }
-                PrayerScreen(session, loc, app.progress, additions, settings, onLeave = reminders.reschedule, onBack = { nav.popBackStack() }) { outsideApp ->
+                PrayerScreen(session, loc, app, additions, settings, onLeave = reminders.reschedule, onBack = { nav.popBackStack() }) { outsideApp ->
                     app.finishAngelus(session.id, outsideApp)
                     nav.popBackStack()
                 }
+            }
+            composable(Routes.INTENTIONS) {
+                IntentionsScreen(loc, app, onBack = { nav.popBackStack() })
             }
             composable(Routes.LITURGY) {
                 LiturgyScreen(loc, onBack = { nav.popBackStack() }) { nav.navigate(it) }
@@ -276,7 +281,7 @@ private fun PrayNavigation(
             composable(Routes.POMPEIAN_PART, setArgument) { entry ->
                 val set = MysterySet.fromRaw(entry.arguments?.getString("set").orEmpty()) ?: MysterySet.JOYFULL
                 val session = remember(set) { Sessions.pompeianPart(set) }
-                PrayerScreen(session, loc, app.progress, additions, settings, onLeave = reminders.reschedule, onBack = { nav.popBackStack() }) { outsideApp ->
+                PrayerScreen(session, loc, app, additions, settings, onLeave = reminders.reschedule, onBack = { nav.popBackStack() }) { outsideApp ->
                     app.finishPompeianPart(set, outsideApp)
                     nav.popBackStack()
                 }

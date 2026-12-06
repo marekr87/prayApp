@@ -100,6 +100,10 @@ data class PrayerLogEntry(
     val timeUnknown: Boolean? = null,
     /** For the decade of the Living Rosary: which mystery it was (e.g. "sorrowful.3") */
     val roseMystery: String? = null,
+    /** The intention the prayer was offered for – its id and its words at that time
+     *  (kept in the history even if the intention is later changed or deleted) */
+    val intentionId: String? = null,
+    val intention: String? = null,
 ) {
     val day: LocalDate get() = Instant.ofEpochMilli(date).atZone(ZoneId.systemDefault()).toLocalDate()
 
@@ -153,6 +157,41 @@ class AppState(private val prefs: SharedPreferences) {
     val prayerDays: Set<LocalDate> by derivedStateOf { PrayerLog.prayerDays(log) }
     val streak: Int get() = PrayerLog.streak(prayerDays)
     val isTodayPrayerDay: Boolean get() = LocalDate.now() in prayerDays
+
+    // MARK: Intentions
+
+    /** The user's own prayer intentions, newest first */
+    var intentions by mutableStateOf(load<List<PrayerIntention>>(PrayerIntention.STORAGE_KEY) ?: emptyList())
+        private set
+
+    val intentionChoice = IntentionChoice(prefs)
+
+    /** Adds an intention and returns it (null for empty text) */
+    fun addIntention(text: String): PrayerIntention? {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return null
+        val intention = PrayerIntention(text = trimmed)
+        saveIntentions(listOf(intention) + intentions)
+        return intention
+    }
+
+    fun updateIntention(id: String, change: (PrayerIntention) -> PrayerIntention) =
+        saveIntentions(intentions.map { if (it.id == id) change(it).copy(modified = System.currentTimeMillis()) else it })
+
+    /** Prayers already offered for the intention stay in the history with its words */
+    fun removeIntention(id: String) {
+        saveIntentions(intentions.filter { it.id != id })
+        intentionChoice.forgetEverywhere(id)
+    }
+
+    /** How many prayers were offered for an intention */
+    fun prayerCount(intentionId: String): Int = log.count { it.intentionId == intentionId }
+
+    private fun saveIntentions(new: List<PrayerIntention>) {
+        if (new == intentions) return
+        intentions = new
+        save(PrayerIntention.STORAGE_KEY, intentions)
+    }
 
     // MARK: Roses of the Living Rosary
 
@@ -298,9 +337,12 @@ class AppState(private val prefs: SharedPreferences) {
         val before = unlockedIds(achievements)
         // A prayer marked as prayed elsewhere was prayed at that time, whenever it was opened in the app
         val startedAt = if (outsideApp) at else progress.startDate(sessionId)
+        // The intention chosen while praying (if it still exists) goes with the prayer into the history
+        val intention = intentionChoice.chosen(sessionId)?.let { id -> intentions.firstOrNull { it.id == id } }
+        intentionChoice.clear(sessionId)
         log = log + PrayerLogEntry(date = at, sessionId = sessionId, startedAt = startedAt,
             outsideApp = if (outsideApp) true else null, timeUnknown = if (timeUnknown) true else null,
-            roseMystery = roseMystery)
+            roseMystery = roseMystery, intentionId = intention?.id, intention = intention?.text)
         val after = unlockedIds(achievements)
         newlyUnlocked = newlyUnlocked + Achievements.all.map { it.id }.filter { it in after && it !in before }
         save("prayerLog", log)

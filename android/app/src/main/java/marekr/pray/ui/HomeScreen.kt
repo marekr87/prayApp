@@ -118,6 +118,7 @@ fun HomeScreen(loc: Localizer, app: AppState, onOpen: (String) -> Unit) {
 
             WeekStrip(loc, app) { onOpen(Routes.HISTORY) }
             LiturgyRow(loc) { onOpen(Routes.LITURGY) }
+            IntentionsRow(loc, app) { onOpen(Routes.INTENTIONS) }
             AchievementsRow(loc, app) { onOpen(Routes.ACHIEVEMENTS) }
         }
     }

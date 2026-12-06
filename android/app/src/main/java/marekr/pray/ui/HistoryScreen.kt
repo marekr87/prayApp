@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AddCircleOutline
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Verified
@@ -349,6 +350,13 @@ private fun EntryRow(loc: Localizer, app: AppState, entry: PrayerLogEntry, modif
             entry.roseMystery?.let { RoseMystery.fromId(it) }?.let {
                 Text(loc.roseMysteryFullTitle(it), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
+            }
+            entry.intention?.let {
+                val secondary = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Icon(Icons.Filled.Favorite, contentDescription = loc.string("ui_in_intention"), Modifier.size(12.dp), tint = secondary)
+                    Text(it, style = MaterialTheme.typography.labelSmall, maxLines = 2, color = secondary)
+                }
             }
             if (entry.outsideApp == true) {
                 Text(loc.string("ui_outside_app"), style = MaterialTheme.typography.labelSmall,

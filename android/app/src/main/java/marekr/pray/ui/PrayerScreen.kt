@@ -71,6 +71,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import marekr.pray.AppState
 import marekr.pray.PrayerLockScreen
 import marekr.pray.PrayerSound
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -92,7 +93,7 @@ import marekr.pray.SessionProgress
 fun PrayerScreen(
     session: PrayerSession,
     loc: Localizer,
-    progress: SessionProgress,
+    app: AppState,
     additions: RosaryAdditions,
     settings: Settings,
     /** Called when the prayer screen is left – the reminder about an unfinished prayer is scheduled then */
@@ -100,7 +101,11 @@ fun PrayerScreen(
     onBack: () -> Unit,
     onFinish: (outsideApp: Boolean) -> Unit,
 ) {
+    val progress = app.progress
     val lastIndex = session.steps.lastIndex
+    /** The intention this prayer is offered for (kept until the prayer is finished) */
+    var intentionId by remember(session.id) { mutableStateOf(app.intentionChoice.chosen(session.id)) }
+    val intentionText = intentionId?.let { id -> app.intentions.firstOrNull { it.id == id }?.text }
     val pager = rememberPagerState(initialPage = progress.index(session.id).coerceIn(0, lastIndex)) { session.steps.size }
     val scope = rememberCoroutineScope()
     val haptics = LocalHapticFeedback.current
@@ -178,6 +183,11 @@ fun PrayerScreen(
         session.tint,
         onBack,
         actions = {
+            // The intention to offer the prayer for
+            IntentionMenu(loc, app, intentionId) { id ->
+                intentionId = id
+                app.intentionChoice.choose(id, session.id)
+            }
             IconButton(onClick = { goTo(0) }) { Icon(Icons.Filled.Refresh, contentDescription = loc.string("ui_reset")) }
             // Prayed elsewhere (e.g. in church) – mark it without going through the steps
             IconButton(onClick = { confirmOutsideApp = true }) {
@@ -191,6 +201,7 @@ fun PrayerScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Header(session, step, index, loc) { showStepPicker = true }
+            intentionText?.let { ChosenIntentionLabel(loc, it) }
 
             step.beadTotal?.let { total -> BeadTracker(total, step.beadFilled, session.tint) }
 
