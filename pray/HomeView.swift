@@ -65,6 +65,9 @@ struct HomeView: View {
                             )
 
                             weekStrip
+                            if YearSummary.isSeason() && !app.log.isEmpty {
+                                yearSummaryRow
+                            }
                             intentionsRow
                             achievementsRow
                         }
@@ -223,6 +226,38 @@ struct HomeView: View {
     }
 
     // MARK: Achievements
+
+    /// From December to mid-January: an invitation to look back at the year
+    private var yearSummaryRow: some View {
+        NavigationLink(value: Route.yearSummary) {
+            HStack(spacing: 14) {
+                Image(systemName: "sparkles")
+                    .font(.title2)
+                    .frame(width: 52, height: 52)
+                    .glassEffect(.regular.tint(Color(red: 0.55, green: 0.42, blue: 0.92).opacity(0.55)), in: .circle)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text("\(loc.string("ui_year_summary_title")) \(String(YearSummary.seasonYear()))")
+                        .font(.system(.headline))
+                    Text(loc.string("ui_year_summary_home_hint"))
+                        .font(.footnote)
+                        .foregroundStyle(Color.primary.opacity(0.75))
+                        .lineLimit(2)
+                }
+
+                Spacer(minLength: 0)
+
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.primary.opacity(0.6))
+            }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect(cornerRadius: 30))
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 30))
+    }
 
     /// The user's intentions: how many are being prayed for
     private var intentionsRow: some View {

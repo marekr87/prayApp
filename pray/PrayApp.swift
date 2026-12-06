@@ -247,6 +247,9 @@ struct RootView: View {
         case .intentions:
             IntentionsView()
 
+        case .yearSummary:
+            YearSummaryView()
+
         case .guide:
             GuideView()
         }

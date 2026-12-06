@@ -38,6 +38,13 @@ struct HistoryView: View {
         .foregroundStyle(.primary)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            // The whole year in numbers
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink(value: Route.yearSummary) {
+                    Image(systemName: "chart.bar.xaxis")
+                }
+                .accessibilityLabel(loc.string("ui_year_summary"))
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 ShareLink(item: statsText) {
                     Image(systemName: "square.and.arrow.up")

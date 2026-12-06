@@ -2452,6 +2452,300 @@ enum Extras {
             "hr": "Na Apple Watchu odaberi otajstva (današnja su prva) i broji zrnca dodirom zaslona ili okretanjem krunice sata – sat lagano vibrira na svakom zrnu i jače na kraju desetice. Nazive otajstava sat dobiva s iPhonea, a izmoljena krunica ide u povijest na iPhoneu.",
             "tr": "Apple Watch’ta sırları seç (bugünküler önce gelir) ve boncukları ekrana dokunarak ya da Digital Crown’u çevirerek say – saat her boncukta hafifçe, onluğun sonunda daha güçlü titrer. Sırların adları iPhone’dan gelir, tamamlanan tesbih iPhone’daki geçmişe eklenir."
         ]
+        t["ui_year_summary"] = [
+            "pl": "Podsumowanie roku",
+            "en": "Year in review",
+            "la": "Annus recensitus",
+            "de": "Jahresrückblick",
+            "fr": "Bilan de l’année",
+            "it": "Riepilogo dell’anno",
+            "es": "Resumen del año",
+            "pt": "Retrospectiva do ano",
+            "nl": "Jaaroverzicht",
+            "sv": "Året i korthet",
+            "hr": "Pregled godine",
+            "tr": "Yılın özeti"
+        ]
+        t["ui_year_summary_title"] = [
+            "pl": "Twój rok w modlitwie",
+            "en": "Your year in prayer",
+            "la": "Annus tuus in oratione",
+            "de": "Dein Jahr im Gebet",
+            "fr": "Ton année de prière",
+            "it": "Il tuo anno di preghiera",
+            "es": "Tu año de oración",
+            "pt": "Seu ano de oração",
+            "nl": "Jouw jaar in gebed",
+            "sv": "Ditt år i bön",
+            "hr": "Tvoja godina u molitvi",
+            "tr": "Duayla geçen yılın"
+        ]
+        t["ui_year_summary_home_hint"] = [
+            "pl": "Zobacz, jak się modliłeś w tym roku",
+            "en": "See how you prayed this year",
+            "la": "Vide quomodo hoc anno orasti",
+            "de": "Sieh, wie du dieses Jahr gebetet hast",
+            "fr": "Vois comment tu as prié cette année",
+            "it": "Guarda come hai pregato quest’anno",
+            "es": "Mira cómo has rezado este año",
+            "pt": "Veja como você rezou neste ano",
+            "nl": "Bekijk hoe je dit jaar hebt gebeden",
+            "sv": "Se hur du har bett i år",
+            "hr": "Pogledaj kako si se molio ove godine",
+            "tr": "Bu yıl nasıl dua ettiğine bak"
+        ]
+        t["ui_year"] = [
+            "pl": "Rok",
+            "en": "Year",
+            "la": "Annus",
+            "de": "Jahr",
+            "fr": "Année",
+            "it": "Anno",
+            "es": "Año",
+            "pt": "Ano",
+            "nl": "Jaar",
+            "sv": "År",
+            "hr": "Godina",
+            "tr": "Yıl"
+        ]
+        t["ui_year_empty"] = [
+            "pl": "W tym roku nie ma jeszcze modlitw w historii.",
+            "en": "There are no prayers in the history for this year yet.",
+            "la": "Hoc anno nullae adhuc orationes in historia sunt.",
+            "de": "In diesem Jahr gibt es noch keine Gebete im Verlauf.",
+            "fr": "Il n’y a pas encore de prières dans l’historique cette année.",
+            "it": "Quest’anno non ci sono ancora preghiere nella cronologia.",
+            "es": "Este año aún no hay oraciones en el historial.",
+            "pt": "Ainda não há orações no histórico deste ano.",
+            "nl": "Dit jaar staan er nog geen gebeden in de geschiedenis.",
+            "sv": "Det finns inga böner i historiken för i år ännu.",
+            "hr": "Ove godine još nema molitava u povijesti.",
+            "tr": "Bu yıl geçmişte henüz dua yok."
+        ]
+        t["ui_year_prayers"] = [
+            "pl": "Wszystkie modlitwy",
+            "en": "All prayers",
+            "la": "Orationes",
+            "de": "Gebete",
+            "fr": "Prières",
+            "it": "Preghiere",
+            "es": "Oraciones",
+            "pt": "Orações",
+            "nl": "Gebeden",
+            "sv": "Böner",
+            "hr": "Molitve",
+            "tr": "Dualar"
+        ]
+        t["ui_year_rosaries"] = [
+            "pl": "Różańce",
+            "en": "Rosaries",
+            "la": "Rosaria",
+            "de": "Rosenkränze",
+            "fr": "Rosaires",
+            "it": "Rosari",
+            "es": "Rosarios",
+            "pt": "Rosários",
+            "nl": "Rozenkransen",
+            "sv": "Rosenkransar",
+            "hr": "Krunice",
+            "tr": "Tesbihler"
+        ]
+        t["ui_year_chaplets"] = [
+            "pl": "Koronki",
+            "en": "Chaplets",
+            "la": "Coronae",
+            "de": "Barmherzigkeitsrosenkränze",
+            "fr": "Chapelets",
+            "it": "Coroncine",
+            "es": "Coronillas",
+            "pt": "Terços da misericórdia",
+            "nl": "Barmhartigheidsrozenkransen",
+            "sv": "Barmhärtighetens rosenkransar",
+            "hr": "Krunice milosrđa",
+            "tr": "Merhamet tespihleri"
+        ]
+        t["ui_year_pompeian"] = [
+            "pl": "Części nowenny pompejańskiej",
+            "en": "Pompeian Novena parts",
+            "la": "Partes novenae Pompeianae",
+            "de": "Teile der pompejanischen Novene",
+            "fr": "Parties de la neuvaine de Pompéi",
+            "it": "Parti della novena di Pompei",
+            "es": "Partes de la novena de Pompeya",
+            "pt": "Partes da novena de Pompeia",
+            "nl": "Delen van de pompejaanse noveen",
+            "sv": "Delar av den pompejanska novenan",
+            "hr": "Dijelovi Pompejske devetnice",
+            "tr": "Pompey novenası bölümleri"
+        ]
+        t["ui_year_rose"] = [
+            "pl": "Dziesiątki Róży Różańcowej",
+            "en": "Living Rosary decades",
+            "la": "Decades Rosarii Viventis",
+            "de": "Gesätze im Lebendigen Rosenkranz",
+            "fr": "Dizaines du Rosaire vivant",
+            "it": "Decine del Rosario vivente",
+            "es": "Decenas del Rosario viviente",
+            "pt": "Dezenas do Rosário vivo",
+            "nl": "Tientjes van de Levende Rozenkrans",
+            "sv": "Dekader i Levande rosenkransen",
+            "hr": "Desetice Živoga ružarija",
+            "tr": "Yaşayan Tesbih onlukları"
+        ]
+        t["ui_year_longest_streak"] = [
+            "pl": "Najdłuższa seria dni",
+            "en": "Longest streak in days",
+            "la": "Longissima series dierum",
+            "de": "Längste Serie in Tagen",
+            "fr": "Plus longue série de jours",
+            "it": "Serie più lunga di giorni",
+            "es": "Racha más larga de días",
+            "pt": "Maior sequência de dias",
+            "nl": "Langste reeks dagen",
+            "sv": "Längsta svit i dagar",
+            "hr": "Najdulji niz dana",
+            "tr": "En uzun gün serisi"
+        ]
+        t["ui_year_answered"] = [
+            "pl": "Wysłuchane intencje",
+            "en": "Answered intentions",
+            "la": "Intentiones exauditae",
+            "de": "Erhörte Anliegen",
+            "fr": "Intentions exaucées",
+            "it": "Intenzioni esaudite",
+            "es": "Intenciones escuchadas",
+            "pt": "Intenções atendidas",
+            "nl": "Verhoorde intenties",
+            "sv": "Bönhörda böneämnen",
+            "hr": "Uslišane nakane",
+            "tr": "Kabul olan niyetler"
+        ]
+        t["ui_year_top_mysteries"] = [
+            "pl": "Najczęściej odmawiane",
+            "en": "Prayed most often",
+            "la": "Saepissime orata",
+            "de": "Am häufigsten gebetet",
+            "fr": "Priés le plus souvent",
+            "it": "Pregati più spesso",
+            "es": "Rezados con más frecuencia",
+            "pt": "Rezados com mais frequência",
+            "nl": "Het vaakst gebeden",
+            "sv": "Oftast bedda",
+            "hr": "Najčešće moljena",
+            "tr": "En sık dua edilen"
+        ]
+        t["ui_year_time_of_day"] = [
+            "pl": "Najczęstsza pora modlitwy",
+            "en": "Your usual time to pray",
+            "la": "Hora orandi solita",
+            "de": "Deine übliche Gebetszeit",
+            "fr": "Ton moment habituel de prière",
+            "it": "Il tuo momento abituale di preghiera",
+            "es": "Tu momento habitual de oración",
+            "pt": "Seu horário habitual de oração",
+            "nl": "Je gebruikelijke gebedsmoment",
+            "sv": "Din vanliga bönetid",
+            "hr": "Tvoje uobičajeno vrijeme molitve",
+            "tr": "Genelde dua ettiğin vakit"
+        ]
+        t["ui_year_busiest_month"] = [
+            "pl": "Najbardziej modlitewny miesiąc",
+            "en": "Month with the most prayers",
+            "la": "Mensis plurimarum orationum",
+            "de": "Monat mit den meisten Gebeten",
+            "fr": "Mois avec le plus de prières",
+            "it": "Mese con più preghiere",
+            "es": "Mes con más oraciones",
+            "pt": "Mês com mais orações",
+            "nl": "Maand met de meeste gebeden",
+            "sv": "Månaden med flest böner",
+            "hr": "Mjesec s najviše molitava",
+            "tr": "En çok dua edilen ay"
+        ]
+        t["ui_time_morning"] = [
+            "pl": "Rano",
+            "en": "Morning",
+            "la": "Mane",
+            "de": "Morgens",
+            "fr": "Le matin",
+            "it": "Al mattino",
+            "es": "Por la mañana",
+            "pt": "De manhã",
+            "nl": "’s Ochtends",
+            "sv": "På morgonen",
+            "hr": "Ujutro",
+            "tr": "Sabah"
+        ]
+        t["ui_time_afternoon"] = [
+            "pl": "Po południu",
+            "en": "Afternoon",
+            "la": "Post meridiem",
+            "de": "Nachmittags",
+            "fr": "L’après-midi",
+            "it": "Al pomeriggio",
+            "es": "Por la tarde",
+            "pt": "À tarde",
+            "nl": "’s Middags",
+            "sv": "På eftermiddagen",
+            "hr": "Poslijepodne",
+            "tr": "Öğleden sonra"
+        ]
+        t["ui_time_evening"] = [
+            "pl": "Wieczorem",
+            "en": "Evening",
+            "la": "Vesperi",
+            "de": "Abends",
+            "fr": "Le soir",
+            "it": "La sera",
+            "es": "Por la noche",
+            "pt": "À noite",
+            "nl": "’s Avonds",
+            "sv": "På kvällen",
+            "hr": "Navečer",
+            "tr": "Akşam"
+        ]
+        t["ui_time_night"] = [
+            "pl": "W nocy",
+            "en": "Night",
+            "la": "Noctu",
+            "de": "Nachts",
+            "fr": "La nuit",
+            "it": "Di notte",
+            "es": "De madrugada",
+            "pt": "De madrugada",
+            "nl": "’s Nachts",
+            "sv": "På natten",
+            "hr": "Noću",
+            "tr": "Gece"
+        ]
+        t["guide_year_t"] = [
+            "pl": "Podsumowanie roku",
+            "en": "Year in review",
+            "la": "Annus recensitus",
+            "de": "Jahresrückblick",
+            "fr": "Bilan de l’année",
+            "it": "Riepilogo dell’anno",
+            "es": "Resumen del año",
+            "pt": "Retrospectiva do ano",
+            "nl": "Jaaroverzicht",
+            "sv": "Året i korthet",
+            "hr": "Pregled godine",
+            "tr": "Yılın özeti"
+        ]
+        t["guide_year_b"] = [
+            "pl": "W historii (ikona wykresu u góry) zobaczysz swój rok w modlitwie: ile modlitw, różańców i dni modlitwy, najdłuższą serię, najczęściej odmawiane tajemnice, ulubioną porę i wysłuchane intencje. Możesz je udostępnić jako obrazek. W grudniu i na początku stycznia zaproszenie pojawia się też na ekranie głównym.",
+            "en": "In the history (the chart icon at the top) you can see your year in prayer: how many prayers, rosaries and days of prayer, your longest streak, the mysteries you prayed most, your usual time and your answered intentions. You can share it as a picture. In December and early January an invitation also appears on the home screen.",
+            "la": "In historia (icon diagrammatis in summo) annum tuum in oratione vides: quot orationes, rosaria et dies orationis, longissimam seriem, mysteria saepissime orata, horam solitam et intentiones exauditas. Ut imaginem communicare potes. Mense Decembri et ineunte Ianuario invitatio etiam in pagina prima apparet.",
+            "de": "Im Verlauf (Diagramm-Symbol oben) siehst du dein Jahr im Gebet: wie viele Gebete, Rosenkränze und Gebetstage, deine längste Serie, die häufigsten Geheimnisse, deine übliche Zeit und erhörte Anliegen. Du kannst es als Bild teilen. Im Dezember und Anfang Januar erscheint auch eine Einladung auf dem Startbildschirm.",
+            "fr": "Dans l’historique (icône de graphique en haut), tu vois ton année de prière : combien de prières, de rosaires et de jours de prière, ta plus longue série, les mystères les plus priés, ton moment habituel et les intentions exaucées. Tu peux la partager en image. En décembre et début janvier, une invitation apparaît aussi sur l’écran d’accueil.",
+            "it": "Nella cronologia (icona del grafico in alto) vedi il tuo anno di preghiera: quante preghiere, rosari e giorni di preghiera, la serie più lunga, i misteri più pregati, il momento abituale e le intenzioni esaudite. Puoi condividerlo come immagine. A dicembre e a inizio gennaio un invito appare anche nella schermata iniziale.",
+            "es": "En el historial (icono de gráfico arriba) ves tu año de oración: cuántas oraciones, rosarios y días de oración, tu racha más larga, los misterios más rezados, tu momento habitual y las intenciones escuchadas. Puedes compartirlo como imagen. En diciembre y a principios de enero aparece también una invitación en la pantalla de inicio.",
+            "pt": "No histórico (ícone de gráfico no alto) você vê seu ano de oração: quantas orações, rosários e dias de oração, sua maior sequência, os mistérios mais rezados, seu horário habitual e as intenções atendidas. Você pode compartilhá-lo como imagem. Em dezembro e no início de janeiro, um convite aparece também na tela inicial.",
+            "nl": "In de geschiedenis (grafiekpictogram bovenaan) zie je jouw jaar in gebed: hoeveel gebeden, rozenkransen en gebedsdagen, je langste reeks, de meest gebeden geheimen, je gebruikelijke moment en verhoorde intenties. Je kunt het als afbeelding delen. In december en begin januari verschijnt ook een uitnodiging op het startscherm.",
+            "sv": "I historiken (diagramsymbolen högst upp) ser du ditt år i bön: hur många böner, rosenkransar och bönedagar, din längsta svit, de mest bedda mysterierna, din vanliga tid och bönhörda böneämnen. Du kan dela det som en bild. I december och i början av januari visas också en inbjudan på startskärmen.",
+            "hr": "U povijesti (ikona grafikona na vrhu) vidiš svoju godinu u molitvi: koliko molitava, krunica i dana molitve, najdulji niz, najčešće moljena otajstva, uobičajeno vrijeme i uslišane nakane. Možeš je podijeliti kao sliku. U prosincu i početkom siječnja poziv se pojavljuje i na početnom zaslonu.",
+            "tr": "Geçmişte (üstteki grafik simgesi) duayla geçen yılını görürsün: kaç dua, tesbih ve dua günü, en uzun serin, en sık dua edilen sırlar, genelde dua ettiğin vakit ve kabul olan niyetler. Bunu resim olarak paylaşabilirsin. Aralık ve ocak başında ana ekranda da bir davet görünür."
+        ]
         t["guide_widget_t"] = ["pl": "Widżet", "en": "Widget", "la": "Instrumentum", "de": "Widget", "fr": "Widget", "it": "Widget",
                                "es": "Widget", "pt": "Widget", "nl": "Widget", "sv": "Widget", "hr": "Widget", "tr": "Widget"]
         t["guide_widget_b"] = [
