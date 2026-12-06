@@ -3301,7 +3301,7 @@ enum Extras {
             "tr": "Bugünün duası"
         ]
         t["ui_liturgy_hint"] = [
-            "pl": "Według ogólnego kalendarza Kościoła. W niektórych krajach część świąt obchodzi się w inny dzień (np. Wniebowstąpienie w niedzielę).",
+            "pl": "Według kalendarza liturgicznego Kościoła w Polsce: z uroczystościami patronów Polski i Wniebowstąpieniem w niedzielę. Daty świąt ruchomych aplikacja liczy sama, bez internetu.",
             "en": "Following the General Roman Calendar. Some countries keep certain feasts on another day (e.g. the Ascension on Sunday).",
             "la": "Secundum Calendarium Romanum Generale. In quibusdam nationibus quaedam festa alio die celebrantur (e.g. Ascensio Dominica).",
             "de": "Nach dem Allgemeinen Römischen Kalender. Manche Länder feiern einige Feste an einem anderen Tag (z. B. Christi Himmelfahrt am Sonntag).",
@@ -3893,6 +3893,244 @@ enum Extras {
             "tr": "Aynı tespih, ama her Selam Sana Meryem duasında İsa adından sonra gizemle ilgili kısa bir cümle eklenir – ayrı bir kartta. “Yardımlı” her onlu için hazır ekleme dizilerinden birini kurayla seçer, “Kendi” kendi eklemelerini yazmana izin verir – bu tespihin sonuna dek kalır. İlk üç Selam Sana Meryem iman, umut ve sevgi içindir. Tam biçim her tanede bütün Selam Sana Meryem’dir, kısa biçim “Aziz Meryem”i yalnızca 10. tanede söyler. Geçmişte ve başarılarda normal bir tespih gibi sayılır."
         ]
 
+        t["ui_accessibility"] = [
+            "pl": "Ułatwienia dostępu",
+            "en": "Accessibility",
+            "la": "Accessibilitas",
+            "de": "Bedienungshilfen",
+            "fr": "Accessibilité",
+            "it": "Accessibilità",
+            "es": "Accesibilidad",
+            "pt": "Acessibilidade",
+            "nl": "Toegankelijkheid",
+            "sv": "Hjälpmedel",
+            "hr": "Pristupačnost",
+            "tr": "Erişilebilirlik"
+        ]
+        t["ui_prayer_text_size"] = [
+            "pl": "Wielkość tekstu modlitw",
+            "en": "Prayer text size",
+            "la": "Magnitudo textus orationum",
+            "de": "Textgröße der Gebete",
+            "fr": "Taille du texte des prières",
+            "it": "Dimensione del testo delle preghiere",
+            "es": "Tamaño del texto de las oraciones",
+            "pt": "Tamanho do texto das orações",
+            "nl": "Tekstgrootte van de gebeden",
+            "sv": "Textstorlek för bönerna",
+            "hr": "Veličina teksta molitava",
+            "tr": "Dua metni boyutu"
+        ]
+        t["ui_reading_mode"] = [
+            "pl": "Tryb czytania (wysoki kontrast)",
+            "en": "Reading mode (high contrast)",
+            "la": "Modus legendi (magnus contrarius)",
+            "de": "Lesemodus (hoher Kontrast)",
+            "fr": "Mode lecture (contraste élevé)",
+            "it": "Modalità lettura (alto contrasto)",
+            "es": "Modo lectura (alto contraste)",
+            "pt": "Modo leitura (alto contraste)",
+            "nl": "Leesmodus (hoog contrast)",
+            "sv": "Läsläge (hög kontrast)",
+            "hr": "Način čitanja (visoki kontrast)",
+            "tr": "Okuma modu (yüksek kontrast)"
+        ]
+        t["ui_bold_prayers"] = [
+            "pl": "Pogrubiony tekst modlitw",
+            "en": "Bold prayer text",
+            "la": "Textus orationum crassus",
+            "de": "Gebete in Fettschrift",
+            "fr": "Prières en gras",
+            "it": "Preghiere in grassetto",
+            "es": "Oraciones en negrita",
+            "pt": "Orações em negrito",
+            "nl": "Gebeden vetgedrukt",
+            "sv": "Böner i fetstil",
+            "hr": "Podebljani tekst molitava",
+            "tr": "Kalın dua metni"
+        ]
+        t["ui_tap_to_advance"] = [
+            "pl": "Stuknij tekst, aby przejść dalej",
+            "en": "Tap the text to go on",
+            "la": "Textum tange ut pergas",
+            "de": "Auf den Text tippen, um weiterzugehen",
+            "fr": "Toucher le texte pour avancer",
+            "it": "Tocca il testo per andare avanti",
+            "es": "Toca el texto para avanzar",
+            "pt": "Toque no texto para avançar",
+            "nl": "Tik op de tekst om verder te gaan",
+            "sv": "Tryck på texten för att gå vidare",
+            "hr": "Dodirni tekst za dalje",
+            "tr": "İlerlemek için metne dokun"
+        ]
+        t["ui_speech_rate"] = [
+            "pl": "Tempo czytania na głos",
+            "en": "Reading aloud speed",
+            "la": "Celeritas lectionis",
+            "de": "Vorlesetempo",
+            "fr": "Vitesse de lecture à voix haute",
+            "it": "Velocità di lettura ad alta voce",
+            "es": "Velocidad de lectura en voz alta",
+            "pt": "Velocidade da leitura em voz alta",
+            "nl": "Voorleessnelheid",
+            "sv": "Uppläsningstempo",
+            "hr": "Brzina čitanja naglas",
+            "tr": "Sesli okuma hızı"
+        ]
+        t["ui_auto_read"] = [
+            "pl": "Czytaj od razu po otwarciu modlitwy",
+            "en": "Read aloud as soon as a prayer opens",
+            "la": "Statim lege cum oratio aperitur",
+            "de": "Sofort vorlesen, wenn ein Gebet geöffnet wird",
+            "fr": "Lire dès l’ouverture d’une prière",
+            "it": "Leggi subito quando si apre una preghiera",
+            "es": "Leer en cuanto se abre una oración",
+            "pt": "Ler assim que uma oração abrir",
+            "nl": "Meteen voorlezen als een gebed opent",
+            "sv": "Läs upp direkt när en bön öppnas",
+            "hr": "Čitaj odmah kad se molitva otvori",
+            "tr": "Dua açılınca hemen sesli oku"
+        ]
+        t["ui_simple_home"] = [
+            "pl": "Uproszczony ekran główny",
+            "en": "Simplified home screen",
+            "la": "Pagina principalis simplex",
+            "de": "Vereinfachter Startbildschirm",
+            "fr": "Écran d’accueil simplifié",
+            "it": "Schermata principale semplificata",
+            "es": "Pantalla de inicio simplificada",
+            "pt": "Tela inicial simplificada",
+            "nl": "Vereenvoudigd beginscherm",
+            "sv": "Förenklad startskärm",
+            "hr": "Pojednostavljeni početni zaslon",
+            "tr": "Sadeleştirilmiş ana ekran"
+        ]
+        t["ui_accessibility_hint"] = [
+            "pl": "Tryb czytania pokazuje modlitwę na jednolitym tle, bez ruchu i szkła. Uproszczony ekran główny ukrywa osiągnięcia i podsumowania. Aplikacja korzysta też z ustawień iPhone’a: Większy tekst, VoiceOver (podwójne stuknięcie dwoma palcami przechodzi dalej), Ogranicz ruch i Zwiększ kontrast.",
+            "en": "Reading mode shows the prayer on a plain background, without motion or glass. The simplified home screen hides achievements and summaries. The app also follows your iPhone’s settings: Larger Text, VoiceOver (a two-finger double tap goes on), Reduce Motion and Increase Contrast.",
+            "la": "Modus legendi orationem in fundo simplici sine motu et vitro ostendit. Pagina principalis simplex praemia et summas celat. Applicatio etiam optiones iPhone sequitur: Larger Text, VoiceOver (duplex tactus duobus digitis pergit), Reduce Motion et Increase Contrast.",
+            "de": "Der Lesemodus zeigt das Gebet auf einfarbigem Hintergrund, ohne Bewegung und Glas. Der vereinfachte Startbildschirm blendet Erfolge und Rückblicke aus. Die App folgt auch den iPhone-Einstellungen: Größerer Text, VoiceOver (zweimal mit zwei Fingern tippen geht weiter), Bewegung reduzieren und Kontrast erhöhen.",
+            "fr": "Le mode lecture affiche la prière sur un fond uni, sans mouvement ni verre. L’écran d’accueil simplifié masque les réussites et les bilans. L’app suit aussi les réglages de l’iPhone : Texte plus grand, VoiceOver (un double toucher à deux doigts fait avancer), Réduire les animations et Augmenter le contraste.",
+            "it": "La modalità lettura mostra la preghiera su uno sfondo uniforme, senza movimento né vetro. La schermata principale semplificata nasconde traguardi e riepiloghi. L’app segue anche le impostazioni dell’iPhone: Testo più grande, VoiceOver (un doppio tocco con due dita va avanti), Riduci movimento e Aumenta contrasto.",
+            "es": "El modo lectura muestra la oración sobre un fondo liso, sin movimiento ni cristal. La pantalla de inicio simplificada oculta los logros y los resúmenes. La app también sigue los ajustes del iPhone: Texto más grande, VoiceOver (un doble toque con dos dedos avanza), Reducir movimiento y Aumentar contraste.",
+            "pt": "O modo leitura mostra a oração num fundo liso, sem movimento nem vidro. A tela inicial simplificada oculta as conquistas e os resumos. O app também segue os ajustes do iPhone: Texto Maior, VoiceOver (um toque duplo com dois dedos avança), Reduzir Movimento e Aumentar Contraste.",
+            "nl": "De leesmodus toont het gebed op een effen achtergrond, zonder beweging en glas. Het vereenvoudigde beginscherm verbergt prestaties en overzichten. De app volgt ook de instellingen van je iPhone: Grotere tekst, VoiceOver (twee keer tikken met twee vingers gaat verder), Verminder beweging en Verhoog contrast.",
+            "sv": "Läsläget visar bönen på en enfärgad bakgrund, utan rörelse och glas. Den förenklade startskärmen döljer prestationer och sammanfattningar. Appen följer också iPhones inställningar: Större text, VoiceOver (dubbeltryck med två fingrar går vidare), Minska rörelse och Öka kontrast.",
+            "hr": "Način čitanja prikazuje molitvu na jednobojnoj pozadini, bez pokreta i stakla. Pojednostavljeni početni zaslon skriva postignuća i sažetke. Aplikacija prati i postavke iPhonea: Veći tekst, VoiceOver (dvostruki dodir s dva prsta ide dalje), Smanji pokrete i Povećaj kontrast.",
+            "tr": "Okuma modu duayı hareket ve cam olmadan düz bir arka planda gösterir. Sadeleştirilmiş ana ekran başarıları ve özetleri gizler. Uygulama iPhone ayarlarını da izler: Daha Büyük Metin, VoiceOver (iki parmakla çift dokunma ilerletir), Hareketi Azalt ve Kontrastı Artır."
+        ]
+        t["guide_accessibility_t"] = [
+            "pl": "Ułatwienia dostępu",
+            "en": "Accessibility",
+            "la": "Accessibilitas",
+            "de": "Bedienungshilfen",
+            "fr": "Accessibilité",
+            "it": "Accessibilità",
+            "es": "Accesibilidad",
+            "pt": "Acessibilidade",
+            "nl": "Toegankelijkheid",
+            "sv": "Hjälpmedel",
+            "hr": "Pristupačnost",
+            "tr": "Erişilebilirlik"
+        ]
+        t["guide_accessibility_b"] = [
+            "pl": "W ustawieniach, w sekcji „Ułatwienia dostępu”, powiększysz sam tekst modlitw (suwak z podglądem), włączysz tryb czytania z wysokim kontrastem i pogrubiony tekst. Możesz też przechodzić dalej stuknięciem w tekst modlitwy zamiast w przycisk, ustawić tempo czytania na głos i sprawić, by modlitwa była czytana od razu po otwarciu – wtedy można się modlić bez patrzenia. Uproszczony ekran główny pokazuje modlitwy bez osiągnięć i podsumowań. Przy każdym kroku telefon delikatnie wibruje, a mocniej na początku nowej dziesiątki. Aplikacja działa z VoiceOver (podwójne stuknięcie dwoma palcami przechodzi do następnej modlitwy) i korzysta z ustawień Większy tekst, Ogranicz ruch i Zwiększ kontrast. Zegarek pokazuje modlitwy w tej samej wielkości i grubości.",
+            "en": "In settings, under “Accessibility”, you can enlarge just the prayer text (a slider with a preview) and turn on a high-contrast reading mode and bold text. You can also go on by tapping the prayer text instead of the button, set the reading aloud speed and have a prayer read as soon as it opens – so you can pray without looking. The simplified home screen shows the prayers without achievements and summaries. The phone taps gently at each step and more strongly at the start of a new decade. The app works with VoiceOver (a two-finger double tap goes to the next prayer) and follows Larger Text, Reduce Motion and Increase Contrast. The watch shows the prayers in the same size and weight.",
+            "la": "In optionibus, sub „Accessibilitas”, solum textum orationum augere potes (cum exemplo), modum legendi cum magno contrario et textum crassum accendere. Etiam textum orationis tangendo pergere potes, celeritatem lectionis statuere et orationem statim legi cum aperitur – sic sine aspectu orare potes. Pagina principalis simplex orationes sine praemiis et summis ostendit. Telephonum ad singulos gradus leniter vibrat, fortius in initio novae decadis. Applicatio cum VoiceOver operatur et optiones Larger Text, Reduce Motion, Increase Contrast sequitur. Horologium orationes eadem magnitudine ostendit.",
+            "de": "In den Einstellungen unter „Bedienungshilfen“ vergrößerst du nur den Gebetstext (Schieberegler mit Vorschau) und schaltest einen Lesemodus mit hohem Kontrast und Fettschrift ein. Du kannst auch durch Tippen auf den Gebetstext statt auf die Taste weitergehen, das Vorlesetempo einstellen und ein Gebet sofort beim Öffnen vorlesen lassen – so kannst du beten, ohne hinzusehen. Der vereinfachte Startbildschirm zeigt die Gebete ohne Erfolge und Rückblicke. Das Telefon tippt bei jedem Schritt sanft und am Anfang eines neuen Gesätzes stärker. Die App funktioniert mit VoiceOver (zweimal mit zwei Fingern tippen geht zum nächsten Gebet) und folgt Größerer Text, Bewegung reduzieren und Kontrast erhöhen. Die Uhr zeigt die Gebete in derselben Größe und Stärke.",
+            "fr": "Dans les réglages, sous « Accessibilité », tu peux agrandir seulement le texte des prières (curseur avec aperçu) et activer un mode lecture à contraste élevé et le texte en gras. Tu peux aussi avancer en touchant le texte de la prière plutôt que le bouton, régler la vitesse de lecture à voix haute et faire lire une prière dès son ouverture – pour prier sans regarder. L’écran d’accueil simplifié montre les prières sans réussites ni bilans. Le téléphone tapote doucement à chaque étape et plus fort au début d’une nouvelle dizaine. L’app fonctionne avec VoiceOver (un double toucher à deux doigts passe à la prière suivante) et suit Texte plus grand, Réduire les animations et Augmenter le contraste. La montre affiche les prières dans la même taille et la même graisse.",
+            "it": "Nelle impostazioni, in «Accessibilità», puoi ingrandire solo il testo delle preghiere (cursore con anteprima) e attivare una modalità lettura ad alto contrasto e il grassetto. Puoi anche andare avanti toccando il testo della preghiera invece del pulsante, impostare la velocità della lettura ad alta voce e far leggere una preghiera appena si apre – così puoi pregare senza guardare. La schermata principale semplificata mostra le preghiere senza traguardi e riepiloghi. Il telefono vibra leggermente a ogni passo e più forte all’inizio di una nuova decina. L’app funziona con VoiceOver (un doppio tocco con due dita passa alla preghiera successiva) e segue Testo più grande, Riduci movimento e Aumenta contrasto. L’orologio mostra le preghiere nella stessa dimensione e nello stesso spessore.",
+            "es": "En los ajustes, en «Accesibilidad», puedes agrandar solo el texto de las oraciones (control deslizante con vista previa) y activar un modo lectura de alto contraste y el texto en negrita. También puedes avanzar tocando el texto de la oración en lugar del botón, ajustar la velocidad de lectura en voz alta y hacer que una oración se lea en cuanto se abre, para rezar sin mirar. La pantalla de inicio simplificada muestra las oraciones sin logros ni resúmenes. El teléfono vibra suavemente en cada paso y más fuerte al empezar una nueva decena. La app funciona con VoiceOver (un doble toque con dos dedos pasa a la siguiente oración) y sigue Texto más grande, Reducir movimiento y Aumentar contraste. El reloj muestra las oraciones con el mismo tamaño y grosor.",
+            "pt": "Nos ajustes, em «Acessibilidade», você pode aumentar só o texto das orações (controle deslizante com pré-visualização) e ativar um modo leitura de alto contraste e o texto em negrito. Também pode avançar tocando no texto da oração em vez do botão, ajustar a velocidade da leitura em voz alta e fazer uma oração ser lida assim que abrir – para rezar sem olhar. A tela inicial simplificada mostra as orações sem conquistas nem resumos. O telefone vibra levemente a cada passo e mais forte no início de uma nova dezena. O app funciona com VoiceOver (um toque duplo com dois dedos passa para a oração seguinte) e segue Texto Maior, Reduzir Movimento e Aumentar Contraste. O relógio mostra as orações no mesmo tamanho e espessura.",
+            "nl": "In de instellingen, onder ‘Toegankelijkheid’, vergroot je alleen de gebedstekst (schuifknop met voorbeeld) en zet je een leesmodus met hoog contrast en vetgedrukte tekst aan. Je kunt ook verder gaan door op de gebedstekst te tikken in plaats van op de knop, de voorleessnelheid instellen en een gebed meteen laten voorlezen als het opent – zo kun je bidden zonder te kijken. Het vereenvoudigde beginscherm toont de gebeden zonder prestaties en overzichten. De telefoon tikt zacht bij elke stap en sterker aan het begin van een nieuw tientje. De app werkt met VoiceOver (twee keer tikken met twee vingers gaat naar het volgende gebed) en volgt Grotere tekst, Verminder beweging en Verhoog contrast. Het horloge toont de gebeden in dezelfde grootte en dikte.",
+            "sv": "I inställningarna, under ”Hjälpmedel”, kan du förstora bara bönetexten (reglage med förhandsvisning) och slå på ett läsläge med hög kontrast och fetstil. Du kan också gå vidare genom att trycka på bönetexten i stället för på knappen, ställa in uppläsningstempot och låta en bön läsas upp direkt när den öppnas – så kan du be utan att titta. Den förenklade startskärmen visar bönerna utan prestationer och sammanfattningar. Telefonen knackar lätt vid varje steg och kraftigare i början av en ny dekad. Appen fungerar med VoiceOver (dubbeltryck med två fingrar går till nästa bön) och följer Större text, Minska rörelse och Öka kontrast. Klockan visar bönerna i samma storlek och tjocklek.",
+            "hr": "U postavkama, pod „Pristupačnost”, možeš povećati samo tekst molitava (klizač s pregledom) i uključiti način čitanja s visokim kontrastom i podebljani tekst. Možeš i ići dalje dodirom teksta molitve umjesto gumba, podesiti brzinu čitanja naglas i dati da se molitva čita čim se otvori – tako možeš moliti bez gledanja. Pojednostavljeni početni zaslon prikazuje molitve bez postignuća i sažetaka. Telefon lagano vibrira na svakom koraku i jače na početku nove desetice. Aplikacija radi s VoiceOverom (dvostruki dodir s dva prsta ide na sljedeću molitvu) i prati Veći tekst, Smanji pokrete i Povećaj kontrast. Sat prikazuje molitve iste veličine i debljine.",
+            "tr": "Ayarlarda “Erişilebilirlik” bölümünde yalnızca dua metnini büyütebilir (önizlemeli kaydırıcı), yüksek kontrastlı okuma modunu ve kalın metni açabilirsin. Düğme yerine dua metnine dokunarak ilerleyebilir, sesli okuma hızını ayarlayabilir ve dua açılır açılmaz sesli okunmasını sağlayabilirsin – böylece bakmadan dua edebilirsin. Sadeleştirilmiş ana ekran duaları başarılar ve özetler olmadan gösterir. Telefon her adımda hafifçe, yeni bir onluğun başında daha güçlü titrer. Uygulama VoiceOver ile çalışır (iki parmakla çift dokunma sonraki duaya geçer) ve Daha Büyük Metin, Hareketi Azalt ve Kontrastı Artır ayarlarını izler. Saat duaları aynı boyut ve kalınlıkta gösterir."
+        ]
+        t["lit_easterMonday"] = [
+            "pl": "Poniedziałek Wielkanocny",
+            "en": "Easter Monday",
+            "la": "Feria II infra octavam Paschae",
+            "de": "Ostermontag",
+            "fr": "Lundi de Pâques",
+            "it": "Lunedì dell’Angelo",
+            "es": "Lunes de Pascua",
+            "pt": "Segunda-feira de Páscoa",
+            "nl": "Tweede Paasdag",
+            "sv": "Annandag påsk",
+            "hr": "Uskrsni ponedjeljak",
+            "tr": "Paskalya Pazartesi"
+        ]
+        t["lit_stStephen"] = [
+            "pl": "Świętego Szczepana – drugi dzień Bożego Narodzenia",
+            "en": "Saint Stephen, the first martyr",
+            "la": "Sancti Stephani, protomartyris",
+            "de": "Heiliger Stephanus – Zweiter Weihnachtstag",
+            "fr": "Saint Étienne, premier martyr",
+            "it": "Santo Stefano, primo martire",
+            "es": "San Esteban, protomártir",
+            "pt": "Santo Estêvão, primeiro mártir",
+            "nl": "Heilige Stefanus – Tweede Kerstdag",
+            "sv": "Den helige Stefanos – Annandag jul",
+            "hr": "Sveti Stjepan, prvomučenik",
+            "tr": "Aziz İstefanos, ilk şehit"
+        ]
+        t["lit_stAdalbert"] = [
+            "pl": "Świętego Wojciecha, patrona Polski",
+            "en": "Saint Adalbert, patron of Poland",
+            "la": "Sancti Adalberti, patroni Poloniae",
+            "de": "Heiliger Adalbert, Patron Polens",
+            "fr": "Saint Adalbert, patron de la Pologne",
+            "it": "Sant’Adalberto, patrono della Polonia",
+            "es": "San Adalberto, patrono de Polonia",
+            "pt": "Santo Adalberto, padroeiro da Polônia",
+            "nl": "Heilige Adalbert, patroon van Polen",
+            "sv": "Den helige Adalbert, Polens skyddshelgon",
+            "hr": "Sveti Vojtjeh, zaštitnik Poljske",
+            "tr": "Aziz Adalbert, Polonya’nın koruyucusu"
+        ]
+        t["lit_ourLadyQueenOfPoland"] = [
+            "pl": "Najświętszej Maryi Panny, Królowej Polski",
+            "en": "Our Lady, Queen of Poland",
+            "la": "Beatae Mariae Virginis, Reginae Poloniae",
+            "de": "Maria, Königin Polens",
+            "fr": "Notre-Dame, Reine de la Pologne",
+            "it": "Beata Vergine Maria, Regina della Polonia",
+            "es": "Nuestra Señora, Reina de Polonia",
+            "pt": "Nossa Senhora, Rainha da Polônia",
+            "nl": "Onze-Lieve-Vrouw, Koningin van Polen",
+            "sv": "Jungfru Maria, Polens drottning",
+            "hr": "Blažena Djevica Marija, Kraljica Poljske",
+            "tr": "Polonya Kraliçesi Meryem Ana"
+        ]
+        t["lit_stStanislaus"] = [
+            "pl": "Świętego Stanisława, patrona Polski",
+            "en": "Saint Stanislaus, patron of Poland",
+            "la": "Sancti Stanislai, patroni Poloniae",
+            "de": "Heiliger Stanislaus, Patron Polens",
+            "fr": "Saint Stanislas, patron de la Pologne",
+            "it": "San Stanislao, patrono della Polonia",
+            "es": "San Estanislao, patrono de Polonia",
+            "pt": "Santo Estanislau, padroeiro da Polônia",
+            "nl": "Heilige Stanislaus, patroon van Polen",
+            "sv": "Den helige Stanislaus, Polens skyddshelgon",
+            "hr": "Sveti Stanislav, zaštitnik Poljske",
+            "tr": "Aziz Stanislaus, Polonya’nın koruyucusu"
+        ]
+        t["lit_ourLadyOfCzestochowa"] = [
+            "pl": "Najświętszej Maryi Panny Częstochowskiej",
+            "en": "Our Lady of Częstochowa",
+            "la": "Beatae Mariae Virginis Claromontanae",
+            "de": "Unsere Liebe Frau von Tschenstochau",
+            "fr": "Notre-Dame de Częstochowa",
+            "it": "Madonna di Częstochowa",
+            "es": "Nuestra Señora de Częstochowa",
+            "pt": "Nossa Senhora de Częstochowa",
+            "nl": "Onze-Lieve-Vrouw van Częstochowa",
+            "sv": "Jungfru Maria av Częstochowa",
+            "hr": "Gospa Čenstohovska",
+            "tr": "Częstochowa Meryem Ana"
+        ]
         return t
     }()
 }

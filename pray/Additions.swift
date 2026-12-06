@@ -346,7 +346,7 @@ struct HailMaryWithAddition: View {
                                   tint: session.tint)
             } else if let addition = loc.addition(for: step, in: session) {
                 Text("\(addition)\(rest == nil ? "." : "")")
-                    .font(.title3.weight(.semibold))
+                    .prayerFont(.title3, weight: .semibold)
                     .lineSpacing(5)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
@@ -362,7 +362,7 @@ struct HailMaryWithAddition: View {
 
     private func part(_ text: String) -> some View {
         Text(text)
-            .font(.title3)
+            .prayerFont(.title3)
             .lineSpacing(6)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)

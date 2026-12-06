@@ -59,6 +59,9 @@ struct WatchSnapshot: Codable, Equatable {
     var texts: [String]
     /// A few words of the interface in the app language
     var words: [String: String]
+    /// The accessibility settings of the phone: the size of the prayer text (1 = as the system) and bold
+    var textScale: Double?
+    var boldText: Bool?
 }
 
 extension WatchSnapshot {

@@ -164,7 +164,8 @@ struct PrayerView: View {
                 let step = prayer.steps[progress.step]
                 ScrollView {
                     StepContent(step: step, prayer: prayer, text: snapshot?.texts[safe: step.text] ?? "", tint: tint,
-                                position: "\(progress.step + 1) / \(prayer.steps.count)")
+                                position: "\(progress.step + 1) / \(prayer.steps.count)",
+                                textScale: snapshot?.textScale ?? 1, bold: snapshot?.boldText ?? false)
                         .contentShape(.rect)
                         .onTapGesture { withAnimation(.snappy) { progress.advance(in: prayer) } }
                 }
@@ -223,6 +224,11 @@ struct StepContent: View {
     let tint: Color
     /// "12 / 81" – the step within the prayer
     let position: String
+    /// The prayer text size and bold, as chosen in the accessibility settings on the phone
+    let textScale: Double
+    let bold: Bool
+    @ScaledMetric(relativeTo: .footnote) private var textSize = 15.0
+    @ScaledMetric(relativeTo: .headline) private var titleSize = 17.0
 
     var body: some View {
         VStack(spacing: 6) {
@@ -251,7 +257,7 @@ struct StepContent: View {
             }
 
             Text(step.title)
-                .font(step.isAnnouncement ? .title3.weight(.bold) : .headline)
+                .font(.system(size: titleSize * (step.isAnnouncement ? 1.15 : 1) * min(textScale, 1.6), weight: .bold))
                 .multilineTextAlignment(.center)
 
             if let fruit = step.fruit {
@@ -266,11 +272,13 @@ struct StepContent: View {
             }
 
             Text(text)
-                .font(.footnote)
+                .font(.system(size: textSize * textScale, weight: bold ? .semibold : .regular))
                 .multilineTextAlignment(.center)
                 .padding(.top, 2)
         }
         .frame(maxWidth: .infinity)
+        // VoiceOver reads the step as one: where we are, the prayer and its text
+        .accessibilityElement(children: .combine)
     }
 }
 

@@ -64,6 +64,9 @@ struct WatchSnapshot: Codable, Equatable {
     var texts: [String]
     /// A few words of the interface in the app language
     var words: [String: String]
+    /// The accessibility settings of the phone: the size of the prayer text (1 = as the system) and bold
+    var textScale: Double?
+    var boldText: Bool?
 }
 
 // MARK: - Building the data
@@ -130,7 +133,10 @@ extension WatchSnapshot {
             "next": loc.string("ui_next"),
             "done": loc.string("ui_done"),
         ]
-        return WatchSnapshot(days: days, sections: sections, prayers: builder.prayers, texts: builder.texts, words: words)
+        let defaults = UserDefaults.standard
+        return WatchSnapshot(days: days, sections: sections, prayers: builder.prayers, texts: builder.texts, words: words,
+                             textScale: defaults.object(forKey: AccessibilityKeys.textScale) as? Double,
+                             boldText: defaults.bool(forKey: AccessibilityKeys.boldText))
     }
 
     /// Red, green and blue of a color

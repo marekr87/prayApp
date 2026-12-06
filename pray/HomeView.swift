@@ -5,6 +5,7 @@ struct HomeView: View {
     @Environment(AppState.self) private var app
     @Environment(\.colorScheme) private var colorScheme
     /// Set at the root while the title screen covers the menu
+    @AppStorage(AccessibilityKeys.simpleHome) private var simpleHome = false
     @Environment(\.auroraPaused) private var titleCovers
     @State private var showSettings = false
     /// While the list scrolls, the moving background pauses –
@@ -66,11 +67,12 @@ struct HomeView: View {
 
                             weekStrip
                             liturgyRow
-                            if YearSummary.isSeason() && !app.log.isEmpty {
+                            // The simplified home screen: no summaries or achievements
+                            if !simpleHome, YearSummary.isSeason(), !app.log.isEmpty {
                                 yearSummaryRow
                             }
                             intentionsRow
-                            achievementsRow
+                            if !simpleHome { achievementsRow }
                         }
                     }
                 }
@@ -233,7 +235,7 @@ struct HomeView: View {
         let today = Date.now
         let season = Liturgy.season(on: today)
         let color = Color(red: season.color.red, green: season.color.green, blue: season.color.blue)
-        let feast = Liturgy.feasts(on: today).first
+        let feast = Liturgy.feasts(on: today, language: loc.language).first
         return NavigationLink(value: Route.liturgy) {
             HStack(spacing: 14) {
                 Image(systemName: "book.closed.fill")

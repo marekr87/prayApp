@@ -46,7 +46,7 @@ struct LiturgyView: View {
                 Text(loc.string(season.titleKey))
                     .font(.headline)
             }
-            ForEach(Liturgy.feasts(on: today), id: \.self) { feast in
+            ForEach(Liturgy.feasts(on: today, language: loc.language), id: \.self) { feast in
                 Text(loc.string(feast.titleKey))
                     .font(.system(.title3, weight: .bold))
                     .multilineTextAlignment(.center)
@@ -137,7 +137,7 @@ struct LiturgyView: View {
                 .font(.headline)
                 .padding(.leading, 4)
             VStack(spacing: 0) {
-                let next = Liturgy.upcoming(from: Calendar.current.date(byAdding: .day, value: 1, to: today) ?? today, count: 8)
+                let next = Liturgy.upcoming(from: Calendar.current.date(byAdding: .day, value: 1, to: today) ?? today, count: 8, language: loc.language)
                 ForEach(Array(next.enumerated()), id: \.offset) { index, item in
                     if index > 0 { Divider().padding(.leading, 16) }
                     HStack(alignment: .firstTextBaseline, spacing: 12) {

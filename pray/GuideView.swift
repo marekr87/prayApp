@@ -27,6 +27,7 @@ struct GuideView: View {
         ("watch", "applewatch"),
         ("sounds", "speaker.wave.2.fill"),
         ("voice", "waveform"),
+        ("accessibility", "accessibility"),
         ("lockscreen", "lock.iphone"),
         ("notifications", "bell.fill"),
         ("icloud", "icloud.fill"),

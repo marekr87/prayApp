@@ -48,6 +48,9 @@ struct RootView: View {
     @Environment(AppState.self) private var app
     @Environment(Localizer.self) private var loc
     @AppStorage("haptics") private var haptics = true
+    @AppStorage(AccessibilityKeys.simpleHome) private var simpleHome = false
+    @AppStorage(AccessibilityKeys.textScale) private var textScale = 1.0
+    @AppStorage(AccessibilityKeys.boldText) private var boldText = false
     @State private var path: [Route] = []
     // The widget takes the look of the app
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
@@ -111,6 +114,9 @@ struct RootView: View {
         .onChange(of: loc.language(for: .chaplet)) { WatchBridge.shared.update(loc: loc) }
         .onChange(of: app.pompeian) { WatchBridge.shared.update(loc: loc) }
         .onChange(of: app.roses) { WatchBridge.shared.update(loc: loc) }
+        // The watch shows the prayers in the same size and weight
+        .onChange(of: textScale) { WatchBridge.shared.update(loc: loc) }
+        .onChange(of: boldText) { WatchBridge.shared.update(loc: loc) }
         .task(id: syncState) { CloudSync.shared.push() }
     }
 
@@ -170,7 +176,7 @@ struct RootView: View {
             CompletionView(completion: completion).appStyle()
         }
         .overlay(alignment: .top) {
-            if let id = app.newlyUnlocked.first, let achievement = Achievements.byId[id] {
+            if !simpleHome, let id = app.newlyUnlocked.first, let achievement = Achievements.byId[id] {
                 AchievementToast(achievement: achievement)
                     .id(id)
                     .transition(.move(edge: .top).combined(with: .opacity))

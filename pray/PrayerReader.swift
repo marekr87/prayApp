@@ -42,8 +42,10 @@ final class PrayerReader: NSObject, AVSpeechSynthesizerDelegate {
         try? AVAudioSession.sharedInstance().setActive(true)
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = voice
-        // A calm pace, a little slower than speech
-        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.92
+        // A calm pace, a little slower than speech – faster or slower as set in the accessibility settings
+        let chosen = UserDefaults.standard.object(forKey: AccessibilityKeys.speechRate) as? Double ?? 1
+        let rate = AVSpeechUtteranceDefaultSpeechRate * 0.92 * Float(chosen.clamped(to: AccessibilityKeys.speechRateRange))
+        utterance.rate = min(max(rate, AVSpeechUtteranceMinimumSpeechRate), AVSpeechUtteranceMaximumSpeechRate)
         utterance.postUtteranceDelay = 0.6
         onFinish = then
         synthesizer.speak(utterance)
