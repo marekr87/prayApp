@@ -332,14 +332,28 @@ final class AppState {
         completion = PrayerCompletion(kind: .additions(set), date: .now)
     }
 
-    /// A rosary prayed on the Apple Watch – counted and logged like one prayed in the app,
+    /// A prayer prayed on the Apple Watch – counted and logged like one prayed in the app,
     /// without the summary sheet (the user is on the watch). Each one is logged once.
-    func finishRosaryFromWatch(_ set: MysterySet, startedAt: Date?, finishedAt: Date) {
-        let sessionId = "rosary.\(set.rawValue)"
+    func finishFromWatch(_ sessionId: String, startedAt: Date?, finishedAt: Date) {
         guard !log.contains(where: { $0.sessionId == sessionId && abs($0.date.timeIntervalSince(finishedAt)) < 1 }) else { return }
-        completedRosaries += 1
-        defaults.set(completedRosaries, forKey: "completedRosaries")
-        record(sessionId, at: finishedAt, startedAt: startedAt)
+        if SessionInfo.isRosary(sessionId) {
+            completedRosaries += 1
+            defaults.set(completedRosaries, forKey: "completedRosaries")
+        } else if sessionId == "chaplet" {
+            completedChaplets += 1
+            defaults.set(completedChaplets, forKey: "completedChaplets")
+        }
+        // A part of the Pompeian novena moves the novena on, as on the phone
+        if sessionId.hasPrefix("pompeian."), let set = MysterySet(rawValue: String(sessionId.dropFirst("pompeian.".count))) {
+            record(sessionId, at: finishedAt, startedAt: startedAt)
+            let wasFinished = pompeian.isFinished
+            _ = pompeian.complete(set)
+            if !wasFinished { savePompeian() }
+            return
+        }
+        // A decade of the Living Rosary keeps the mystery of that day
+        let rose = SessionInfo.roseId(for: sessionId).flatMap { rose($0) }
+        record(sessionId, at: finishedAt, roseMystery: rose?.mystery(at: finishedAt).id, startedAt: startedAt)
     }
 
     /// The Angelus or the Regina Caeli

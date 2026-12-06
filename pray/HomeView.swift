@@ -13,7 +13,7 @@ struct HomeView: View {
 
     private let calendar = Calendar.current
     private let rosaryTint = Color(red: 0.42, green: 0.45, blue: 0.95)
-    private let pompeianTint = Color(red: 0.88, green: 0.45, blue: 0.64)
+    static let pompeianTint = Color(red: 0.88, green: 0.45, blue: 0.64)
 
     var body: some View {
         ZStack {
@@ -53,7 +53,7 @@ struct HomeView: View {
                                 symbol: "calendar",
                                 title: loc.title("text_pompeian"),
                                 subtitle: pompeianSubtitle,
-                                tint: pompeianTint
+                                tint: Self.pompeianTint
                             )
                             // Only the mystery of the month here – the counter is inside the rose
                             card(

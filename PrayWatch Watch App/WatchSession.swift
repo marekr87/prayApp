@@ -2,23 +2,23 @@ import Foundation
 import Observation
 import WatchConnectivity
 
-/// The connection to the iPhone: the mysteries and words come from the phone, the rosaries prayed
-/// here go to the phone's history. Without a phone the watch still counts, with numbers only.
+/// The connection to the iPhone: the prayers come from the phone (in its languages), the prayers
+/// finished here go to the phone's history.
 @MainActor
 @Observable
 final class WatchSession: NSObject, WCSessionDelegate {
     static let shared = WatchSession()
 
-    private static let storedKey = "watchSnapshot"
+    private static let storedKey = "watchPrayers"
     /// Must match WatchBridge on the iPhone
-    private static let snapshotKey = "snapshot"
+    private static let snapshotKey = "prayers"
 
     private(set) var snapshot: WatchSnapshot?
 
     override init() {
         super.init()
         if let data = UserDefaults.standard.data(forKey: Self.storedKey) {
-            snapshot = try? JSONDecoder().decode(WatchSnapshot.self, from: data)
+            snapshot = Self.decode(data)
         }
     }
 
@@ -28,17 +28,26 @@ final class WatchSession: NSObject, WCSessionDelegate {
         WCSession.default.activate()
     }
 
-    /// The finished rosary – queued by the system until the phone is reachable
-    func sendFinished(set: String, startedAt: Date?, finishedAt: Date) {
+    private static func decode(_ data: Data) -> WatchSnapshot? {
+        guard let json = try? (data as NSData).decompressed(using: .lzfse) as Data else { return nil }
+        return try? JSONDecoder().decode(WatchSnapshot.self, from: json)
+    }
+
+    /// The finished prayer – queued by the system until the phone is reachable
+    func sendFinished(sessionId: String, startedAt: Date?, finishedAt: Date) {
+        // A novena part counts as done here at once, before the phone sends the new day
+        if var snapshot, let index = snapshot.sections.firstIndex(where: { $0.prayers.contains(sessionId) }) {
+            snapshot.sections[index].done.append(sessionId)
+            self.snapshot = snapshot
+        }
         guard WCSession.isSupported() else { return }
-        var info: [String: Any] = ["finishedSet": set, "finished": finishedAt]
+        var info: [String: Any] = ["finishedSession": sessionId, "finished": finishedAt]
         if let startedAt { info["started"] = startedAt }
         WCSession.default.transferUserInfo(info)
     }
 
     private func take(_ context: [String: Any]) {
-        guard let data = context[Self.snapshotKey] as? Data,
-              let decoded = try? JSONDecoder().decode(WatchSnapshot.self, from: data) else { return }
+        guard let data = context[Self.snapshotKey] as? Data, let decoded = Self.decode(data) else { return }
         snapshot = decoded
         UserDefaults.standard.set(data, forKey: Self.storedKey)
     }

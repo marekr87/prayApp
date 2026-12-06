@@ -100,7 +100,7 @@ struct RootView: View {
         .task(id: widgetState) { TodayWidgetData.update(app: app, loc: loc) }
         // iCloud: start once, then send every change of the prayer data
         .task { CloudSync.shared.start(app) }
-        // Apple Watch: the mysteries for counting, and the rosaries prayed there into the history
+        // Apple Watch: the same prayers as here, and the prayers finished there into the history
         .task {
             WatchBridge.shared.start(app: app)
             try? await Task.sleep(for: .seconds(1))
@@ -108,6 +108,9 @@ struct RootView: View {
         }
         .onChange(of: loc.language(for: .rosary)) { WatchBridge.shared.update(loc: loc) }
         .onChange(of: loc.language) { WatchBridge.shared.update(loc: loc) }
+        .onChange(of: loc.language(for: .chaplet)) { WatchBridge.shared.update(loc: loc) }
+        .onChange(of: app.pompeian) { WatchBridge.shared.update(loc: loc) }
+        .onChange(of: app.roses) { WatchBridge.shared.update(loc: loc) }
         .task(id: syncState) { CloudSync.shared.push() }
     }
 

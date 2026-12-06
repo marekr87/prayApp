@@ -2,15 +2,15 @@ import SwiftUI
 
 @main
 struct PrayWatchApp: App {
-    @State private var counter = RosaryCounter()
+    @State private var progress = PrayerProgress()
 
     var body: some Scene {
         WindowGroup {
             NavigationStack {
-                if counter.set == nil {
-                    MysteriesChoiceView(counter: counter)
+                if let id = progress.prayerId, let prayer = WatchSession.shared.snapshot?.prayer(id) {
+                    PrayerView(prayer: prayer, progress: progress)
                 } else {
-                    CounterView(counter: counter)
+                    HomeView(progress: progress)
                 }
             }
             .task { WatchSession.shared.start() }
@@ -18,177 +18,178 @@ struct PrayWatchApp: App {
     }
 }
 
-// MARK: - Look of each part of the rosary (the same as in the iPhone app)
-
-enum MysteryLook {
-    static let order = ["joyfull", "luminous", "sorrowful", "glorious"]
-
-    static func symbol(_ set: String) -> String {
-        switch set {
-        case "joyfull": "sun.max.fill"
-        case "sorrowful": "drop.fill"
-        case "glorious": "crown.fill"
-        default: "sparkles"
-        }
-    }
-
-    /// Before the phone has sent the names in the app language
-    static func fallbackTitle(_ set: String) -> String {
-        switch set {
-        case "joyfull": "Joyful Mysteries"
-        case "sorrowful": "Sorrowful Mysteries"
-        case "glorious": "Glorious Mysteries"
-        default: "Luminous Mysteries"
-        }
-    }
-
-    static func tint(_ set: String) -> Color {
-        switch set {
-        case "joyfull": Color(red: 0.30, green: 0.62, blue: 0.95)
-        case "sorrowful": Color(red: 0.80, green: 0.25, blue: 0.35)
-        case "glorious": Color(red: 0.62, green: 0.45, blue: 0.92)
-        default: Color(red: 0.95, green: 0.74, blue: 0.30)
-        }
-    }
-
-    /// The part for today: from the phone, otherwise worked out from the weekday like on the phone
-    static func today(_ snapshot: WatchSnapshot?, calendar: Calendar = .current) -> String {
-        if let day = snapshot?.days.first(where: { calendar.isDateInToday($0.date) }) { return day.mysterySet }
-        switch calendar.component(.weekday, from: .now) {
-        case 2, 7: return "joyfull"
-        case 3, 6: return "sorrowful"
-        case 4, 1: return "glorious"
-        default: return "luminous"
-        }
+extension Color {
+    init(rgb: [Double]) {
+        self.init(red: rgb.first ?? 0.5, green: rgb.dropFirst().first ?? 0.5, blue: rgb.dropFirst(2).first ?? 0.5)
     }
 }
 
-// MARK: - Choosing the mysteries
+// MARK: - The prayers to choose (the same cards as the phone's home screen)
 
-struct MysteriesChoiceView: View {
-    let counter: RosaryCounter
+struct HomeView: View {
+    let progress: PrayerProgress
     private var snapshot: WatchSnapshot? { WatchSession.shared.snapshot }
 
     var body: some View {
-        let today = MysteryLook.today(snapshot)
-        List {
-            // Today's mysteries first
-            ForEach([today] + MysteryLook.order.filter { $0 != today }, id: \.self) { set in
-                Button {
-                    counter.begin(set)
-                } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: MysteryLook.symbol(set))
-                            .foregroundStyle(MysteryLook.tint(set))
-                            .frame(width: 24)
-                        VStack(alignment: .leading, spacing: 2) {
-                            if set == today, let title = snapshot?.dayMysteriesTitle {
-                                Text(title)
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
-                            }
-                            Text(part(set)?.title ?? MysteryLook.fallbackTitle(set))
-                                .font(.headline)
-                                .lineLimit(2)
-                        }
-                    }
+        if let snapshot {
+            List(snapshot.sections) { section in
+                if section.prayers.count == 1, let id = section.prayers.first {
+                    Button { progress.begin(id) } label: { SectionRow(section: section) }
+                } else {
+                    NavigationLink { SectionView(section: section, progress: progress) } label: { SectionRow(section: section) }
+                }
+            }
+            .navigationTitle("Pray")
+        } else {
+            // The prayers come from the phone, in the languages chosen there
+            VStack(spacing: 10) {
+                Image(systemName: "iphone")
+                    .font(.largeTitle)
+                    .foregroundStyle(.secondary)
+                Text(Self.openOnPhone)
+                    .font(.footnote)
+                    .multilineTextAlignment(.center)
+            }
+            .navigationTitle("Pray")
+        }
+    }
+
+    /// Before the phone has sent anything – in the watch's language
+    static var openOnPhone: String {
+        let texts = [
+            "pl": "Otwórz Pray na iPhonie, aby przesłać modlitwy.",
+            "de": "Öffne Pray auf dem iPhone, um die Gebete zu übertragen.",
+            "fr": "Ouvre Pray sur l’iPhone pour transférer les prières.",
+            "it": "Apri Pray sull’iPhone per trasferire le preghiere.",
+            "es": "Abre Pray en el iPhone para enviar las oraciones.",
+            "pt": "Abra o Pray no iPhone para enviar as orações.",
+            "nl": "Open Pray op je iPhone om de gebeden over te zetten.",
+            "sv": "Öppna Pray på iPhone för att föra över bönerna.",
+            "hr": "Otvori Pray na iPhoneu da preneseš molitve.",
+            "tr": "Duaları aktarmak için iPhone’da Pray’i aç.",
+        ]
+        let code = Locale.preferredLanguages.first.map { String($0.prefix(2)) } ?? "en"
+        return texts[code] ?? "Open Pray on your iPhone to send the prayers."
+    }
+}
+
+struct SectionRow: View {
+    let section: WatchSnapshot.Section
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: section.symbol)
+                .foregroundStyle(Color(rgb: section.tint))
+                .frame(width: 24)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(section.title)
+                    .font(.headline)
+                    .lineLimit(2)
+                if let subtitle = section.subtitle {
+                    Text(subtitle)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(3)
                 }
             }
         }
-        .navigationTitle(snapshot?.rosaryTitle ?? "Pray")
-    }
-
-    private func part(_ set: String) -> WatchSnapshot.MysteryPart? {
-        snapshot?.parts.first { $0.id == set }
     }
 }
 
-// MARK: - Counting
-
-/// A tap anywhere or a turn of the Digital Crown moves one bead on
-struct CounterView: View {
-    let counter: RosaryCounter
-    @State private var crown = 0.0
+/// The prayers of one card: the parts of the rosary (today's first), the novena parts, the roses
+struct SectionView: View {
+    let section: WatchSnapshot.Section
+    let progress: PrayerProgress
     private var snapshot: WatchSnapshot? { WatchSession.shared.snapshot }
 
     var body: some View {
-        let set = counter.set ?? "luminous"
-        let tint = MysteryLook.tint(set)
-        Group {
-            if counter.isFinished {
-                finished(tint: tint)
-            } else {
-                VStack(spacing: 6) {
-                    Text(mysteryTitle(set))
-                        .font(.footnote.weight(.semibold))
-                        .multilineTextAlignment(.center)
-                        .lineLimit(3)
-                        .minimumScaleFactor(0.8)
-
-                    ZStack {
-                        Circle()
-                            .stroke(tint.opacity(0.25), lineWidth: 8)
-                        Circle()
-                            .trim(from: 0, to: Double(counter.bead) / Double(RosaryCounter.beadsPerDecade))
-                            .stroke(tint, style: StrokeStyle(lineWidth: 8, lineCap: .round))
-                            .rotationEffect(.degrees(-90))
-                            .animation(.snappy, value: counter.bead)
-                        VStack(spacing: 0) {
-                            Text("\(counter.bead)")
-                                .font(.system(size: 40, weight: .bold, design: .rounded).monospacedDigit())
-                                .contentTransition(.numericText())
-                            Text("/ \(RosaryCounter.beadsPerDecade)")
+        let today = snapshot?.todaySet()
+        let prayers = section.prayers.compactMap { snapshot?.prayer($0) }
+        // Today's mysteries first, as on the phone (not for the novena – its parts go in order)
+        let ordered = section.id == "pompeian" ? prayers
+            : prayers.filter { $0.id.hasSuffix(".\(today ?? "-")") } + prayers.filter { !$0.id.hasSuffix(".\(today ?? "-")") }
+        List(ordered) { prayer in
+            Button { progress.begin(prayer.id) } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: section.done.contains(prayer.id) ? "checkmark.circle.fill" : prayer.symbol)
+                        .foregroundStyle(Color(rgb: prayer.tint))
+                        .frame(width: 24)
+                    VStack(alignment: .leading, spacing: 2) {
+                        if section.id != "pompeian", section.id != "rose", let today, prayer.id.hasSuffix(".\(today)") {
+                            Text(snapshot?.word("dayMysteries", "") ?? "")
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         }
-                    }
-                    .frame(maxHeight: .infinity)
-
-                    // The five decades
-                    HStack(spacing: 5) {
-                        ForEach(1...RosaryCounter.decades, id: \.self) { decade in
-                            Circle()
-                                .fill(decade < counter.decade ? tint : (decade == counter.decade ? tint.opacity(0.6) : Color.gray.opacity(0.35)))
-                                .frame(width: 7, height: 7)
+                        Text(section.id == "rose" ? prayer.title : (prayer.subtitle ?? prayer.title))
+                            .font(.headline)
+                            .lineLimit(2)
+                        if section.id == "rose", let subtitle = prayer.subtitle {
+                            Text(subtitle)
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(3)
                         }
                     }
-                    .accessibilityHidden(true)
                 }
-                // The whole screen counts, so one can count without looking
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .contentShape(.rect)
-                .onTapGesture { withAnimation(.snappy) { counter.advance() } }
-                .focusable()
-                .digitalCrownRotation($crown, from: -1_000_000, through: 1_000_000, by: 1, sensitivity: .low,
-                                      isContinuous: true, isHapticFeedbackEnabled: false)
-                .onChange(of: crown) { old, new in
-                    let steps = Int(new.rounded()) - Int(old.rounded())
-                    if steps > 0 { withAnimation(.snappy) { counter.advance() } }
-                    if steps < 0 { withAnimation(.snappy) { counter.back() } }
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(mysteryTitle(set)), \(counter.bead) / \(RosaryCounter.beadsPerDecade)")
-                .accessibilityAddTraits(.isButton)
-                .accessibilityAction { counter.advance() }
             }
         }
+        .navigationTitle(section.title)
+    }
+}
+
+// MARK: - Praying, step by step
+
+/// One step at a time, like the cards on the phone: the decade, the prayer and its text.
+/// A tap on the text or the button goes on; the Digital Crown scrolls a long text.
+struct PrayerView: View {
+    let prayer: WatchSnapshot.Prayer
+    let progress: PrayerProgress
+    private var snapshot: WatchSnapshot? { WatchSession.shared.snapshot }
+
+    var body: some View {
+        let tint = Color(rgb: prayer.tint)
+        Group {
+            if progress.step >= prayer.steps.count {
+                finished(tint: tint)
+            } else {
+                let step = prayer.steps[progress.step]
+                ScrollView {
+                    StepContent(step: step, prayer: prayer, text: snapshot?.texts[safe: step.text] ?? "", tint: tint,
+                                position: "\(progress.step + 1) / \(prayer.steps.count)")
+                        .contentShape(.rect)
+                        .onTapGesture { withAnimation(.snappy) { progress.advance(in: prayer) } }
+                }
+                // Each step starts at the top
+                .id(progress.step)
+                .toolbar {
+                    ToolbarItemGroup(placement: .bottomBar) {
+                        Button { withAnimation(.snappy) { progress.back() } } label: {
+                            Image(systemName: "chevron.left")
+                        }
+                        .disabled(progress.step == 0)
+                        .accessibilityLabel(snapshot?.word("back", "Back") ?? "Back")
+
+                        Spacer()
+
+                        let isLast = progress.step == prayer.steps.count - 1
+                        Button { withAnimation(.snappy) { progress.advance(in: prayer) } } label: {
+                            Image(systemName: isLast ? "checkmark" : "chevron.right")
+                        }
+                        .tint(tint)
+                        // Double tap with the fingers goes on – praying without touching the screen
+                        .handGestureShortcut(.primaryAction)
+                        .accessibilityLabel(isLast ? snapshot?.word("finish", "Finish") ?? "Finish"
+                                                   : snapshot?.word("next", "Next") ?? "Next")
+                    }
+                }
+            }
+        }
+        .navigationTitle(prayer.title)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Button {
-                    counter.close()
-                } label: {
-                    Image(systemName: "xmark")
-                }
+                Button { progress.close() } label: { Image(systemName: "xmark") }
             }
         }
-    }
-
-    /// "1. The Annunciation" – from the phone, otherwise just the number of the decade
-    private func mysteryTitle(_ set: String) -> String {
-        let decade = counter.decade
-        guard let mysteries = snapshot?.parts.first(where: { $0.id == set })?.mysteries,
-              mysteries.indices.contains(decade - 1) else { return "\(decade) / \(RosaryCounter.decades)" }
-        return "\(decade). \(mysteries[decade - 1])"
     }
 
     private func finished(tint: Color) -> some View {
@@ -196,13 +197,93 @@ struct CounterView: View {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 44))
                 .foregroundStyle(tint)
-            Text(snapshot?.finishedTitle ?? "✓")
+            Text(snapshot?.word("finished", "✓") ?? "✓")
                 .font(.headline)
-            Button {
-                counter.close()
-            } label: {
-                Label(snapshot?.startAgain ?? "OK", systemImage: "arrow.counterclockwise")
+            Button { progress.close() } label: {
+                Text(snapshot?.word("done", "OK") ?? "OK")
             }
         }
     }
+}
+
+/// What a card on the phone shows, in a smaller size
+struct StepContent: View {
+    let step: WatchSnapshot.Step
+    let prayer: WatchSnapshot.Prayer
+    let text: String
+    let tint: Color
+    /// "12 / 81" – the step within the prayer
+    let position: String
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Text(position)
+                .font(.caption2.monospacedDigit())
+                .foregroundStyle(.secondary)
+
+            if let heading = step.heading {
+                Text(heading)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(tint)
+                    .multilineTextAlignment(.center)
+            } else if let subtitle = prayer.subtitle {
+                Text(subtitle)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(tint)
+                    .multilineTextAlignment(.center)
+            }
+
+            if let badge = step.badge {
+                Text(badge)
+                    .font(.caption2.weight(.semibold))
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 2)
+                    .background(tint.opacity(0.3), in: .capsule)
+            }
+
+            Text(step.title)
+                .font(step.isAnnouncement ? .title3.weight(.bold) : .headline)
+                .multilineTextAlignment(.center)
+
+            if let fruit = step.fruit {
+                Label(fruit, systemImage: "leaf.fill")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+
+            if let total = step.beadTotal, !step.isAnnouncement {
+                Beads(total: total, filled: step.beadFilled, tint: tint)
+            }
+
+            Text(text)
+                .font(.footnote)
+                .multilineTextAlignment(.center)
+                .padding(.top, 2)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// The beads of a decade, like the counter on the phone
+struct Beads: View {
+    let total: Int
+    let filled: Int
+    let tint: Color
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(1...max(total, 1), id: \.self) { bead in
+                Circle()
+                    .fill(bead <= filled ? tint : Color.gray.opacity(0.35))
+                    .frame(width: 7, height: 7)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(filled) / \(total)")
+    }
+}
+
+extension Array {
+    subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }
