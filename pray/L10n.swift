@@ -4131,6 +4131,34 @@ enum Extras {
             "hr": "Gospa Čenstohovska",
             "tr": "Częstochowa Meryem Ana"
         ]
+        t["ui_no_voice_latin_title"] = [
+            "pl": "Czytanie po łacinie niedostępne",
+            "en": "Reading aloud is not available in Latin",
+            "la": "Lectio Latina non praesto est",
+            "de": "Vorlesen auf Latein nicht verfügbar",
+            "fr": "Lecture en latin indisponible",
+            "it": "Lettura in latino non disponibile",
+            "es": "Lectura en latín no disponible",
+            "pt": "Leitura em latim indisponível",
+            "nl": "Voorlezen in het Latijn niet beschikbaar",
+            "sv": "Uppläsning på latin är inte tillgänglig",
+            "hr": "Čitanje na latinskom nije dostupno",
+            "tr": "Latince sesli okuma yok"
+        ]
+        t["ui_no_voice_latin_message"] = [
+            "pl": "iPhone nie ma głosu łacińskiego, więc modlitw po łacinie nie da się czytać na głos. Aby słuchać modlitwy, wybierz inny język modlitw na ekranie głównym albo w ustawieniach.",
+            "en": "iPhone has no Latin voice, so prayers in Latin cannot be read aloud. To listen to a prayer, choose another prayer language on the home screen or in settings.",
+            "la": "iPhone vocem Latinam non habet, itaque orationes Latinae voce legi non possunt. Ut orationem audias, aliam linguam orationum in pagina principali vel in optionibus elige.",
+            "de": "Das iPhone hat keine lateinische Stimme, daher können Gebete auf Latein nicht vorgelesen werden. Um ein Gebet zu hören, wähle auf dem Startbildschirm oder in den Einstellungen eine andere Gebetssprache.",
+            "fr": "L’iPhone n’a pas de voix latine : les prières en latin ne peuvent pas être lues à voix haute. Pour écouter une prière, choisis une autre langue de prière sur l’écran d’accueil ou dans les réglages.",
+            "it": "L’iPhone non ha una voce latina, quindi le preghiere in latino non possono essere lette ad alta voce. Per ascoltare una preghiera, scegli un’altra lingua delle preghiere nella schermata principale o nelle impostazioni.",
+            "es": "El iPhone no tiene voz en latín, así que las oraciones en latín no se pueden leer en voz alta. Para escuchar una oración, elige otro idioma de oración en la pantalla de inicio o en los ajustes.",
+            "pt": "O iPhone não tem voz em latim, por isso as orações em latim não podem ser lidas em voz alta. Para ouvir uma oração, escolha outro idioma de oração na tela inicial ou nos ajustes.",
+            "nl": "De iPhone heeft geen Latijnse stem, dus gebeden in het Latijn kunnen niet worden voorgelezen. Kies op het beginscherm of in de instellingen een andere gebedstaal om een gebed te beluisteren.",
+            "sv": "iPhone har ingen latinsk röst, så böner på latin kan inte läsas upp. Välj ett annat bönespråk på startskärmen eller i inställningarna för att lyssna på en bön.",
+            "hr": "iPhone nema latinski glas pa se molitve na latinskom ne mogu čitati naglas. Za slušanje molitve odaberi drugi jezik molitava na početnom zaslonu ili u postavkama.",
+            "tr": "iPhone’da Latince ses yok, bu yüzden Latince dualar sesli okunamaz. Bir duayı dinlemek için ana ekrandan ya da ayarlardan başka bir dua dili seç."
+        ]
         return t
     }()
 }

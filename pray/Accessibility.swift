@@ -23,7 +23,7 @@ enum AccessibilityKeys {
 
     static let all = [textScale, readingMode, boldText, tapToAdvance, speechRate, autoRead, simpleHome]
 
-    static let textScaleRange: ClosedRange<Double> = 0.85...2.5
+    static let textScaleRange: ClosedRange<Double> = 0.85...2.0
     static let speechRateRange: ClosedRange<Double> = 0.5...1.5
 }
 

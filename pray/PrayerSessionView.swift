@@ -192,10 +192,11 @@ struct PrayerSessionView: View {
             // Reading aloud follows the card – also when the user moves on by hand
             if readingAloud { readCurrentStep() }
         }
-        .alert(loc.string("ui_no_voice_title"), isPresented: $showNoVoice) {
+        // Latin has no voice in iOS at all – its own message; other languages can get a voice in Settings
+        .alert(loc.string(language == .latin ? "ui_no_voice_latin_title" : "ui_no_voice_title"), isPresented: $showNoVoice) {
             Button(loc.string("ui_done"), role: .cancel) {}
         } message: {
-            Text(loc.string("ui_no_voice_message"))
+            Text(loc.string(language == .latin ? "ui_no_voice_latin_message" : "ui_no_voice_message"))
         }
         // Steps changed with the Lock Screen buttons
         .task {

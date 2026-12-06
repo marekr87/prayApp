@@ -8,7 +8,7 @@ struct PrayerReaderTests {
     }
 
     @Test func readAloudTextsExistInEveryLanguage() {
-        for key in ["ui_read_aloud", "ui_stop_reading", "ui_no_voice_title", "ui_no_voice_message", "guide_voice_t", "guide_voice_b"] {
+        for key in ["ui_read_aloud", "ui_stop_reading", "ui_no_voice_title", "ui_no_voice_message", "ui_no_voice_latin_title", "ui_no_voice_latin_message", "guide_voice_t", "guide_voice_b"] {
             for language in AppLanguage.allCases {
                 #expect(Extras.has(key, code: language.code), "\(key) [\(language.code)]")
             }

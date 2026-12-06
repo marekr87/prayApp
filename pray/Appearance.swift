@@ -220,7 +220,18 @@ struct AppStyle: ViewModifier {
     func body(content: Content) -> some View {
         content
             .appFont(font)
+            .toggleStyle(VisibleSwitchStyle())
             .paletteFilter(palette, colorScheme: colorScheme)
+    }
+}
+
+/// A switch whose "on" state can be seen: the app's tint is the text color (white in the dark),
+/// which would hide the knob of a switch that is on
+struct VisibleSwitchStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Toggle(configuration)
+            .toggleStyle(.switch)
+            .tint(.green)
     }
 }
 
