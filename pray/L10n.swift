@@ -4173,6 +4173,20 @@ enum Extras {
             "hr": "Molitve",
             "tr": "Dualar"
         ]
+        t["ui_prayers_hint"] = [
+            "pl": "Wybierz modlitwę na dziś",
+            "en": "Choose a prayer for today",
+            "la": "Elige orationem hodiernam",
+            "de": "Wähle ein Gebet für heute",
+            "fr": "Choisis une prière pour aujourd’hui",
+            "it": "Scegli una preghiera per oggi",
+            "es": "Elige una oración para hoy",
+            "pt": "Escolha uma oração para hoje",
+            "nl": "Kies een gebed voor vandaag",
+            "sv": "Välj en bön för i dag",
+            "hr": "Odaberi molitvu za danas",
+            "tr": "Bugün için bir dua seç"
+        ]
         return t
     }()
 }

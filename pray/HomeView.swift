@@ -31,8 +31,9 @@ struct HomeView: View {
                                 route: .prayers,
                                 symbol: "hands.and.sparkles.fill",
                                 title: loc.string("ui_prayers"),
-                                subtitle: "\(loc.title("text_day_mysteries")): \(loc.string(MysterySet.forToday().titleKey))",
-                                tint: Self.rosaryTint
+                                subtitle: loc.string("ui_prayers_hint"),
+                                tint: Self.rosaryTint,
+                                tintedGlass: false
                             )
 
                             weekStrip
@@ -141,7 +142,9 @@ struct HomeView: View {
 
     // MARK: Prayer cards
 
-    static func card(route: Route, symbol: String, title: String, subtitle: String?, tint: Color) -> some View {
+    /// `tintedGlass`: the card glass in the prayer color (the prayer cards) or neutral like the rows below it
+    static func card(route: Route, symbol: String, title: String, subtitle: String?, tint: Color,
+                     tintedGlass: Bool = true) -> some View {
         NavigationLink(value: route) {
             HStack(spacing: 16) {
                 Image(systemName: symbol)
@@ -172,7 +175,7 @@ struct HomeView: View {
             .contentShape(.rect(cornerRadius: 30))
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.tint(tint.opacity(0.25)).interactive(), in: .rect(cornerRadius: 30))
+        .glassEffect(.regular.tint(tint.opacity(tintedGlass ? 0.25 : 0)).interactive(), in: .rect(cornerRadius: 30))
         // For UI tests, independent of the app language
         .accessibilityIdentifier("home.\(String(describing: route))")
     }

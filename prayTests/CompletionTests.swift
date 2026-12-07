@@ -48,6 +48,7 @@ struct CompletionTextTests {
     @Test func sessionIdsMatchLog() {
         #expect(completion(.rosary(.luminous)).sessionId == "rosary.luminous")
         #expect(completion(.chaplet).sessionId == "chaplet")
+        #expect(completion(.angelus("regina")).sessionId == "regina")
         #expect(completion(.pompeianPart(.sorrowful, day: 3, partsDone: 2)).sessionId == "pompeian.sorrowful")
     }
 

@@ -7,7 +7,7 @@ import Testing
 struct AccessibilityTests {
     @Test func accessibilityTextsExistInEveryLanguage() {
         let keys = ["ui_accessibility", "ui_prayer_text_size", "ui_reading_mode", "ui_bold_prayers", "ui_tap_to_advance",
-                    "ui_speech_rate", "ui_auto_read", "ui_accessibility_hint", "ui_prayers",
+                    "ui_speech_rate", "ui_auto_read", "ui_accessibility_hint", "ui_prayers", "ui_prayers_hint",
                     "guide_accessibility_t", "guide_accessibility_b"]
         for key in keys {
             for language in AppLanguage.allCases {
