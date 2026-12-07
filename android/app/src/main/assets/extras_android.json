@@ -55,6 +55,34 @@
   "sv": "Historik och inställningar sparas bara på den här telefonen. Appen behöver inget konto eller internet. Om du tar bort appen raderas även historiken.",
   "tr": "Geçmiş ve ayarlar yalnızca bu telefonda saklanır. Uygulama hesap ya da internet gerektirmez. Uygulamayı silmek geçmişi de siler."
  },
+ "guide_shortcuts_b": {
+  "de": "Halte das Pray-Symbol gedrückt: Es erscheinen Verknüpfungen zum Rosenkranz mit den Geheimnissen des Tages, zum Barmherzigkeitsrosenkranz, zur Pompejanischen Novene und zum Engel des Herrn. Jede Verknüpfung kannst du auch als eigenes Symbol auf den Startbildschirm ziehen.",
+  "en": "Touch and hold the Pray icon: shortcuts appear to the rosary with the mysteries of the day, the chaplet, the Pompeian novena and the Angelus. You can also drag any shortcut to the home screen as an icon of its own.",
+  "es": "Mantén pulsado el icono de Pray: aparecen accesos directos al rosario con los misterios del día, la coronilla, la novena de Pompeya y el Ángelus. También puedes arrastrar cada acceso a la pantalla de inicio como un icono propio.",
+  "fr": "Maintiens le doigt sur l’icône Pray : des raccourcis apparaissent vers le rosaire avec les mystères du jour, le chapelet, la neuvaine de Pompéi et l’Angélus. Tu peux aussi faire glisser chaque raccourci sur l’écran d’accueil comme une icône à part.",
+  "hr": "Drži prst na ikoni Pray: pojavit će se prečaci do krunice s otajstvima dana, krunice Božanskog milosrđa, pompejske devetnice i Anđela Gospodnjeg. Svaki prečac možeš i povući na početni zaslon kao zasebnu ikonu.",
+  "it": "Tieni premuta l’icona di Pray: compaiono le scorciatoie al rosario con i misteri del giorno, alla coroncina, alla novena di Pompei e all’Angelus. Puoi anche trascinare ogni scorciatoia nella schermata Home come icona a sé.",
+  "la": "Iconem Pray diu preme: apparent compendia ad rosarium cum mysteriis diei, coronam, novenam Pompeianam et Angelum. Quodque compendium in paginam principalem trahere potes.",
+  "nl": "Houd het Pray-pictogram ingedrukt: er verschijnen snelkoppelingen naar de rozenkrans met de geheimen van de dag, de rozenkrans van de barmhartigheid, de Pompejaanse noveen en het Angelus. Je kunt elke snelkoppeling ook als eigen pictogram naar het beginscherm slepen.",
+  "pl": "Przytrzymaj palec na ikonie Pray: pojawią się skróty do różańca z tajemnicami dnia, koronki, nowenny pompejańskiej i Anioła Pańskiego. Każdy skrót możesz też przeciągnąć na ekran główny jako osobną ikonę.",
+  "pt": "Toque e segure o ícone do Pray: aparecem atalhos para o rosário com os mistérios do dia, o terço da misericórdia, a novena de Pompeia e o Angelus. Também pode arrastar cada atalho para a tela inicial como um ícone próprio.",
+  "sv": "Håll fingret på Pray-ikonen: genvägar visas till rosenkransen med dagens mysterier, barmhärtighetens rosenkrans, den pompejanska novenan och Angelus. Du kan också dra varje genväg till startskärmen som en egen ikon.",
+  "tr": "Pray simgesine basılı tut: günün sırlarıyla tesbihe, merhamet tespihine, Pompey novenasına ve Angelus’a kısayollar görünür. Her kısayolu ana ekrana ayrı bir simge olarak da sürükleyebilirsin."
+ },
+ "guide_shortcuts_t": {
+  "de": "Verknüpfungen",
+  "en": "Shortcuts",
+  "es": "Accesos directos",
+  "fr": "Raccourcis",
+  "hr": "Prečaci",
+  "it": "Scorciatoie",
+  "la": "Compendia",
+  "nl": "Snelkoppelingen",
+  "pl": "Skróty",
+  "pt": "Atalhos",
+  "sv": "Genvägar",
+  "tr": "Kısayollar"
+ },
  "guide_voice_b": {
   "de": "Tippe beim Beten oben auf den Lautsprecher: Das Telefon liest das Gebet mit einer Systemstimme vor und geht von selbst zum nächsten – du kannst ohne hinzusehen beten, z. B. unterwegs. Erneut tippen beendet das Vorlesen. Die Stimme funktioniert ohne Internet; für Latein gibt es meist keine Stimme.",
   "en": "While praying, tap the speaker at the top of the screen: your phone reads the prayer with a system voice and moves on to the next one by itself – you can pray without looking, e.g. on the way. Tap again to stop. The voice works without the internet; there is usually no Latin voice.",

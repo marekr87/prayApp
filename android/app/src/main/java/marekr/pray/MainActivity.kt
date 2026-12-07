@@ -130,6 +130,8 @@ class MainActivity : ComponentActivity() {
         LauncherIcon.apply(applicationContext, settings.appIcon)
         // The widget shows the latest prayers, novena day and language
         lifecycleScope.launch { TodayWidget.refresh(applicationContext) }
+        // The shortcuts on the app icon, in the current language and with today's mysteries
+        Shortcuts.update(applicationContext, loc)
     }
 
     /** Asks for the notification permission (Android 13+); earlier versions allow notifications by default */
