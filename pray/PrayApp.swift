@@ -189,6 +189,23 @@ struct RootView: View {
                     }
             }
         }
+        // A new card in the album of saints, after the achievements
+        .overlay(alignment: .top) {
+            if app.newlyUnlocked.isEmpty, let id = app.newSaints.first, let saint = Saints.byId[id] {
+                SaintToast(saint: saint)
+                    .id(id)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .onTapGesture {
+                        withAnimation(.smooth) { app.dismissFirstSaint() }
+                        path.append(.saint(id))
+                    }
+                    .task(id: id) {
+                        try? await Task.sleep(for: .seconds(4))
+                        withAnimation(.smooth) { app.dismissFirstSaint() }
+                    }
+            }
+        }
+        .animation(.spring(duration: 0.5), value: app.newSaints)
         .animation(.spring(duration: 0.5), value: app.newlyUnlocked)
         .sensoryFeedback(trigger: app.newlyUnlocked.count) { old, new in
             haptics && new > old ? SensoryFeedback.success : nil
@@ -200,6 +217,12 @@ struct RootView: View {
         switch route {
         case .prayers:
             PrayersView()
+
+        case .saints:
+            SaintsView()
+
+        case .saint(let id):
+            if let saint = Saints.byId[id] { SaintDetailView(saint: saint) }
 
         case .rosaryMysteries:
             RosaryMysteriesView()

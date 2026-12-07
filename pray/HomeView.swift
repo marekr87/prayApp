@@ -42,6 +42,7 @@ struct HomeView: View {
                                 yearSummaryRow
                             }
                             intentionsRow
+                            saintsRow
                             achievementsRow
                         }
                     }
@@ -270,6 +271,47 @@ struct HomeView: View {
                 }
 
                 Spacer(minLength: 0)
+
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.primary.opacity(0.6))
+            }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect(cornerRadius: 30))
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 30))
+    }
+
+    /// The album of saints: how many cards are collected, with the three newest
+    private var saintsRow: some View {
+        let recent = app.saintUnlocks.sorted { $0.value > $1.value }.prefix(3).compactMap { Saints.byId[$0.key] }
+        return NavigationLink(value: Route.saints) {
+            HStack(spacing: 14) {
+                Image(systemName: "person.crop.square.on.square.angled.fill")
+                    .font(.title2)
+                    .frame(width: 52, height: 52)
+                    .glassEffect(.regular.tint(Color(red: 0.85, green: 0.65, blue: 0.25).opacity(0.55)), in: .circle)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(loc.string("ui_saints"))
+                        .font(.system(.headline))
+                    Text("\(loc.string("ui_unlocked")): \(app.saintUnlocks.count) / \(Saints.all.count)")
+                        .font(.footnote)
+                        .foregroundStyle(Color.primary.opacity(0.75))
+                }
+
+                Spacer(minLength: 0)
+
+                HStack(spacing: -10) {
+                    ForEach(recent) { saint in
+                        SaintArt(saint: saint)
+                            .frame(width: 26, height: 32)
+                            .clipShape(.rect(cornerRadius: 6))
+                    }
+                }
+                .accessibilityHidden(true)
 
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))

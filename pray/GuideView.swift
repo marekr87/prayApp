@@ -17,6 +17,7 @@ struct GuideView: View {
         ("rose", "camera.macro"),
         ("history", "clock.arrow.circlepath"),
         ("achievements", "trophy.fill"),
+        ("saints", "person.crop.square.on.square.angled.fill"),
         ("year", "chart.bar.xaxis"),
         ("liturgy", "book.closed.fill"),
         ("languages", "globe"),

@@ -4187,6 +4187,132 @@ enum Extras {
             "hr": "Odaberi molitvu za danas",
             "tr": "Bugün için bir dua seç"
         ]
+        t["ui_saints"] = [
+            "pl": "Święci",
+            "en": "Saints",
+            "la": "Sancti",
+            "de": "Heilige",
+            "fr": "Saints",
+            "it": "Santi",
+            "es": "Santos",
+            "pt": "Santos",
+            "nl": "Heiligen",
+            "sv": "Helgon",
+            "hr": "Sveci",
+            "tr": "Azizler"
+        ]
+        t["ui_saints_hint"] = [
+            "pl": "Każdy dzień modlitwy odkrywa nową kartę – w dniu wspomnienia świętego właśnie jego. Kilka kart czeka na osiągnięcia.",
+            "en": "Every day of prayer reveals a new card – on a saint’s day, that very saint. A few cards wait for achievements.",
+            "la": "Quisque dies orationis novam chartam aperit – in die festo sancti ipsum. Paucae chartae praemia exspectant.",
+            "de": "Jeder Gebetstag deckt eine neue Karte auf – am Gedenktag eines Heiligen genau ihn. Einige Karten warten auf Erfolge.",
+            "fr": "Chaque jour de prière révèle une nouvelle carte – le jour de sa fête, ce saint-là. Quelques cartes attendent des réussites.",
+            "it": "Ogni giorno di preghiera svela una nuova carta – nel giorno della sua memoria, proprio quel santo. Alcune carte aspettano i traguardi.",
+            "es": "Cada día de oración descubre una carta nueva – en el día de un santo, ese mismo santo. Algunas cartas esperan logros.",
+            "pt": "Cada dia de oração revela uma nova carta – no dia de um santo, esse mesmo santo. Algumas cartas esperam conquistas.",
+            "nl": "Elke gebedsdag onthult een nieuwe kaart – op de feestdag van een heilige precies die heilige. Een paar kaarten wachten op prestaties.",
+            "sv": "Varje bönedag avslöjar ett nytt kort – på ett helgons dag just det helgonet. Några kort väntar på utmärkelser.",
+            "hr": "Svaki dan molitve otkriva novu kartu – na blagdan sveca baš njega. Nekoliko karata čeka na postignuća.",
+            "tr": "Her dua günü yeni bir kart açar – bir azizin gününde tam da o azizi. Birkaç kart başarıları bekler."
+        ]
+        t["ui_saint_locked"] = [
+            "pl": "Jeszcze nieodkryta",
+            "en": "Not yet revealed",
+            "la": "Nondum aperta",
+            "de": "Noch nicht aufgedeckt",
+            "fr": "Pas encore révélée",
+            "it": "Non ancora svelata",
+            "es": "Aún sin descubrir",
+            "pt": "Ainda não revelada",
+            "nl": "Nog niet onthuld",
+            "sv": "Ännu inte avslöjat",
+            "hr": "Još neotkrivena",
+            "tr": "Henüz açılmadı"
+        ]
+        t["ui_saint_feast"] = [
+            "pl": "Wspomnienie",
+            "en": "Feast day",
+            "la": "Dies festus",
+            "de": "Gedenktag",
+            "fr": "Fête",
+            "it": "Memoria",
+            "es": "Fiesta",
+            "pt": "Festa",
+            "nl": "Feestdag",
+            "sv": "Minnesdag",
+            "hr": "Spomendan",
+            "tr": "Bayram günü"
+        ]
+        t["ui_saint_patron"] = [
+            "pl": "Patronat",
+            "en": "Patron of",
+            "la": "Patronus",
+            "de": "Patron",
+            "fr": "Patron",
+            "it": "Patrono",
+            "es": "Patrono",
+            "pt": "Padroeiro",
+            "nl": "Patroon",
+            "sv": "Skyddshelgon för",
+            "hr": "Zaštitnik",
+            "tr": "Koruyucusu"
+        ]
+        t["ui_saint_collected"] = [
+            "pl": "Karta odkryta",
+            "en": "Card revealed",
+            "la": "Charta aperta",
+            "de": "Karte aufgedeckt",
+            "fr": "Carte révélée",
+            "it": "Carta svelata",
+            "es": "Carta descubierta",
+            "pt": "Carta revelada",
+            "nl": "Kaart onthuld",
+            "sv": "Kortet avslöjat",
+            "hr": "Karta otkrivena",
+            "tr": "Kart açıldı"
+        ]
+        t["ui_saint_new"] = [
+            "pl": "Nowa karta świętego",
+            "en": "New saint card",
+            "la": "Nova charta sancti",
+            "de": "Neue Heiligenkarte",
+            "fr": "Nouvelle carte de saint",
+            "it": "Nuova carta di un santo",
+            "es": "Nueva carta de santo",
+            "pt": "Nova carta de santo",
+            "nl": "Nieuwe heiligenkaart",
+            "sv": "Nytt helgonkort",
+            "hr": "Nova karta sveca",
+            "tr": "Yeni aziz kartı"
+        ]
+        t["guide_saints_t"] = [
+            "pl": "Święci",
+            "en": "Saints",
+            "la": "Sancti",
+            "de": "Heilige",
+            "fr": "Saints",
+            "it": "Santi",
+            "es": "Santos",
+            "pt": "Santos",
+            "nl": "Heiligen",
+            "sv": "Helgon",
+            "hr": "Sveci",
+            "tr": "Azizler"
+        ]
+        t["guide_saints_b"] = [
+            "pl": "Z każdym dniem modlitwy odkrywasz w albumie kolejną kartę świętego: w dniu jego wspomnienia – właśnie jego, w inne dni – świętego, którego wspomnienie wypada najbliżej. Kilka kart odkrywają osiągnięcia, np. cała nowenna pompejańska. Na karcie jest rysunek z atrybutem świętego, lata życia, dzień wspomnienia, patronat i krótki życiorys; możesz ją udostępnić. Album zbierasz około pół roku codziennej modlitwy.",
+            "en": "With every day of prayer you reveal another saint’s card in the album: on a saint’s day, that very saint; on other days, the saint whose feast comes next. A few cards are revealed by achievements, such as the whole Pompeian Novena. Each card shows a picture with the saint’s emblem, the years of life, the feast day, patronage and a short life; you can share it. The album takes about half a year of daily prayer to complete.",
+            "la": "Quoque die orationis aliam chartam sancti in albo aperis: in die festo ipsum sanctum, aliis diebus eum cuius festum proxime venit. Paucas chartas praemia aperiunt, ut tota novena Pompeiana. In charta sunt imago cum signo sancti, anni vitae, dies festus, patrocinium et brevis vita; eam communicare potes. Album fere dimidio anno orationis cotidianae completur.",
+            "de": "Mit jedem Gebetstag deckst du im Album eine weitere Heiligenkarte auf: am Gedenktag genau diesen Heiligen, an anderen Tagen den, dessen Fest als nächstes kommt. Einige Karten decken Erfolge auf, etwa die ganze Pompejanische Novene. Jede Karte zeigt ein Bild mit dem Attribut, die Lebensjahre, den Gedenktag, das Patronat und ein kurzes Leben; du kannst sie teilen. Das Album ist nach etwa einem halben Jahr täglichen Gebets vollständig.",
+            "fr": "À chaque jour de prière, tu révèles une nouvelle carte de saint dans l’album : le jour de sa fête, ce saint-là ; les autres jours, celui dont la fête est la plus proche. Quelques cartes sont révélées par des réussites, comme toute la neuvaine de Pompéi. Chaque carte montre une image avec l’emblème du saint, ses années, sa fête, son patronage et une courte vie ; tu peux la partager. L’album se complète en environ six mois de prière quotidienne.",
+            "it": "Con ogni giorno di preghiera sveli nell’album una nuova carta di un santo: nel giorno della sua memoria proprio quel santo, negli altri giorni quello la cui festa viene per prima. Alcune carte si svelano con i traguardi, come l’intera novena di Pompei. Ogni carta mostra un’immagine con l’attributo del santo, gli anni di vita, la memoria, il patronato e una breve vita; puoi condividerla. L’album si completa in circa sei mesi di preghiera quotidiana.",
+            "es": "Con cada día de oración descubres en el álbum una nueva carta de santo: en su fiesta, ese mismo santo; los demás días, aquel cuya fiesta llega antes. Algunas cartas las descubren los logros, como la novena de Pompeya completa. Cada carta muestra un dibujo con el atributo del santo, sus años, su fiesta, su patronazgo y una breve vida; puedes compartirla. El álbum se completa en unos seis meses de oración diaria.",
+            "pt": "A cada dia de oração revela no álbum uma nova carta de santo: no dia da sua festa, esse mesmo santo; nos outros dias, aquele cuja festa vem a seguir. Algumas cartas são reveladas por conquistas, como a novena de Pompeia completa. Cada carta mostra um desenho com o atributo do santo, os anos de vida, a festa, o patrocínio e uma breve vida; pode partilhá-la. O álbum completa-se em cerca de meio ano de oração diária.",
+            "nl": "Met elke gebedsdag onthul je in het album een nieuwe heiligenkaart: op de feestdag van een heilige precies die heilige, op andere dagen degene wiens feest het eerst komt. Een paar kaarten worden onthuld door prestaties, zoals de hele Pompejaanse noveen. Elke kaart toont een afbeelding met het kenmerk van de heilige, de levensjaren, de feestdag, het patronaat en een kort leven; je kunt hem delen. Het album is na ongeveer een half jaar dagelijks gebed compleet.",
+            "sv": "Med varje bönedag avslöjar du ännu ett helgonkort i albumet: på helgonets dag just det helgonet, andra dagar det helgon vars dag kommer härnäst. Några kort avslöjas av utmärkelser, som hela den pompejanska novenan. Varje kort visar en bild med helgonets kännetecken, levnadsåren, minnesdagen, beskyddet och ett kort liv; du kan dela det. Albumet blir komplett efter ungefär ett halvår av daglig bön.",
+            "hr": "Svakim danom molitve otkrivaš u albumu novu kartu sveca: na njegov blagdan baš njega, u ostale dane onoga čiji je blagdan najbliži. Nekoliko karata otkrivaju postignuća, npr. cijela pompejska devetnica. Na karti su slika sa svečevim obilježjem, godine života, spomendan, zaštita i kratak životopis; možeš je podijeliti. Album se skupi za otprilike pola godine svakodnevne molitve.",
+            "tr": "Her dua gününde albümde yeni bir aziz kartı açarsın: bir azizin gününde tam o azizi, diğer günlerde bayramı en yakın olanı. Birkaç kartı başarılar açar, örneğin Pompey novenasının tamamı. Her kartta azizin simgesiyle bir resim, yaşadığı yıllar, bayram günü, koruyuculuğu ve kısa hayatı vardır; paylaşabilirsin. Albüm yaklaşık yarım yıllık günlük duayla tamamlanır."
+        ]
         return t
     }()
 }
