@@ -9,6 +9,12 @@ struct SettingsView: View {
 
     @AppStorage("haptics") private var haptics = true
     @AppStorage("sounds") private var sounds = true
+    @AppStorage(AccessibilityKeys.textScale) private var textScale = 1.0
+    @AppStorage(AccessibilityKeys.readingMode) private var readingMode = false
+    @AppStorage(AccessibilityKeys.boldText) private var boldText = false
+    @AppStorage(AccessibilityKeys.tapToAdvance) private var tapToAdvance = false
+    @AppStorage(AccessibilityKeys.speechRate) private var speechRate = 1.0
+    @AppStorage(AccessibilityKeys.autoRead) private var autoRead = false
     @AppStorage(PrayerLiveActivity.enabledKey) private var lockScreen = false
     @State private var liveActivitiesDenied = false
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
@@ -143,6 +149,8 @@ struct SettingsView: View {
                 } footer: {
                     Text(loc.string("ui_font_hint"))
                 }
+
+                accessibilitySection
 
                 Section {
                     Toggle(loc.string("ui_lock_screen"), isOn: $lockScreen)
@@ -286,6 +294,68 @@ struct SettingsView: View {
     }
 
     /// A font option: its name and the beginning of the Our Father, both in that font
+    // MARK: Accessibility
+
+    /// For people who see or hear less, or find small buttons hard – on top of the system settings
+    private var accessibilitySection: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(loc.string("ui_prayer_text_size"), systemImage: "textformat.size")
+                HStack {
+                    Image(systemName: "textformat.size.smaller")
+                        .accessibilityHidden(true)
+                    Slider(value: $textScale, in: AccessibilityKeys.textScaleRange, step: 0.05)
+                        .accessibilityLabel(loc.string("ui_prayer_text_size"))
+                        .accessibilityValue("\(Int((textScale * 100).rounded())) %")
+                    Image(systemName: "textformat.size.larger")
+                        .accessibilityHidden(true)
+                }
+                // A sample: the beginning of the Hail Mary in the language of the rosary
+                Text(sampleText)
+                    .prayerFont(.title3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityHidden(true)
+            }
+            .padding(.vertical, 4)
+
+            Toggle(isOn: $readingMode) {
+                Label(loc.string("ui_reading_mode"), systemImage: "circle.lefthalf.filled")
+            }
+            Toggle(isOn: $boldText) {
+                Label(loc.string("ui_bold_prayers"), systemImage: "bold")
+            }
+            Toggle(isOn: $tapToAdvance) {
+                Label(loc.string("ui_tap_to_advance"), systemImage: "hand.tap")
+            }
+
+            VStack(alignment: .leading, spacing: 10) {
+                Label(loc.string("ui_speech_rate"), systemImage: "speaker.wave.2")
+                HStack {
+                    Image(systemName: "tortoise")
+                        .accessibilityHidden(true)
+                    Slider(value: $speechRate, in: AccessibilityKeys.speechRateRange, step: 0.1)
+                        .accessibilityLabel(loc.string("ui_speech_rate"))
+                        .accessibilityValue("\(Int((speechRate * 100).rounded())) %")
+                    Image(systemName: "hare")
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(.vertical, 4)
+            Toggle(isOn: $autoRead) {
+                Label(loc.string("ui_auto_read"), systemImage: "play.circle")
+            }
+        } header: {
+            Text(loc.string("ui_accessibility"))
+        } footer: {
+            Text(loc.string("ui_accessibility_hint"))
+        }
+    }
+
+    private var sampleText: String {
+        let hailMary = loc.string("hail_mary_prayer", for: .rosary)
+        return hailMary.split(separator: ",").first.map(String.init) ?? hailMary
+    }
+
     private func fontRow(_ option: AppFont) -> some View {
         Button {
             withAnimation(.smooth) { font = option }
@@ -362,7 +432,7 @@ enum FactorySettings {
         SyncKeys.enabled,
         RosaryAdditions.modeKey,
         RosaryAdditions.formKey,
-    ]
+    ] + AccessibilityKeys.all
 
     static func restore(_ loc: Localizer) {
         clearSettings(in: .standard)

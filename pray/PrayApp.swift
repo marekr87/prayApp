@@ -48,6 +48,8 @@ struct RootView: View {
     @Environment(AppState.self) private var app
     @Environment(Localizer.self) private var loc
     @AppStorage("haptics") private var haptics = true
+    @AppStorage(AccessibilityKeys.textScale) private var textScale = 1.0
+    @AppStorage(AccessibilityKeys.boldText) private var boldText = false
     @State private var path: [Route] = []
     // The widget takes the look of the app
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
@@ -100,7 +102,7 @@ struct RootView: View {
         .task(id: widgetState) { TodayWidgetData.update(app: app, loc: loc) }
         // iCloud: start once, then send every change of the prayer data
         .task { CloudSync.shared.start(app) }
-        // Apple Watch: the mysteries for counting, and the rosaries prayed there into the history
+        // Apple Watch: the same prayers as here, and the prayers finished there into the history
         .task {
             WatchBridge.shared.start(app: app)
             try? await Task.sleep(for: .seconds(1))
@@ -108,6 +110,12 @@ struct RootView: View {
         }
         .onChange(of: loc.language(for: .rosary)) { WatchBridge.shared.update(loc: loc) }
         .onChange(of: loc.language) { WatchBridge.shared.update(loc: loc) }
+        .onChange(of: loc.language(for: .chaplet)) { WatchBridge.shared.update(loc: loc) }
+        .onChange(of: app.pompeian) { WatchBridge.shared.update(loc: loc) }
+        .onChange(of: app.roses) { WatchBridge.shared.update(loc: loc) }
+        // The watch shows the prayers in the same size and weight
+        .onChange(of: textScale) { WatchBridge.shared.update(loc: loc) }
+        .onChange(of: boldText) { WatchBridge.shared.update(loc: loc) }
         .task(id: syncState) { CloudSync.shared.push() }
     }
 
@@ -190,6 +198,9 @@ struct RootView: View {
     @ViewBuilder
     private func destination(for route: Route) -> some View {
         switch route {
+        case .prayers:
+            PrayersView()
+
         case .rosaryMysteries:
             RosaryMysteriesView()
 

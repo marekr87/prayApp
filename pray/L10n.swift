@@ -1618,18 +1618,18 @@ enum Extras {
             "tr": "Ana ekran"
         ]
         t["guide_home_b"] = [
-            "pl": "Po uruchomieniu przesuń palcem stronę tytułową w dowolną stronę. Wybierz modlitwę: różaniec, koronkę lub nowennę pompejańską. Niżej widać ostatnie 7 dni z licznikiem dni modlitwy i serią oraz osiągnięcia. Globus zmienia naraz język aplikacji i wszystkich modlitw, zębatka otwiera ustawienia, a znak zapytania – tę instrukcję.",
-            "en": "After launch, swipe the title screen in any direction. Choose a prayer: the rosary, the chaplet or the Pompeian novena. Below you can see the last 7 days with your prayer day count and streak, and your achievements. The globe changes the language of the app and all prayers at once, the gear opens settings, and the question mark opens this guide.",
-            "la": "Post initium paginam tituli in quamvis partem trahe. Elige orationem: rosarium, coronam Divinae Misericordiae aut novenam Pompeianam. Infra vides septem dies ultimos cum numero dierum orationis et serie, et praemia tua. Globus linguam applicationis et omnium orationum simul mutat, rota optiones aperit, signum interrogationis hanc instructionem.",
-            "de": "Wische nach dem Start den Titelbildschirm in eine beliebige Richtung. Wähle ein Gebet: den Rosenkranz, den Barmherzigkeitsrosenkranz oder die Pompejanische Novene. Darunter siehst du die letzten 7 Tage mit der Zahl der Gebetstage und deiner Serie sowie deine Erfolge. Der Globus ändert die Sprache der App und aller Gebete auf einmal, das Zahnrad öffnet die Einstellungen und das Fragezeichen diese Anleitung.",
-            "fr": "Au lancement, fais glisser l’écran titre dans n’importe quelle direction. Choisis une prière : le rosaire, le chapelet ou la neuvaine de Pompéi. En dessous, tu vois les 7 derniers jours avec le nombre de jours de prière et ta série, ainsi que tes succès. Le globe change en une fois la langue de l’app et de toutes les prières, la roue dentée ouvre les réglages et le point d’interrogation ce guide.",
-            "it": "All’avvio, scorri la schermata del titolo in qualsiasi direzione. Scegli una preghiera: il rosario, la coroncina o la novena di Pompei. Sotto vedi gli ultimi 7 giorni con il numero di giorni di preghiera e la serie, e i tuoi traguardi. Il globo cambia in una volta la lingua dell’app e di tutte le preghiere, l’ingranaggio apre le impostazioni e il punto interrogativo questa guida.",
-            "es": "Al abrir la app, desliza la pantalla de título en cualquier dirección. Elige una oración: el rosario, la coronilla o la novena de Pompeya. Debajo ves los últimos 7 días con el número de días de oración y tu racha, y tus logros. El globo cambia a la vez el idioma de la app y de todas las oraciones, el engranaje abre los ajustes y el signo de interrogación esta guía.",
-            "pt": "Ao abrir o app, deslize a tela de título em qualquer direção. Escolha uma oração: o rosário, o terço da misericórdia ou a novena de Pompeia. Abaixo você vê os últimos 7 dias com o número de dias de oração e a sequência, e suas conquistas. O globo muda de uma vez o idioma do app e de todas as orações, a engrenagem abre os ajustes e o ponto de interrogação este guia.",
-            "nl": "Veeg na het starten het titelscherm in een willekeurige richting. Kies een gebed: de rozenkrans, de rozenkrans van de barmhartigheid of de Pompejaanse noveen. Daaronder zie je de laatste 7 dagen met het aantal gebedsdagen en je reeks, en je prestaties. De wereldbol wijzigt in één keer de taal van de app en alle gebeden, het tandwiel opent de instellingen en het vraagteken deze handleiding.",
-            "sv": "Svep titelskärmen åt valfritt håll när appen startar. Välj en bön: rosenkransen, barmhärtighetens rosenkrans eller den pompejanska novenan. Nedanför ser du de senaste 7 dagarna med antalet bönedagar och din svit, samt dina utmärkelser. Jordgloben ändrar språket för appen och alla böner på en gång, kugghjulet öppnar inställningarna och frågetecknet den här guiden.",
-            "hr": "Nakon pokretanja povuci naslovni zaslon prstom u bilo kojem smjeru. Odaberi molitvu: krunicu, krunicu Božanskog milosrđa ili pompejsku devetnicu. Ispod vidiš zadnjih 7 dana s brojem dana molitve i nizom te svoja postignuća. Globus odjednom mijenja jezik aplikacije i svih molitava, zupčanik otvara postavke, a upitnik ove upute.",
-            "tr": "Uygulama açılınca başlık ekranını istediğin yöne kaydır. Bir dua seç: tesbih, merhamet tespih duası ya da Pompey novenası. Altında dua günü sayısı ve serinle birlikte son 7 günü ve başarılarını görürsün. Küre uygulamanın ve tüm duaların dilini tek seferde değiştirir, dişli ayarları, soru işareti ise bu kılavuzu açar."
+            "pl": "Po uruchomieniu przesuń palcem stronę tytułową w dowolną stronę. Kafelek „Modlitwy” otwiera wszystkie modlitwy: różaniec, różaniec z dopowiedzeniami, koronkę, nowennę pompejańską, Żywy Różaniec i Anioł Pański. Niżej widać ostatnie 7 dni z licznikiem dni modlitwy i serią oraz osiągnięcia. Globus zmienia naraz język aplikacji i wszystkich modlitw, zębatka otwiera ustawienia, a znak zapytania – tę instrukcję.",
+            "en": "After launch, swipe the title screen in any direction. The “Prayers” tile opens all the prayers: the rosary, the rosary with additions, the chaplet, the Pompeian novena, the Living Rosary and the Angelus. Below you can see the last 7 days with your prayer day count and streak, and your achievements. The globe changes the language of the app and all prayers at once, the gear opens settings, and the question mark opens this guide.",
+            "la": "Post initium paginam tituli in quamvis partem trahe. Tessera „Orationes” omnes orationes aperit: rosarium, rosarium cum additamentis, coronam, novenam Pompeianam, Rosarium Vivum et Angelum. Infra vides septem dies ultimos cum numero dierum orationis et serie, et praemia tua. Globus linguam applicationis et omnium orationum simul mutat, rota optiones aperit, signum interrogationis hanc instructionem.",
+            "de": "Wische nach dem Start den Titelbildschirm in eine beliebige Richtung. Die Kachel „Gebete“ öffnet alle Gebete: den Rosenkranz, den Rosenkranz mit Einschüben, den Barmherzigkeitsrosenkranz, die Pompejanische Novene, den Lebendigen Rosenkranz und den Engel des Herrn. Darunter siehst du die letzten 7 Tage mit der Zahl der Gebetstage und deiner Serie sowie deine Erfolge. Der Globus ändert die Sprache der App und aller Gebete auf einmal, das Zahnrad öffnet die Einstellungen und das Fragezeichen diese Anleitung.",
+            "fr": "Au lancement, fais glisser l’écran titre dans n’importe quelle direction. La tuile « Prières » ouvre toutes les prières : le rosaire, le rosaire avec ajouts, le chapelet, la neuvaine de Pompéi, le Rosaire vivant et l’Angélus. En dessous, tu vois les 7 derniers jours avec le nombre de jours de prière et ta série, ainsi que tes succès. Le globe change en une fois la langue de l’app et de toutes les prières, la roue dentée ouvre les réglages et le point d’interrogation ce guide.",
+            "it": "All’avvio, scorri la schermata del titolo in qualsiasi direzione. Il riquadro «Preghiere» apre tutte le preghiere: il rosario, il rosario con le aggiunte, la coroncina, la novena di Pompei, il Rosario vivente e l’Angelus. Sotto vedi gli ultimi 7 giorni con il numero di giorni di preghiera e la serie, e i tuoi traguardi. Il globo cambia in una volta la lingua dell’app e di tutte le preghiere, l’ingranaggio apre le impostazioni e il punto interrogativo questa guida.",
+            "es": "Al abrir la app, desliza la pantalla de título en cualquier dirección. El mosaico «Oraciones» abre todas las oraciones: el rosario, el rosario con añadidos, la coronilla, la novena de Pompeya, el Rosario viviente y el Ángelus. Debajo ves los últimos 7 días con el número de días de oración y tu racha, y tus logros. El globo cambia a la vez el idioma de la app y de todas las oraciones, el engranaje abre los ajustes y el signo de interrogación esta guía.",
+            "pt": "Ao abrir o app, deslize a tela de título em qualquer direção. O bloco «Orações» abre todas as orações: o rosário, o rosário com acréscimos, o terço da misericórdia, a novena de Pompeia, o Rosário vivo e o Angelus. Abaixo você vê os últimos 7 dias com o número de dias de oração e a sequência, e suas conquistas. O globo muda de uma vez o idioma do app e de todas as orações, a engrenagem abre os ajustes e o ponto de interrogação este guia.",
+            "nl": "Veeg na het starten het titelscherm in een willekeurige richting. De tegel ‘Gebeden’ opent alle gebeden: de rozenkrans, de rozenkrans met toevoegingen, de rozenkrans van de barmhartigheid, de Pompejaanse noveen, de Levende Rozenkrans en het Angelus. Daaronder zie je de laatste 7 dagen met het aantal gebedsdagen en je reeks, en je prestaties. De wereldbol wijzigt in één keer de taal van de app en alle gebeden, het tandwiel opent de instellingen en het vraagteken deze handleiding.",
+            "sv": "Svep titelskärmen åt valfritt håll när appen startar. Rutan ”Böner” öppnar alla böner: rosenkransen, rosenkransen med tillägg, barmhärtighetens rosenkrans, den pompejanska novenan, den levande rosenkransen och Angelus. Nedanför ser du de senaste 7 dagarna med antalet bönedagar och din svit, samt dina utmärkelser. Jordgloben ändrar språket för appen och alla böner på en gång, kugghjulet öppnar inställningarna och frågetecknet den här guiden.",
+            "hr": "Nakon pokretanja povuci naslovni zaslon prstom u bilo kojem smjeru. Pločica „Molitve” otvara sve molitve: krunicu, krunicu s dodacima, krunicu Božanskog milosrđa, pompejsku devetnicu, Živu krunicu i Anđeo Gospodnji. Ispod vidiš zadnjih 7 dana s brojem dana molitve i nizom te svoja postignuća. Globus odjednom mijenja jezik aplikacije i svih molitava, zupčanik otvara postavke, a upitnik ove upute.",
+            "tr": "Uygulama açılınca başlık ekranını istediğin yöne kaydır. “Dualar” kutucuğu tüm duaları açar: tesbih, eklemeli tesbih, merhamet tespih duası, Pompey novenası, Yaşayan Tesbih ve Angelus. Altında dua günü sayısı ve serinle birlikte son 7 günü ve başarılarını görürsün. Küre uygulamanın ve tüm duaların dilini tek seferde değiştirir, dişli ayarları, soru işareti ise bu kılavuzu açar."
         ]
         t["guide_rosary_t"] = [
             "pl": "Różaniec",
@@ -2447,18 +2447,18 @@ enum Extras {
             "tr": "Apple Watch"
         ]
         t["guide_watch_b"] = [
-            "pl": "Na zegarku Apple Watch wybierz tajemnice (dzisiejsze są pierwsze) i licz paciorki stuknięciem w ekran albo obrotem koronki – zegarek delikatnie wibruje przy każdym paciorku, a mocniej na koniec dziesiątki. Nazwy tajemnic zegarek dostaje z iPhone’a, a odmówiony różaniec trafia do historii na iPhonie.",
-            "en": "On Apple Watch, choose the mysteries (today’s come first) and count the beads by tapping the screen or turning the Digital Crown – the watch taps gently at each bead and more strongly at the end of a decade. The watch gets the names of the mysteries from your iPhone, and a finished rosary goes into the history on your iPhone.",
-            "la": "In Apple Watch mysteria elige (hodierna prima sunt) et grana tactu paginae vel conversione coronae numera – horologium leniter ad singula grana vibrat, fortius in fine decadis. Nomina mysteriorum ab iPhone accipit, et rosarium perfectum in historiam iPhone transit.",
-            "de": "Wähle auf der Apple Watch die Geheimnisse (die heutigen zuerst) und zähle die Perlen durch Tippen oder Drehen der Digital Crown – die Uhr tippt bei jeder Perle sanft und am Ende eines Gesätzes stärker. Die Namen der Geheimnisse kommen vom iPhone, und ein beendeter Rosenkranz landet im Verlauf auf dem iPhone.",
-            "fr": "Sur l’Apple Watch, choisis les mystères (ceux du jour en premier) et compte les grains en touchant l’écran ou en tournant la Digital Crown – la montre tapote doucement à chaque grain et plus fort à la fin d’une dizaine. Les noms des mystères viennent de l’iPhone, et un rosaire terminé va dans l’historique de l’iPhone.",
-            "it": "Su Apple Watch scegli i misteri (quelli di oggi per primi) e conta i grani toccando lo schermo o ruotando la Digital Crown – l’orologio vibra leggermente a ogni grano e più forte alla fine di una decina. I nomi dei misteri arrivano dall’iPhone, e il rosario finito va nella cronologia dell’iPhone.",
-            "es": "En el Apple Watch elige los misterios (los de hoy primero) y cuenta las cuentas tocando la pantalla o girando la Digital Crown: el reloj vibra suavemente en cada cuenta y más fuerte al terminar una decena. Los nombres de los misterios llegan del iPhone, y el rosario terminado pasa al historial del iPhone.",
-            "pt": "No Apple Watch, escolha os mistérios (os de hoje primeiro) e conte as contas tocando na tela ou girando a Digital Crown – o relógio vibra levemente a cada conta e mais forte no fim de uma dezena. Os nomes dos mistérios vêm do iPhone, e o rosário terminado vai para o histórico do iPhone.",
-            "nl": "Kies op de Apple Watch de geheimen (die van vandaag eerst) en tel de kralen door op het scherm te tikken of de Digital Crown te draaien – het horloge tikt zacht bij elke kraal en sterker aan het eind van een tientje. De namen van de geheimen komen van je iPhone, en een voltooide rozenkrans komt in de geschiedenis op je iPhone.",
-            "sv": "Välj mysterierna på Apple Watch (dagens först) och räkna pärlorna genom att trycka på skärmen eller vrida på Digital Crown – klockan knackar lätt vid varje pärla och kraftigare i slutet av en dekad. Mysteriernas namn kommer från iPhone, och en avslutad rosenkrans hamnar i historiken på iPhone.",
-            "hr": "Na Apple Watchu odaberi otajstva (današnja su prva) i broji zrnca dodirom zaslona ili okretanjem krunice sata – sat lagano vibrira na svakom zrnu i jače na kraju desetice. Nazive otajstava sat dobiva s iPhonea, a izmoljena krunica ide u povijest na iPhoneu.",
-            "tr": "Apple Watch’ta sırları seç (bugünküler önce gelir) ve boncukları ekrana dokunarak ya da Digital Crown’u çevirerek say – saat her boncukta hafifçe, onluğun sonunda daha güçlü titrer. Sırların adları iPhone’dan gelir, tamamlanan tesbih iPhone’daki geçmişe eklenir."
+            "pl": "Na zegarku Apple Watch są te same modlitwy co w telefonie: różaniec (dzisiejsze tajemnice są pierwsze), różaniec z dopowiedzeniami, koronka, nowenna pompejańska, Twoje róże i Anioł Pański – krok po kroku, od znaku krzyża, z tajemnicą, nazwą modlitwy, paciorkami i całym tekstem. Stuknij tekst albo strzałkę, aby przejść dalej (albo zrób podwójne stuknięcie palcami); koronka zegarka przewija dłuższy tekst. Zegarek delikatnie wibruje przy każdym kroku, a mocniej przy nowej dziesiątce. Modlitwy w Twoich językach zegarek dostaje z iPhone’a, a odmówiona modlitwa trafia do historii na iPhonie.",
+            "en": "Apple Watch has the same prayers as your phone: the rosary (today’s mysteries come first), the rosary with additions, the chaplet, the Pompeian novena, your roses and the Angelus – step by step, from the Sign of the Cross, with the mystery, the name of the prayer, the beads and the whole text. Tap the text or the arrow to go on (or double tap with your fingers); the Digital Crown scrolls a longer text. The watch taps gently at each step and more strongly at a new decade. The watch gets the prayers in your languages from your iPhone, and a finished prayer goes into the history on your iPhone.",
+            "la": "In Apple Watch eaedem orationes sunt quae in telephono: rosarium (mysteria hodierna prima), rosarium cum additamentis, corona, novena Pompeiana, rosae tuae et Angelus – gradatim, a signo crucis, cum mysterio, nomine orationis, granis et toto textu. Textum vel sagittam tange ut pergas; corona horologii longiorem textum volvit. Horologium leniter ad singulos gradus vibrat, fortius in nova decade. Orationes in linguis tuis ab iPhone accipit, et oratio perfecta in historiam iPhone transit.",
+            "de": "Auf der Apple Watch gibt es dieselben Gebete wie auf dem Telefon: den Rosenkranz (die heutigen Geheimnisse zuerst), den Rosenkranz mit Einschüben, den Barmherzigkeitsrosenkranz, die Pompeji-Novene, deine Rosen und den Engel des Herrn – Schritt für Schritt, vom Kreuzzeichen an, mit Geheimnis, Name des Gebets, Perlen und ganzem Text. Tippe auf den Text oder den Pfeil, um weiterzugehen (oder tippe zweimal mit den Fingern); die Digital Crown blättert durch längere Texte. Die Uhr tippt bei jedem Schritt sanft und bei einem neuen Gesätz stärker. Die Gebete in deinen Sprachen kommen vom iPhone, und ein beendetes Gebet landet im Verlauf auf dem iPhone.",
+            "fr": "L’Apple Watch a les mêmes prières que le téléphone : le rosaire (les mystères du jour en premier), le rosaire avec ajouts, le chapelet de la Miséricorde, la neuvaine de Pompéi, tes roses et l’Angélus – pas à pas, depuis le signe de croix, avec le mystère, le nom de la prière, les grains et tout le texte. Touche le texte ou la flèche pour avancer (ou fais un double toucher avec les doigts) ; la Digital Crown fait défiler un texte plus long. La montre tapote doucement à chaque étape et plus fort à une nouvelle dizaine. Les prières dans tes langues viennent de l’iPhone, et une prière terminée va dans l’historique de l’iPhone.",
+            "it": "Su Apple Watch ci sono le stesse preghiere del telefono: il rosario (i misteri di oggi per primi), il rosario con le aggiunte, la coroncina, la novena di Pompei, le tue rose e l’Angelus – passo dopo passo, dal segno della croce, con il mistero, il nome della preghiera, i grani e tutto il testo. Tocca il testo o la freccia per andare avanti (o fai un doppio tocco con le dita); la Digital Crown scorre un testo più lungo. L’orologio vibra leggermente a ogni passo e più forte a una nuova decina. Le preghiere nelle tue lingue arrivano dall’iPhone, e la preghiera finita va nella cronologia dell’iPhone.",
+            "es": "En el Apple Watch están las mismas oraciones que en el teléfono: el rosario (los misterios de hoy primero), el rosario con añadidos, la coronilla, la novena de Pompeya, tus rosas y el Ángelus – paso a paso, desde la señal de la cruz, con el misterio, el nombre de la oración, las cuentas y todo el texto. Toca el texto o la flecha para avanzar (o haz un doble toque con los dedos); la Digital Crown desplaza un texto más largo. El reloj vibra suavemente en cada paso y más fuerte en una nueva decena. Las oraciones en tus idiomas llegan del iPhone, y la oración terminada pasa al historial del iPhone.",
+            "pt": "No Apple Watch estão as mesmas orações do telefone: o rosário (os mistérios de hoje primeiro), o rosário com acréscimos, o terço da Misericórdia, a novena de Pompeia, as suas rosas e o Angelus – passo a passo, desde o sinal da cruz, com o mistério, o nome da oração, as contas e o texto inteiro. Toque no texto ou na seta para avançar (ou faça um toque duplo com os dedos); a Digital Crown rola um texto mais longo. O relógio vibra levemente a cada passo e mais forte numa nova dezena. As orações nos seus idiomas vêm do iPhone, e a oração terminada vai para o histórico do iPhone.",
+            "nl": "Op de Apple Watch staan dezelfde gebeden als op de telefoon: de rozenkrans (de geheimen van vandaag eerst), de rozenkrans met toevoegingen, de rozenkrans van de Goddelijke Barmhartigheid, de noveen van Pompeï, je rozen en het Angelus – stap voor stap, vanaf het kruisteken, met het geheim, de naam van het gebed, de kralen en de hele tekst. Tik op de tekst of de pijl om verder te gaan (of tik twee keer met je vingers); de Digital Crown scrolt door een langere tekst. Het horloge tikt zacht bij elke stap en sterker bij een nieuw tientje. De gebeden in jouw talen komen van je iPhone, en een voltooid gebed komt in de geschiedenis op je iPhone.",
+            "sv": "På Apple Watch finns samma böner som i telefonen: rosenkransen (dagens mysterier först), rosenkransen med tillägg, barmhärtighetskransen, novenan till Pompeji, dina rosor och Angelus – steg för steg, från korstecknet, med mysteriet, bönens namn, pärlorna och hela texten. Tryck på texten eller pilen för att gå vidare (eller dubbeltryck med fingrarna); Digital Crown rullar en längre text. Klockan knackar lätt vid varje steg och kraftigare vid en ny dekad. Bönerna på dina språk kommer från iPhone, och en avslutad bön hamnar i historiken på iPhone.",
+            "hr": "Na Apple Watchu su iste molitve kao na telefonu: krunica (današnja otajstva prva), krunica s dodacima, krunica Božanskom milosrđu, pompejanska devetnica, tvoje ruže i Anđeo Gospodnji – korak po korak, od znaka križa, s otajstvom, nazivom molitve, zrncima i cijelim tekstom. Dodirni tekst ili strelicu za dalje (ili dvaput dodirni prstima); krunica sata pomiče dulji tekst. Sat lagano vibrira na svakom koraku i jače na novoj desetici. Molitve na tvojim jezicima sat dobiva s iPhonea, a izmoljena molitva ide u povijest na iPhoneu.",
+            "tr": "Apple Watch’ta telefondaki duaların aynısı var: tesbih (bugünün sırları önce gelir), eklemeli tesbih, merhamet tesbihi, Pompei novenası, gülerin ve Angelus – haç işaretinden başlayarak adım adım, sır, duanın adı, boncuklar ve tüm metinle. İlerlemek için metne ya da oka dokun (ya da parmaklarınla çift dokun); Digital Crown uzun metni kaydırır. Saat her adımda hafifçe, yeni bir onlukta daha güçlü titrer. Dualar senin dillerinde iPhone’dan gelir, tamamlanan dua iPhone’daki geçmişe eklenir."
         ]
         t["ui_year_summary"] = [
             "pl": "Podsumowanie roku",
@@ -3301,7 +3301,7 @@ enum Extras {
             "tr": "Bugünün duası"
         ]
         t["ui_liturgy_hint"] = [
-            "pl": "Według ogólnego kalendarza Kościoła. W niektórych krajach część świąt obchodzi się w inny dzień (np. Wniebowstąpienie w niedzielę).",
+            "pl": "Według kalendarza liturgicznego Kościoła w Polsce: z uroczystościami patronów Polski i Wniebowstąpieniem w niedzielę. Daty świąt ruchomych aplikacja liczy sama, bez internetu.",
             "en": "Following the General Roman Calendar. Some countries keep certain feasts on another day (e.g. the Ascension on Sunday).",
             "la": "Secundum Calendarium Romanum Generale. In quibusdam nationibus quaedam festa alio die celebrantur (e.g. Ascensio Dominica).",
             "de": "Nach dem Allgemeinen Römischen Kalender. Manche Länder feiern einige Feste an einem anderen Tag (z. B. Christi Himmelfahrt am Sonntag).",
@@ -3893,6 +3893,286 @@ enum Extras {
             "tr": "Aynı tespih, ama her Selam Sana Meryem duasında İsa adından sonra gizemle ilgili kısa bir cümle eklenir – ayrı bir kartta. “Yardımlı” her onlu için hazır ekleme dizilerinden birini kurayla seçer, “Kendi” kendi eklemelerini yazmana izin verir – bu tespihin sonuna dek kalır. İlk üç Selam Sana Meryem iman, umut ve sevgi içindir. Tam biçim her tanede bütün Selam Sana Meryem’dir, kısa biçim “Aziz Meryem”i yalnızca 10. tanede söyler. Geçmişte ve başarılarda normal bir tespih gibi sayılır."
         ]
 
+        t["ui_accessibility"] = [
+            "pl": "Ułatwienia dostępu",
+            "en": "Accessibility",
+            "la": "Accessibilitas",
+            "de": "Bedienungshilfen",
+            "fr": "Accessibilité",
+            "it": "Accessibilità",
+            "es": "Accesibilidad",
+            "pt": "Acessibilidade",
+            "nl": "Toegankelijkheid",
+            "sv": "Hjälpmedel",
+            "hr": "Pristupačnost",
+            "tr": "Erişilebilirlik"
+        ]
+        t["ui_prayer_text_size"] = [
+            "pl": "Wielkość tekstu modlitw",
+            "en": "Prayer text size",
+            "la": "Magnitudo textus orationum",
+            "de": "Textgröße der Gebete",
+            "fr": "Taille du texte des prières",
+            "it": "Dimensione del testo delle preghiere",
+            "es": "Tamaño del texto de las oraciones",
+            "pt": "Tamanho do texto das orações",
+            "nl": "Tekstgrootte van de gebeden",
+            "sv": "Textstorlek för bönerna",
+            "hr": "Veličina teksta molitava",
+            "tr": "Dua metni boyutu"
+        ]
+        t["ui_reading_mode"] = [
+            "pl": "Tryb czytania (wysoki kontrast)",
+            "en": "Reading mode (high contrast)",
+            "la": "Modus legendi (magnus contrarius)",
+            "de": "Lesemodus (hoher Kontrast)",
+            "fr": "Mode lecture (contraste élevé)",
+            "it": "Modalità lettura (alto contrasto)",
+            "es": "Modo lectura (alto contraste)",
+            "pt": "Modo leitura (alto contraste)",
+            "nl": "Leesmodus (hoog contrast)",
+            "sv": "Läsläge (hög kontrast)",
+            "hr": "Način čitanja (visoki kontrast)",
+            "tr": "Okuma modu (yüksek kontrast)"
+        ]
+        t["ui_bold_prayers"] = [
+            "pl": "Pogrubiony tekst modlitw",
+            "en": "Bold prayer text",
+            "la": "Textus orationum crassus",
+            "de": "Gebete in Fettschrift",
+            "fr": "Prières en gras",
+            "it": "Preghiere in grassetto",
+            "es": "Oraciones en negrita",
+            "pt": "Orações em negrito",
+            "nl": "Gebeden vetgedrukt",
+            "sv": "Böner i fetstil",
+            "hr": "Podebljani tekst molitava",
+            "tr": "Kalın dua metni"
+        ]
+        t["ui_tap_to_advance"] = [
+            "pl": "Stuknij tekst, aby przejść dalej",
+            "en": "Tap the text to go on",
+            "la": "Textum tange ut pergas",
+            "de": "Auf den Text tippen, um weiterzugehen",
+            "fr": "Toucher le texte pour avancer",
+            "it": "Tocca il testo per andare avanti",
+            "es": "Toca el texto para avanzar",
+            "pt": "Toque no texto para avançar",
+            "nl": "Tik op de tekst om verder te gaan",
+            "sv": "Tryck på texten för att gå vidare",
+            "hr": "Dodirni tekst za dalje",
+            "tr": "İlerlemek için metne dokun"
+        ]
+        t["ui_speech_rate"] = [
+            "pl": "Tempo czytania na głos",
+            "en": "Reading aloud speed",
+            "la": "Celeritas lectionis",
+            "de": "Vorlesetempo",
+            "fr": "Vitesse de lecture à voix haute",
+            "it": "Velocità di lettura ad alta voce",
+            "es": "Velocidad de lectura en voz alta",
+            "pt": "Velocidade da leitura em voz alta",
+            "nl": "Voorleessnelheid",
+            "sv": "Uppläsningstempo",
+            "hr": "Brzina čitanja naglas",
+            "tr": "Sesli okuma hızı"
+        ]
+        t["ui_auto_read"] = [
+            "pl": "Czytaj od razu po otwarciu modlitwy",
+            "en": "Read aloud as soon as a prayer opens",
+            "la": "Statim lege cum oratio aperitur",
+            "de": "Sofort vorlesen, wenn ein Gebet geöffnet wird",
+            "fr": "Lire dès l’ouverture d’une prière",
+            "it": "Leggi subito quando si apre una preghiera",
+            "es": "Leer en cuanto se abre una oración",
+            "pt": "Ler assim que uma oração abrir",
+            "nl": "Meteen voorlezen als een gebed opent",
+            "sv": "Läs upp direkt när en bön öppnas",
+            "hr": "Čitaj odmah kad se molitva otvori",
+            "tr": "Dua açılınca hemen sesli oku"
+        ]
+        t["ui_simple_home"] = [
+            "pl": "Uproszczony ekran główny",
+            "en": "Simplified home screen",
+            "la": "Pagina principalis simplex",
+            "de": "Vereinfachter Startbildschirm",
+            "fr": "Écran d’accueil simplifié",
+            "it": "Schermata principale semplificata",
+            "es": "Pantalla de inicio simplificada",
+            "pt": "Tela inicial simplificada",
+            "nl": "Vereenvoudigd beginscherm",
+            "sv": "Förenklad startskärm",
+            "hr": "Pojednostavljeni početni zaslon",
+            "tr": "Sadeleştirilmiş ana ekran"
+        ]
+        t["ui_accessibility_hint"] = [
+            "pl": "Tryb czytania pokazuje modlitwę na jednolitym tle, bez ruchu i szkła. Aplikacja korzysta też z ustawień iPhone’a: Większy tekst, VoiceOver (podwójne stuknięcie dwoma palcami przechodzi dalej), Ogranicz ruch i Zwiększ kontrast.",
+            "en": "Reading mode shows the prayer on a plain background, without motion or glass. The app also follows your iPhone’s settings: Larger Text, VoiceOver (a two-finger double tap goes on), Reduce Motion and Increase Contrast.",
+            "la": "Modus legendi orationem in fundo simplici sine motu et vitro ostendit. Applicatio etiam optiones iPhone sequitur: Larger Text, VoiceOver (duplex tactus duobus digitis pergit), Reduce Motion et Increase Contrast.",
+            "de": "Der Lesemodus zeigt das Gebet auf einfarbigem Hintergrund, ohne Bewegung und Glas. Die App folgt auch den iPhone-Einstellungen: Größerer Text, VoiceOver (zweimal mit zwei Fingern tippen geht weiter), Bewegung reduzieren und Kontrast erhöhen.",
+            "fr": "Le mode lecture affiche la prière sur un fond uni, sans mouvement ni verre. L’app suit aussi les réglages de l’iPhone : Texte plus grand, VoiceOver (un double toucher à deux doigts fait avancer), Réduire les animations et Augmenter le contraste.",
+            "it": "La modalità lettura mostra la preghiera su uno sfondo uniforme, senza movimento né vetro. L’app segue anche le impostazioni dell’iPhone: Testo più grande, VoiceOver (un doppio tocco con due dita va avanti), Riduci movimento e Aumenta contrasto.",
+            "es": "El modo lectura muestra la oración sobre un fondo liso, sin movimiento ni cristal. La app también sigue los ajustes del iPhone: Texto más grande, VoiceOver (un doble toque con dos dedos avanza), Reducir movimiento y Aumentar contraste.",
+            "pt": "O modo leitura mostra a oração num fundo liso, sem movimento nem vidro. O app também segue os ajustes do iPhone: Texto Maior, VoiceOver (um toque duplo com dois dedos avança), Reduzir Movimento e Aumentar Contraste.",
+            "nl": "De leesmodus toont het gebed op een effen achtergrond, zonder beweging en glas. De app volgt ook de instellingen van je iPhone: Grotere tekst, VoiceOver (twee keer tikken met twee vingers gaat verder), Verminder beweging en Verhoog contrast.",
+            "sv": "Läsläget visar bönen på en enfärgad bakgrund, utan rörelse och glas. Appen följer också iPhones inställningar: Större text, VoiceOver (dubbeltryck med två fingrar går vidare), Minska rörelse och Öka kontrast.",
+            "hr": "Način čitanja prikazuje molitvu na jednobojnoj pozadini, bez pokreta i stakla. Aplikacija prati i postavke iPhonea: Veći tekst, VoiceOver (dvostruki dodir s dva prsta ide dalje), Smanji pokrete i Povećaj kontrast.",
+            "tr": "Okuma modu duayı hareket ve cam olmadan düz bir arka planda gösterir. Uygulama iPhone ayarlarını da izler: Daha Büyük Metin, VoiceOver (iki parmakla çift dokunma ilerletir), Hareketi Azalt ve Kontrastı Artır."
+        ]
+        t["guide_accessibility_t"] = [
+            "pl": "Ułatwienia dostępu",
+            "en": "Accessibility",
+            "la": "Accessibilitas",
+            "de": "Bedienungshilfen",
+            "fr": "Accessibilité",
+            "it": "Accessibilità",
+            "es": "Accesibilidad",
+            "pt": "Acessibilidade",
+            "nl": "Toegankelijkheid",
+            "sv": "Hjälpmedel",
+            "hr": "Pristupačnost",
+            "tr": "Erişilebilirlik"
+        ]
+        t["guide_accessibility_b"] = [
+            "pl": "W ustawieniach, w sekcji „Ułatwienia dostępu”, powiększysz sam tekst modlitw (suwak z podglądem), włączysz tryb czytania z wysokim kontrastem i pogrubiony tekst. Możesz też przechodzić dalej stuknięciem w tekst modlitwy zamiast w przycisk, ustawić tempo czytania na głos i sprawić, by modlitwa była czytana od razu po otwarciu – wtedy można się modlić bez patrzenia. Przy każdym kroku telefon delikatnie wibruje, a mocniej na początku nowej dziesiątki. Aplikacja działa z VoiceOver (podwójne stuknięcie dwoma palcami przechodzi do następnej modlitwy) i korzysta z ustawień Większy tekst, Ogranicz ruch i Zwiększ kontrast. Zegarek pokazuje modlitwy w tej samej wielkości i grubości.",
+            "en": "In settings, under “Accessibility”, you can enlarge just the prayer text (a slider with a preview) and turn on a high-contrast reading mode and bold text. You can also go on by tapping the prayer text instead of the button, set the reading aloud speed and have a prayer read as soon as it opens – so you can pray without looking. The phone taps gently at each step and more strongly at the start of a new decade. The app works with VoiceOver (a two-finger double tap goes to the next prayer) and follows Larger Text, Reduce Motion and Increase Contrast. The watch shows the prayers in the same size and weight.",
+            "la": "In optionibus, sub „Accessibilitas”, solum textum orationum augere potes (cum exemplo), modum legendi cum magno contrario et textum crassum accendere. Etiam textum orationis tangendo pergere potes, celeritatem lectionis statuere et orationem statim legi cum aperitur – sic sine aspectu orare potes. Telephonum ad singulos gradus leniter vibrat, fortius in initio novae decadis. Applicatio cum VoiceOver operatur et optiones Larger Text, Reduce Motion, Increase Contrast sequitur. Horologium orationes eadem magnitudine ostendit.",
+            "de": "In den Einstellungen unter „Bedienungshilfen“ vergrößerst du nur den Gebetstext (Schieberegler mit Vorschau) und schaltest einen Lesemodus mit hohem Kontrast und Fettschrift ein. Du kannst auch durch Tippen auf den Gebetstext statt auf die Taste weitergehen, das Vorlesetempo einstellen und ein Gebet sofort beim Öffnen vorlesen lassen – so kannst du beten, ohne hinzusehen. Das Telefon tippt bei jedem Schritt sanft und am Anfang eines neuen Gesätzes stärker. Die App funktioniert mit VoiceOver (zweimal mit zwei Fingern tippen geht zum nächsten Gebet) und folgt Größerer Text, Bewegung reduzieren und Kontrast erhöhen. Die Uhr zeigt die Gebete in derselben Größe und Stärke.",
+            "fr": "Dans les réglages, sous « Accessibilité », tu peux agrandir seulement le texte des prières (curseur avec aperçu) et activer un mode lecture à contraste élevé et le texte en gras. Tu peux aussi avancer en touchant le texte de la prière plutôt que le bouton, régler la vitesse de lecture à voix haute et faire lire une prière dès son ouverture – pour prier sans regarder. Le téléphone tapote doucement à chaque étape et plus fort au début d’une nouvelle dizaine. L’app fonctionne avec VoiceOver (un double toucher à deux doigts passe à la prière suivante) et suit Texte plus grand, Réduire les animations et Augmenter le contraste. La montre affiche les prières dans la même taille et la même graisse.",
+            "it": "Nelle impostazioni, in «Accessibilità», puoi ingrandire solo il testo delle preghiere (cursore con anteprima) e attivare una modalità lettura ad alto contrasto e il grassetto. Puoi anche andare avanti toccando il testo della preghiera invece del pulsante, impostare la velocità della lettura ad alta voce e far leggere una preghiera appena si apre – così puoi pregare senza guardare. Il telefono vibra leggermente a ogni passo e più forte all’inizio di una nuova decina. L’app funziona con VoiceOver (un doppio tocco con due dita passa alla preghiera successiva) e segue Testo più grande, Riduci movimento e Aumenta contrasto. L’orologio mostra le preghiere nella stessa dimensione e nello stesso spessore.",
+            "es": "En los ajustes, en «Accesibilidad», puedes agrandar solo el texto de las oraciones (control deslizante con vista previa) y activar un modo lectura de alto contraste y el texto en negrita. También puedes avanzar tocando el texto de la oración en lugar del botón, ajustar la velocidad de lectura en voz alta y hacer que una oración se lea en cuanto se abre, para rezar sin mirar. El teléfono vibra suavemente en cada paso y más fuerte al empezar una nueva decena. La app funciona con VoiceOver (un doble toque con dos dedos pasa a la siguiente oración) y sigue Texto más grande, Reducir movimiento y Aumentar contraste. El reloj muestra las oraciones con el mismo tamaño y grosor.",
+            "pt": "Nos ajustes, em «Acessibilidade», você pode aumentar só o texto das orações (controle deslizante com pré-visualização) e ativar um modo leitura de alto contraste e o texto em negrito. Também pode avançar tocando no texto da oração em vez do botão, ajustar a velocidade da leitura em voz alta e fazer uma oração ser lida assim que abrir – para rezar sem olhar. O telefone vibra levemente a cada passo e mais forte no início de uma nova dezena. O app funciona com VoiceOver (um toque duplo com dois dedos passa para a oração seguinte) e segue Texto Maior, Reduzir Movimento e Aumentar Contraste. O relógio mostra as orações no mesmo tamanho e espessura.",
+            "nl": "In de instellingen, onder ‘Toegankelijkheid’, vergroot je alleen de gebedstekst (schuifknop met voorbeeld) en zet je een leesmodus met hoog contrast en vetgedrukte tekst aan. Je kunt ook verder gaan door op de gebedstekst te tikken in plaats van op de knop, de voorleessnelheid instellen en een gebed meteen laten voorlezen als het opent – zo kun je bidden zonder te kijken. De telefoon tikt zacht bij elke stap en sterker aan het begin van een nieuw tientje. De app werkt met VoiceOver (twee keer tikken met twee vingers gaat naar het volgende gebed) en volgt Grotere tekst, Verminder beweging en Verhoog contrast. Het horloge toont de gebeden in dezelfde grootte en dikte.",
+            "sv": "I inställningarna, under ”Hjälpmedel”, kan du förstora bara bönetexten (reglage med förhandsvisning) och slå på ett läsläge med hög kontrast och fetstil. Du kan också gå vidare genom att trycka på bönetexten i stället för på knappen, ställa in uppläsningstempot och låta en bön läsas upp direkt när den öppnas – så kan du be utan att titta. Telefonen knackar lätt vid varje steg och kraftigare i början av en ny dekad. Appen fungerar med VoiceOver (dubbeltryck med två fingrar går till nästa bön) och följer Större text, Minska rörelse och Öka kontrast. Klockan visar bönerna i samma storlek och tjocklek.",
+            "hr": "U postavkama, pod „Pristupačnost”, možeš povećati samo tekst molitava (klizač s pregledom) i uključiti način čitanja s visokim kontrastom i podebljani tekst. Možeš i ići dalje dodirom teksta molitve umjesto gumba, podesiti brzinu čitanja naglas i dati da se molitva čita čim se otvori – tako možeš moliti bez gledanja. Telefon lagano vibrira na svakom koraku i jače na početku nove desetice. Aplikacija radi s VoiceOverom (dvostruki dodir s dva prsta ide na sljedeću molitvu) i prati Veći tekst, Smanji pokrete i Povećaj kontrast. Sat prikazuje molitve iste veličine i debljine.",
+            "tr": "Ayarlarda “Erişilebilirlik” bölümünde yalnızca dua metnini büyütebilir (önizlemeli kaydırıcı), yüksek kontrastlı okuma modunu ve kalın metni açabilirsin. Düğme yerine dua metnine dokunarak ilerleyebilir, sesli okuma hızını ayarlayabilir ve dua açılır açılmaz sesli okunmasını sağlayabilirsin – böylece bakmadan dua edebilirsin. Telefon her adımda hafifçe, yeni bir onluğun başında daha güçlü titrer. Uygulama VoiceOver ile çalışır (iki parmakla çift dokunma sonraki duaya geçer) ve Daha Büyük Metin, Hareketi Azalt ve Kontrastı Artır ayarlarını izler. Saat duaları aynı boyut ve kalınlıkta gösterir."
+        ]
+        t["lit_easterMonday"] = [
+            "pl": "Poniedziałek Wielkanocny",
+            "en": "Easter Monday",
+            "la": "Feria II infra octavam Paschae",
+            "de": "Ostermontag",
+            "fr": "Lundi de Pâques",
+            "it": "Lunedì dell’Angelo",
+            "es": "Lunes de Pascua",
+            "pt": "Segunda-feira de Páscoa",
+            "nl": "Tweede Paasdag",
+            "sv": "Annandag påsk",
+            "hr": "Uskrsni ponedjeljak",
+            "tr": "Paskalya Pazartesi"
+        ]
+        t["lit_stStephen"] = [
+            "pl": "Świętego Szczepana – drugi dzień Bożego Narodzenia",
+            "en": "Saint Stephen, the first martyr",
+            "la": "Sancti Stephani, protomartyris",
+            "de": "Heiliger Stephanus – Zweiter Weihnachtstag",
+            "fr": "Saint Étienne, premier martyr",
+            "it": "Santo Stefano, primo martire",
+            "es": "San Esteban, protomártir",
+            "pt": "Santo Estêvão, primeiro mártir",
+            "nl": "Heilige Stefanus – Tweede Kerstdag",
+            "sv": "Den helige Stefanos – Annandag jul",
+            "hr": "Sveti Stjepan, prvomučenik",
+            "tr": "Aziz İstefanos, ilk şehit"
+        ]
+        t["lit_stAdalbert"] = [
+            "pl": "Świętego Wojciecha, patrona Polski",
+            "en": "Saint Adalbert, patron of Poland",
+            "la": "Sancti Adalberti, patroni Poloniae",
+            "de": "Heiliger Adalbert, Patron Polens",
+            "fr": "Saint Adalbert, patron de la Pologne",
+            "it": "Sant’Adalberto, patrono della Polonia",
+            "es": "San Adalberto, patrono de Polonia",
+            "pt": "Santo Adalberto, padroeiro da Polônia",
+            "nl": "Heilige Adalbert, patroon van Polen",
+            "sv": "Den helige Adalbert, Polens skyddshelgon",
+            "hr": "Sveti Vojtjeh, zaštitnik Poljske",
+            "tr": "Aziz Adalbert, Polonya’nın koruyucusu"
+        ]
+        t["lit_ourLadyQueenOfPoland"] = [
+            "pl": "Najświętszej Maryi Panny, Królowej Polski",
+            "en": "Our Lady, Queen of Poland",
+            "la": "Beatae Mariae Virginis, Reginae Poloniae",
+            "de": "Maria, Königin Polens",
+            "fr": "Notre-Dame, Reine de la Pologne",
+            "it": "Beata Vergine Maria, Regina della Polonia",
+            "es": "Nuestra Señora, Reina de Polonia",
+            "pt": "Nossa Senhora, Rainha da Polônia",
+            "nl": "Onze-Lieve-Vrouw, Koningin van Polen",
+            "sv": "Jungfru Maria, Polens drottning",
+            "hr": "Blažena Djevica Marija, Kraljica Poljske",
+            "tr": "Polonya Kraliçesi Meryem Ana"
+        ]
+        t["lit_stStanislaus"] = [
+            "pl": "Świętego Stanisława, patrona Polski",
+            "en": "Saint Stanislaus, patron of Poland",
+            "la": "Sancti Stanislai, patroni Poloniae",
+            "de": "Heiliger Stanislaus, Patron Polens",
+            "fr": "Saint Stanislas, patron de la Pologne",
+            "it": "San Stanislao, patrono della Polonia",
+            "es": "San Estanislao, patrono de Polonia",
+            "pt": "Santo Estanislau, padroeiro da Polônia",
+            "nl": "Heilige Stanislaus, patroon van Polen",
+            "sv": "Den helige Stanislaus, Polens skyddshelgon",
+            "hr": "Sveti Stanislav, zaštitnik Poljske",
+            "tr": "Aziz Stanislaus, Polonya’nın koruyucusu"
+        ]
+        t["lit_ourLadyOfCzestochowa"] = [
+            "pl": "Najświętszej Maryi Panny Częstochowskiej",
+            "en": "Our Lady of Częstochowa",
+            "la": "Beatae Mariae Virginis Claromontanae",
+            "de": "Unsere Liebe Frau von Tschenstochau",
+            "fr": "Notre-Dame de Częstochowa",
+            "it": "Madonna di Częstochowa",
+            "es": "Nuestra Señora de Częstochowa",
+            "pt": "Nossa Senhora de Częstochowa",
+            "nl": "Onze-Lieve-Vrouw van Częstochowa",
+            "sv": "Jungfru Maria av Częstochowa",
+            "hr": "Gospa Čenstohovska",
+            "tr": "Częstochowa Meryem Ana"
+        ]
+        t["ui_no_voice_latin_title"] = [
+            "pl": "Czytanie po łacinie niedostępne",
+            "en": "Reading aloud is not available in Latin",
+            "la": "Lectio Latina non praesto est",
+            "de": "Vorlesen auf Latein nicht verfügbar",
+            "fr": "Lecture en latin indisponible",
+            "it": "Lettura in latino non disponibile",
+            "es": "Lectura en latín no disponible",
+            "pt": "Leitura em latim indisponível",
+            "nl": "Voorlezen in het Latijn niet beschikbaar",
+            "sv": "Uppläsning på latin är inte tillgänglig",
+            "hr": "Čitanje na latinskom nije dostupno",
+            "tr": "Latince sesli okuma yok"
+        ]
+        t["ui_no_voice_latin_message"] = [
+            "pl": "iPhone nie ma głosu łacińskiego, więc modlitw po łacinie nie da się czytać na głos. Aby słuchać modlitwy, wybierz inny język modlitw na ekranie głównym albo w ustawieniach.",
+            "en": "iPhone has no Latin voice, so prayers in Latin cannot be read aloud. To listen to a prayer, choose another prayer language on the home screen or in settings.",
+            "la": "iPhone vocem Latinam non habet, itaque orationes Latinae voce legi non possunt. Ut orationem audias, aliam linguam orationum in pagina principali vel in optionibus elige.",
+            "de": "Das iPhone hat keine lateinische Stimme, daher können Gebete auf Latein nicht vorgelesen werden. Um ein Gebet zu hören, wähle auf dem Startbildschirm oder in den Einstellungen eine andere Gebetssprache.",
+            "fr": "L’iPhone n’a pas de voix latine : les prières en latin ne peuvent pas être lues à voix haute. Pour écouter une prière, choisis une autre langue de prière sur l’écran d’accueil ou dans les réglages.",
+            "it": "L’iPhone non ha una voce latina, quindi le preghiere in latino non possono essere lette ad alta voce. Per ascoltare una preghiera, scegli un’altra lingua delle preghiere nella schermata principale o nelle impostazioni.",
+            "es": "El iPhone no tiene voz en latín, así que las oraciones en latín no se pueden leer en voz alta. Para escuchar una oración, elige otro idioma de oración en la pantalla de inicio o en los ajustes.",
+            "pt": "O iPhone não tem voz em latim, por isso as orações em latim não podem ser lidas em voz alta. Para ouvir uma oração, escolha outro idioma de oração na tela inicial ou nos ajustes.",
+            "nl": "De iPhone heeft geen Latijnse stem, dus gebeden in het Latijn kunnen niet worden voorgelezen. Kies op het beginscherm of in de instellingen een andere gebedstaal om een gebed te beluisteren.",
+            "sv": "iPhone har ingen latinsk röst, så böner på latin kan inte läsas upp. Välj ett annat bönespråk på startskärmen eller i inställningarna för att lyssna på en bön.",
+            "hr": "iPhone nema latinski glas pa se molitve na latinskom ne mogu čitati naglas. Za slušanje molitve odaberi drugi jezik molitava na početnom zaslonu ili u postavkama.",
+            "tr": "iPhone’da Latince ses yok, bu yüzden Latince dualar sesli okunamaz. Bir duayı dinlemek için ana ekrandan ya da ayarlardan başka bir dua dili seç."
+        ]
+        t["ui_prayers"] = [
+            "pl": "Modlitwy",
+            "en": "Prayers",
+            "la": "Orationes",
+            "de": "Gebete",
+            "fr": "Prières",
+            "it": "Preghiere",
+            "es": "Oraciones",
+            "pt": "Orações",
+            "nl": "Gebeden",
+            "sv": "Böner",
+            "hr": "Molitve",
+            "tr": "Dualar"
+        ]
         return t
     }()
 }

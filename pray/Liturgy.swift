@@ -50,35 +50,73 @@ extension Liturgy {
         }
     }
 
-    /// Solemnities and feasts of the whole Church (no memorials of saints – they differ by country)
+    /// Solemnities and feasts of the whole Church (no memorials of saints – they differ by country),
+    /// and the solemnities of the country of the app language (for now Poland, from the calendar
+    /// of the Polish Bishops' Conference)
     enum Feast: String, CaseIterable {
         case maryMotherOfGod, epiphany, baptismOfTheLord, presentation, stJoseph, annunciation,
-             ashWednesday, palmSunday, holyThursday, goodFriday, holySaturday, easter, divineMercy,
+             ashWednesday, palmSunday, holyThursday, goodFriday, holySaturday, easter, easterMonday, divineMercy,
+             stAdalbert, ourLadyQueenOfPoland, stStanislaus,
              ascension, pentecost, trinity, corpusChristi, sacredHeart, peterAndPaul, transfiguration,
-             assumption, nativityOfMary, ourLadyOfTheRosary, allSaints, allSouls, christTheKing,
-             firstSundayOfAdvent, immaculateConception, christmas
+             assumption, ourLadyOfCzestochowa, nativityOfMary, ourLadyOfTheRosary, allSaints, allSouls, christTheKing,
+             firstSundayOfAdvent, immaculateConception, christmas, stStephen
 
         var titleKey: String { "lit_\(rawValue)" }
 
         var isMarian: Bool {
-            [.maryMotherOfGod, .annunciation, .assumption, .nativityOfMary, .ourLadyOfTheRosary, .immaculateConception]
+            [.maryMotherOfGod, .annunciation, .assumption, .nativityOfMary, .ourLadyOfTheRosary, .immaculateConception,
+             .ourLadyQueenOfPoland, .ourLadyOfCzestochowa]
                 .contains(self)
         }
 
-        /// The day of the feast in a year
-        func date(in year: Int, calendar: Calendar = .current) -> Date {
+        /// The solemnities of Poland – shown with the Polish language
+        static let polish: Set<Feast> = [.stAdalbert, .ourLadyQueenOfPoland, .stStanislaus, .ourLadyOfCzestochowa]
+
+        /// The feasts of the calendar used with a language
+        static func all(for language: AppLanguage) -> [Feast] {
+            allCases.filter { !polish.contains($0) || language == .polish }
+        }
+
+        /// The day of the feast in a year. With Polish the Ascension is on Sunday, as in Poland.
+        func date(in year: Int, language: AppLanguage = .english, calendar: Calendar = .current) -> Date {
             let easter = Liturgy.easter(year: year, calendar: calendar)
             func fixed(_ month: Int, _ day: Int) -> Date {
                 calendar.date(from: DateComponents(year: year, month: month, day: day))!
             }
             func afterEaster(_ days: Int) -> Date { calendar.date(byAdding: .day, value: days, to: easter)! }
+            let palmSunday = afterEaster(-7)
+            let divineMercy = afterEaster(7)
+            let ash = afterEaster(-46)
+            /// A solemnity on a Sunday of Lent moves to the Monday
+            func lentSunday(_ day: Date) -> Date {
+                day > ash && day < palmSunday && calendar.component(.weekday, from: day) == 1
+                    ? calendar.date(byAdding: .day, value: 1, to: day)! : day
+            }
             switch self {
             case .maryMotherOfGod: return fixed(1, 1)
             case .epiphany: return fixed(1, 6)
             case .baptismOfTheLord: return Liturgy.baptismOfTheLord(year: year, calendar: calendar)
             case .presentation: return fixed(2, 2)
-            case .stJoseph: return fixed(3, 19)
-            case .annunciation: return fixed(3, 25)
+            case .stJoseph:
+                // In Holy Week it moves to the Saturday before Palm Sunday
+                let day = fixed(3, 19)
+                if day >= palmSunday && day < easter { return calendar.date(byAdding: .day, value: -1, to: palmSunday)! }
+                return lentSunday(day)
+            case .annunciation:
+                // In Holy Week or the Easter octave it moves to the Monday after Divine Mercy Sunday
+                let day = fixed(3, 25)
+                if day >= palmSunday && day <= divineMercy { return calendar.date(byAdding: .day, value: 1, to: divineMercy)! }
+                return lentSunday(day)
+            case .easterMonday: return afterEaster(1)
+            case .stAdalbert:
+                // In Holy Week or the Easter octave it moves to the Monday after Divine Mercy Sunday
+                let day = fixed(4, 23)
+                if day >= palmSunday && day <= divineMercy { return calendar.date(byAdding: .day, value: 1, to: divineMercy)! }
+                return day
+            case .ourLadyQueenOfPoland: return fixed(5, 3)
+            case .stStanislaus: return fixed(5, 8)
+            case .ourLadyOfCzestochowa: return fixed(8, 26)
+            case .stStephen: return fixed(12, 26)
             case .ashWednesday: return afterEaster(-46)
             case .palmSunday: return afterEaster(-7)
             case .holyThursday: return afterEaster(-3)
@@ -86,7 +124,7 @@ extension Liturgy {
             case .holySaturday: return afterEaster(-1)
             case .easter: return easter
             case .divineMercy: return afterEaster(7)
-            case .ascension: return afterEaster(39)
+            case .ascension: return afterEaster(language == .polish ? 42 : 39)
             case .pentecost: return afterEaster(49)
             case .trinity: return afterEaster(56)
             case .corpusChristi: return afterEaster(60)
@@ -140,17 +178,22 @@ extension Liturgy {
         return .ordinary
     }
 
-    /// The feasts of a day (usually none or one)
-    static func feasts(on date: Date, calendar: Calendar = .current) -> [Feast] {
+    /// The feasts of a day (usually none or one), in the calendar of a language
+    static func feasts(on date: Date, language: AppLanguage = .english, calendar: Calendar = .current) -> [Feast] {
         let year = calendar.component(.year, from: date)
-        return Feast.allCases.filter { calendar.isDate($0.date(in: year, calendar: calendar), inSameDayAs: date) }
+        return Feast.all(for: language).filter {
+            calendar.isDate($0.date(in: year, language: language, calendar: calendar), inSameDayAs: date)
+        }
     }
 
     /// The next feasts from a day on (today's included), in date order
-    static func upcoming(from date: Date, count: Int, calendar: Calendar = .current) -> [(feast: Feast, date: Date)] {
+    static func upcoming(from date: Date, count: Int, language: AppLanguage = .english,
+                         calendar: Calendar = .current) -> [(feast: Feast, date: Date)] {
         let today = calendar.startOfDay(for: date)
         let year = calendar.component(.year, from: today)
-        let all = [year, year + 1].flatMap { y in Feast.allCases.map { ($0, $0.date(in: y, calendar: calendar)) } }
+        let all = [year, year + 1].flatMap { y in
+            Feast.all(for: language).map { ($0, $0.date(in: y, language: language, calendar: calendar)) }
+        }
         return all.filter { $0.1 >= today }.sorted { $0.1 < $1.1 }.prefix(count).map { (feast: $0.0, date: $0.1) }
     }
 

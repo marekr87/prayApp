@@ -11,9 +11,11 @@ struct AuroraBackground: View {
     let tint: Color
     @Environment(\.auroraPaused) private var paused
     @Environment(\.colorScheme) private var colorScheme
+    /// With Reduce Motion the colors stay still
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: paused)) { context in
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: paused || reduceMotion)) { context in
             let t = context.date.timeIntervalSinceReferenceDate
             let dx = Float(0.10 * sin(t * 0.35))
             let dy = Float(0.10 * cos(t * 0.28))

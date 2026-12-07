@@ -68,8 +68,8 @@ struct LiturgyTests {
     @Test func feastsOfADayAndUpcoming() {
         #expect(Liturgy.feasts(on: date(2026, 12, 8, hour: 12), calendar: calendar) == [.immaculateConception])
         #expect(Liturgy.feasts(on: date(2026, 12, 9, hour: 12), calendar: calendar).isEmpty)
-        let next = Liturgy.upcoming(from: date(2026, 12, 6), count: 3, calendar: calendar)
-        #expect(next.map(\.feast) == [.immaculateConception, .christmas, .maryMotherOfGod])
+        let next = Liturgy.upcoming(from: date(2026, 12, 6), count: 4, calendar: calendar)
+        #expect(next.map(\.feast) == [.immaculateConception, .christmas, .stStephen, .maryMotherOfGod])
         #expect(next.last?.date == date(2027, 1, 1))
     }
 
@@ -98,5 +98,38 @@ struct LiturgyTests {
                 #expect(Extras.has(key, code: language.code), "\(key) [\(language.code)]")
             }
         }
+    }
+
+    /// The second days of the feasts, in every language
+    @Test func easterMondayAndSaintStephen() {
+        #expect(Liturgy.feasts(on: date(2026, 4, 6, hour: 12), calendar: calendar) == [.easterMonday])
+        #expect(Liturgy.feasts(on: date(2026, 12, 26, hour: 12), calendar: calendar) == [.stStephen])
+    }
+
+    /// In Polish: the calendar of the Church in Poland
+    @Test func polishCalendar() {
+        // The Ascension on Sunday (2026: 17 May instead of Thursday 14 May)
+        #expect(Liturgy.feasts(on: date(2026, 5, 17, hour: 12), language: .polish, calendar: calendar) == [.ascension])
+        #expect(Liturgy.feasts(on: date(2026, 5, 14, hour: 12), language: .polish, calendar: calendar).isEmpty)
+        #expect(Liturgy.feasts(on: date(2026, 5, 14, hour: 12), language: .english, calendar: calendar) == [.ascension])
+        // The patrons of Poland – only in Polish
+        #expect(Liturgy.feasts(on: date(2026, 5, 3, hour: 12), language: .polish, calendar: calendar) == [.ourLadyQueenOfPoland])
+        #expect(Liturgy.feasts(on: date(2026, 5, 3, hour: 12), language: .german, calendar: calendar).isEmpty)
+        #expect(Liturgy.feasts(on: date(2026, 8, 26, hour: 12), language: .polish, calendar: calendar) == [.ourLadyOfCzestochowa])
+        #expect(Liturgy.feasts(on: date(2026, 5, 8, hour: 12), language: .polish, calendar: calendar) == [.stStanislaus])
+        #expect(Liturgy.feasts(on: date(2026, 4, 23, hour: 12), language: .polish, calendar: calendar) == [.stAdalbert])
+        // 2025: 23 April in the Easter octave – moved to the Monday after Divine Mercy Sunday
+        #expect(Liturgy.Feast.stAdalbert.date(in: 2025, language: .polish, calendar: calendar) == date(2025, 4, 28))
+    }
+
+    /// Solemnities moved by the rules of the calendar
+    @Test func transferredSolemnities() {
+        // 2024: 25 March in Holy Week – the Annunciation on 8 April
+        #expect(Liturgy.Feast.annunciation.date(in: 2024, calendar: calendar) == date(2024, 4, 8))
+        // 2035: Easter 25 March – Saint Joseph (19 March, Monday of Holy Week) on Saturday 17 March
+        #expect(Liturgy.Feast.stJoseph.date(in: 2035, calendar: calendar) == date(2035, 3, 17))
+        // 2028: 19 March is a Sunday of Lent – Monday 20 March
+        #expect(Liturgy.Feast.stJoseph.date(in: 2028, calendar: calendar) == date(2028, 3, 20))
+        #expect(Liturgy.Feast.annunciation.date(in: 2026, calendar: calendar) == date(2026, 3, 25))
     }
 }

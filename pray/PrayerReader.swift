@@ -11,6 +11,9 @@ final class PrayerReader: NSObject, AVSpeechSynthesizerDelegate {
     private let synthesizer = AVSpeechSynthesizer()
     /// Called when a text has been read to the end (not when reading was stopped)
     private var onFinish: (() -> Void)?
+    /// The text being read now. The end of an earlier one (stopped when moving on by hand)
+    /// must not count as the end of this one – it would move the prayer on step after step.
+    private var current: ObjectIdentifier?
 
     override init() {
         super.init()
@@ -36,28 +39,37 @@ final class PrayerReader: NSObject, AVSpeechSynthesizerDelegate {
     func read(_ text: String, in language: AppLanguage, then: @escaping () -> Void) {
         guard let voice = Self.voice(for: language) else { return }
         onFinish = nil
+        current = nil
         if synthesizer.isSpeaking { synthesizer.stopSpeaking(at: .immediate) }
         // Spoken prayer even with the silent switch on; other audio gets quieter meanwhile
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
         try? AVAudioSession.sharedInstance().setActive(true)
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = voice
-        // A calm pace, a little slower than speech
-        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.92
+        // A calm pace, a little slower than speech – faster or slower as set in the accessibility settings
+        let chosen = UserDefaults.standard.object(forKey: AccessibilityKeys.speechRate) as? Double ?? 1
+        let rate = AVSpeechUtteranceDefaultSpeechRate * 0.92 * Float(chosen.clamped(to: AccessibilityKeys.speechRateRange))
+        utterance.rate = min(max(rate, AVSpeechUtteranceMinimumSpeechRate), AVSpeechUtteranceMaximumSpeechRate)
         utterance.postUtteranceDelay = 0.6
         onFinish = then
+        current = ObjectIdentifier(utterance)
         synthesizer.speak(utterance)
     }
 
     func stop() {
         onFinish = nil
+        current = nil
         guard synthesizer.isSpeaking else { return }
         synthesizer.stopSpeaking(at: .immediate)
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        let finished = ObjectIdentifier(utterance)
         Task { @MainActor in
+            // Only the end of the text being read now moves the prayer on
+            guard finished == self.current else { return }
+            self.current = nil
             let next = self.onFinish
             self.onFinish = nil
             next?()

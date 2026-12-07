@@ -36,7 +36,7 @@ final class PrayUIPerformanceTests: XCTestCase {
         let title = element("title", in: app)
         XCTAssertTrue(title.waitForExistence(timeout: 10), "Title screen did not appear")
         title.swipeUp(velocity: .fast)
-        XCTAssertTrue(element("home.rosaryMysteries", in: app).waitForExistence(timeout: 5), "Home screen did not appear")
+        XCTAssertTrue(element("home.prayers", in: app).waitForExistence(timeout: 5), "Home screen did not appear")
     }
 
     /// Five measured runs (plus one warm-up run that Xcode ignores)
@@ -74,7 +74,7 @@ final class PrayUIPerformanceTests: XCTestCase {
             Thread.sleep(forTimeInterval: 1.5)
             startMeasuring()
             title.swipeUp(velocity: .fast)
-            _ = element("home.rosaryMysteries", in: app).waitForExistence(timeout: 5)
+            _ = element("home.prayers", in: app).waitForExistence(timeout: 5)
             stopMeasuring()
             app.terminate()
         }
@@ -102,7 +102,10 @@ final class PrayUIPerformanceTests: XCTestCase {
         app.launch()
         openHome(app)
 
-        element("home.rosaryMysteries", in: app).tap()
+        element("home.prayers", in: app).tap()
+        let rosary = element("home.rosaryMysteries", in: app)
+        XCTAssertTrue(rosary.waitForExistence(timeout: 5), "Prayers list did not appear")
+        rosary.tap()
         let joyful = element("mysteries.joyfull", in: app)
         XCTAssertTrue(joyful.waitForExistence(timeout: 5), "Mysteries list did not appear")
         joyful.tap()

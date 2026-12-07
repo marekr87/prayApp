@@ -7,6 +7,8 @@ struct PrayerSessionView: View {
     @Environment(AppState.self) private var app
     @AppStorage("haptics") private var haptics = true
     @AppStorage("sounds") private var sounds = true
+    @AppStorage(AccessibilityKeys.tapToAdvance) private var tapToAdvance = false
+    @AppStorage(AccessibilityKeys.autoRead) private var autoRead = false
     @Environment(\.scenePhase) private var scenePhase
 
     let session: PrayerSession
@@ -56,8 +58,10 @@ struct PrayerSessionView: View {
     }
 
     private func readCurrentStep() {
+        let readStep = index
         PrayerReader.shared.read(spokenText, in: language) {
-            guard readingAloud else { return }
+            // Moves on only from the step that was read – not when the user has already moved on
+            guard readingAloud, index == readStep else { return }
             if isLast {
                 // The prayer is finished by the user, as always
                 readingAloud = false
@@ -80,7 +84,7 @@ struct PrayerSessionView: View {
 
     var body: some View {
         ZStack {
-            AuroraBackground(tint: session.tint)
+            PrayerBackground(tint: session.tint)
 
             VStack(spacing: 16) {
                 header
@@ -100,6 +104,8 @@ struct PrayerSessionView: View {
                 }
 
                 pages
+                    // A tap on the text goes on – easier than aiming at the button or swiping
+                    .simultaneousGesture(TapGesture().onEnded { if tapToAdvance, editing == nil { advance() } })
 
                 controls
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -162,9 +168,15 @@ struct PrayerSessionView: View {
             Text(loc.string("ui_mark_prayed_message"))
         }
         .animation(.smooth, value: step.beadTotal)
-        .sensoryFeedback(trigger: index) { _, _ in
-            haptics ? SensoryFeedback.impact(weight: .light) : nil
+        .sensoryFeedback(trigger: index) { old, new in
+            guard haptics else { return nil }
+            // A stronger tap at the start of a new decade – counting without looking
+            let newDecade = session.steps.indices.contains(new) && session.steps.indices.contains(old)
+                && session.steps[new].decade != nil && session.steps[new].decade != session.steps[old].decade
+            return .impact(weight: newDecade ? .heavy : .light)
         }
+        // VoiceOver: a two-finger double tap goes to the next step
+        .accessibilityAction(.magicTap) { advance() }
         .onChange(of: index) { oldValue, newValue in
             // A change that is already saved came from the Lock Screen – no sound for it
             let fromLockScreen = SessionProgress.index(session.id) == newValue
@@ -182,10 +194,11 @@ struct PrayerSessionView: View {
             // Reading aloud follows the card – also when the user moves on by hand
             if readingAloud { readCurrentStep() }
         }
-        .alert(loc.string("ui_no_voice_title"), isPresented: $showNoVoice) {
+        // Latin has no voice in iOS at all – its own message; other languages can get a voice in Settings
+        .alert(loc.string(language == .latin ? "ui_no_voice_latin_title" : "ui_no_voice_title"), isPresented: $showNoVoice) {
             Button(loc.string("ui_done"), role: .cancel) {}
         } message: {
-            Text(loc.string("ui_no_voice_message"))
+            Text(loc.string(language == .latin ? "ui_no_voice_latin_message" : "ui_no_voice_message"))
         }
         // Steps changed with the Lock Screen buttons
         .task {
@@ -223,6 +236,11 @@ struct PrayerSessionView: View {
             runSeed = RosaryAdditions.seed(for: session.id)
             UIApplication.shared.isIdleTimerDisabled = true
             PrayerLiveActivity.start(session: session, index: index, loc: loc)
+            // Reading aloud at once, when chosen in the accessibility settings
+            if autoRead, !readingAloud, PrayerReader.voice(for: language) != nil {
+                readingAloud = true
+                readCurrentStep()
+            }
         }
         .onDisappear {
             readingAloud = false
@@ -441,7 +459,7 @@ private struct PrayerCard: View, Equatable {
                 }
 
                 Text(content(step.titleKey))
-                    .font(.system(announcement ? .title : .title2, weight: .bold))
+                    .prayerFont(announcement ? .title1 : .title2, weight: .bold)
                     .multilineTextAlignment(.center)
 
                 if announcement, let fruit {
@@ -460,7 +478,7 @@ private struct PrayerCard: View, Equatable {
                         .id("\(runSeed).\(additionsVersion)")
                 } else {
                     Text(loc.stepBody(step, in: session))
-                        .font(.system(announcement ? .body : .title3))
+                        .prayerFont(announcement ? .body : .title3)
                         .lineSpacing(6)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
@@ -471,7 +489,7 @@ private struct PrayerCard: View, Equatable {
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .glassEffect(.regular, in: .rect(cornerRadius: 36))
+        .modifier(PrayerCardBackground(cornerRadius: 36))
     }
 }
 
