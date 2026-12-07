@@ -80,6 +80,19 @@
                 android:resource="@xml/share_paths" />
         </provider>
 
+        <!-- "Today's prayer" widget on the home screen -->
+        <receiver
+            android:name=".widget.TodayWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/today_widget" />
+        </receiver>
+
         <receiver android:name=".ReminderReceiver" android:exported="false" />
         <receiver android:name=".PrayerLockScreenReceiver" android:exported="false" />
         <receiver android:name=".RescheduleReceiver" android:exported="false">

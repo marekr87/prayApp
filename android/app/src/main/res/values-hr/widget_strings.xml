@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget in the system widget list, in the phone's language (exported from ui_widget_name / ui_widget_description) -->
+<resources>
+    <string name="widget_name">Molitva za danas</string>
+    <string name="widget_description">Otajstva dana, tvoj niz dana molitve i Pompejska devetnica. Dodirni za početak molitve.</string>
+</resources>

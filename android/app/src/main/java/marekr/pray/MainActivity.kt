@@ -3,6 +3,9 @@ package marekr.pray
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import marekr.pray.widget.TodayWidget
 import kotlinx.coroutines.flow.first
 import android.content.pm.PackageManager
 import android.graphics.Color as AndroidColor
@@ -125,6 +128,8 @@ class MainActivity : ComponentActivity() {
         // The icon chosen in settings. Switched only once the app is in the background:
         // disabling the icon the app was opened with closes the app.
         LauncherIcon.apply(applicationContext, settings.appIcon)
+        // The widget shows the latest prayers, novena day and language
+        lifecycleScope.launch { TodayWidget.refresh(applicationContext) }
     }
 
     /** Asks for the notification permission (Android 13+); earlier versions allow notifications by default */

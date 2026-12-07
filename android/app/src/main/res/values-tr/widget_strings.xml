@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget in the system widget list, in the phone's language (exported from ui_widget_name / ui_widget_description) -->
+<resources>
+    <string name="widget_name">Bugünün duası</string>
+    <string name="widget_description">Günün gizemleri, dua serin ve Pompey novenası. Duaya başlamak için dokun.</string>
+</resources>
