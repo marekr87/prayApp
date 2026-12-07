@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import marekr.pray.AppState
+import marekr.pray.AppLanguage
 import marekr.pray.PrayerLockScreen
 import marekr.pray.PrayerSound
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -154,7 +155,8 @@ fun PrayerScreen(
 
     fun readStep(page: Int) {
         PrayerReader.read(context, spokenText(page), language) {
-            if (!readingAloud) return@read
+            // Moves on only from the step that was read – not when the user has already moved on
+            if (!readingAloud || pager.currentPage != page) return@read
             // The prayer is finished by the user, as always
             if (page == lastIndex) readingAloud = false else goTo(page + 1)
         }
@@ -331,8 +333,9 @@ fun PrayerScreen(
     if (showNoVoice) {
         PrayAlertDialog(
             onDismissRequest = { showNoVoice = false },
-            title = { Text(loc.string("ui_no_voice_title")) },
-            text = { Text(loc.string("ui_no_voice_message")) },
+            // Latin has its own message – there is no Latin voice to download
+            title = { Text(loc.string(if (language == AppLanguage.LATIN) "ui_no_voice_latin_title" else "ui_no_voice_title")) },
+            text = { Text(loc.string(if (language == AppLanguage.LATIN) "ui_no_voice_latin_message" else "ui_no_voice_message")) },
             confirmButton = { TextButton(onClick = { showNoVoice = false }) { Text(loc.string("ui_done")) } },
         )
     }

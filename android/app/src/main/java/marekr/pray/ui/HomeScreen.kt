@@ -29,6 +29,10 @@ import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.Workspaces
+import androidx.compose.material.icons.filled.VolunteerActivism
+import androidx.compose.material.icons.filled.Notifications
+import marekr.pray.ANGELUS_TINT
+import marekr.pray.Liturgy
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -93,28 +97,9 @@ fun HomeScreen(loc: Localizer, app: AppState, onOpen: (String) -> Unit) {
                 AppName(SessionInfo.ROSARY_TINT, 34, 2.5f)
             }
 
-            PrayerCard(Icons.Filled.Workspaces, loc.title("text_rosary"), daySubtitle, SessionInfo.ROSARY_TINT) {
-                onOpen(Routes.MYSTERIES)
-            }
-            PrayerCard(Icons.Filled.FormatQuote, loc.title("text_rosary_additions"), daySubtitle, RosaryAdditions.TINT) {
-                onOpen(Routes.ADDITIONS_MYSTERIES)
-            }
-            PrayerCard(
-                Icons.Filled.WaterDrop,
-                loc.title("text_chaplet"),
-                if (app.completedChaplets > 0) "${loc.string("ui_completed")}: ${app.completedChaplets}" else null,
-                SessionInfo.CHAPLET_TINT,
-            ) { onOpen(Routes.CHAPLET) }
-            PrayerCard(
-                Icons.Filled.CalendarMonth,
-                loc.title("text_pompeian"),
-                pompeianSubtitle(loc, app.pompeian),
-                SessionInfo.POMPEIAN_TINT,
-            ) { onOpen(Routes.POMPEIAN) }
-
-            // Only the mystery of the month here – the counter is inside the rose
-            PrayerCard(PrayIcons.rose, loc.title("text_rose"), roseSubtitle(loc, app), SessionInfo.ROSE_TINT) {
-                onOpen(Routes.ROSE)
+            // All prayers behind one tile – the home screen stays short (as on iOS)
+            PrayerCard(Icons.Filled.VolunteerActivism, loc.string("ui_prayers"), daySubtitle, SessionInfo.ROSARY_TINT) {
+                onOpen(Routes.PRAYERS)
             }
 
             WeekStrip(loc, app) { onOpen(Routes.HISTORY) }
@@ -275,5 +260,51 @@ private fun Counter(icon: ImageVector, value: Int, description: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = description, modifier = Modifier.size(16.dp))
         Text(" $value", style = MaterialTheme.typography.titleSmall)
+    }
+}
+
+/** All the prayers, behind the "Prayers" tile on the home screen – the same cards as before, and the Angelus */
+@Composable
+fun PrayersScreen(loc: Localizer, app: AppState, onBack: () -> Unit, onOpen: (String) -> Unit) {
+    val today = MysterySet.forDay()
+    val daySubtitle = "${loc.title("text_day_mysteries")}: ${loc.string(today.titleKey)}"
+    TintedScreen(SessionInfo.ROSARY_TINT, onBack) { modifier ->
+        Column(
+            modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 30.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            Text(loc.string("ui_prayers"), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+            PrayerCard(Icons.Filled.Workspaces, loc.title("text_rosary"), daySubtitle, SessionInfo.ROSARY_TINT) {
+                onOpen(Routes.MYSTERIES)
+            }
+            PrayerCard(Icons.Filled.FormatQuote, loc.title("text_rosary_additions"), daySubtitle, RosaryAdditions.TINT) {
+                onOpen(Routes.ADDITIONS_MYSTERIES)
+            }
+            PrayerCard(
+                Icons.Filled.WaterDrop,
+                loc.title("text_chaplet"),
+                if (app.completedChaplets > 0) "${loc.string("ui_completed")}: ${app.completedChaplets}" else null,
+                SessionInfo.CHAPLET_TINT,
+            ) { onOpen(Routes.CHAPLET) }
+            PrayerCard(
+                Icons.Filled.CalendarMonth,
+                loc.title("text_pompeian"),
+                pompeianSubtitle(loc, app.pompeian),
+                SessionInfo.POMPEIAN_TINT,
+            ) { onOpen(Routes.POMPEIAN) }
+
+            // Only the mystery of the month here – the counter is inside the rose
+            PrayerCard(PrayIcons.rose, loc.title("text_rose"), roseSubtitle(loc, app), SessionInfo.ROSE_TINT) {
+                onOpen(Routes.ROSE)
+            }
+
+            // The noon prayer of the season – the Regina Caeli from Easter to Pentecost
+            PrayerCard(
+                Icons.Filled.Notifications,
+                loc.title(if (Liturgy.isEasterSeason(LocalDate.now())) "text_regina_caeli" else "ui_angelus_reminder"),
+                null,
+                ANGELUS_TINT,
+            ) { onOpen(Routes.ANGELUS) }
+        }
     }
 }

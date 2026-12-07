@@ -46,6 +46,7 @@ import marekr.pray.ui.HomeScreen
 import marekr.pray.ui.LiturgyScreen
 import marekr.pray.ui.IntentionsScreen
 import marekr.pray.ui.YearSummaryScreen
+import marekr.pray.ui.PrayersScreen
 import androidx.compose.ui.platform.LocalContext
 import marekr.pray.ui.MysteriesScreen
 import marekr.pray.ui.PompeianScreen
@@ -161,6 +162,7 @@ object Routes {
     const val ANGELUS = "angelus"
     const val LITURGY = "liturgy"
     const val INTENTIONS = "intentions"
+    const val PRAYERS = "prayers"
     const val YEAR_SUMMARY = "year"
 
     fun rosary(set: MysterySet) = "rosary/${set.rawValue}"
@@ -280,6 +282,9 @@ private fun PrayNavigation(
                     app.finishAngelus(session.id, outsideApp)
                     nav.popBackStack()
                 }
+            }
+            composable(Routes.PRAYERS) {
+                PrayersScreen(loc, app, onBack = { nav.popBackStack() }) { nav.navigate(it) }
             }
             composable(Routes.YEAR_SUMMARY) {
                 YearSummaryScreen(loc, app, onBack = { nav.popBackStack() })

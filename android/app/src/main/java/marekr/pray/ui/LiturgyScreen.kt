@@ -53,7 +53,7 @@ private fun Localizer.formatPattern(date: LocalDate, pattern: String): String {
 fun LiturgyRow(loc: Localizer, onClick: () -> Unit) {
     val today = LocalDate.now()
     val season = Liturgy.season(today)
-    val feast = Liturgy.feasts(today).firstOrNull()
+    val feast = Liturgy.feasts(today, loc.language).firstOrNull()
     GlassCard(Modifier.fillMaxWidth(), onClick = onClick) {
         Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(52.dp).background(season.color.copy(alpha = 0.55f), CircleShape),
@@ -98,7 +98,7 @@ fun LiturgyScreen(loc: Localizer, onBack: () -> Unit, onOpen: (String) -> Unit) 
                         Box(Modifier.size(12.dp).background(season.color, CircleShape))
                         Text(loc.string(season.titleKey), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     }
-                    Liturgy.feasts(today).forEach {
+                    Liturgy.feasts(today, loc.language).forEach {
                         Text(loc.string(it.titleKey), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center)
                     }
@@ -125,7 +125,7 @@ fun LiturgyScreen(loc: Localizer, onBack: () -> Unit, onOpen: (String) -> Unit) 
                 fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 4.dp))
             GlassCard(Modifier.fillMaxWidth()) {
                 Column {
-                    Liturgy.upcoming(today.plusDays(1), 8).forEachIndexed { index, (feast, date) ->
+                    Liturgy.upcoming(today.plusDays(1), 8, loc.language).forEachIndexed { index, (feast, date) ->
                         if (index > 0) HorizontalDivider(Modifier.padding(start = 16.dp))
                         Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                             Text(loc.formatPattern(date, "dMMM"), style = MaterialTheme.typography.bodyMedium,

@@ -55,6 +55,20 @@
   "sv": "Tryck på högtalaren högst upp medan du ber: telefonen läser bönen med en systemröst och går själv vidare till nästa – du kan be utan att titta, t.ex. på väg. Tryck igen för att sluta. Rösten fungerar utan internet; för latin finns oftast ingen röst.",
   "tr": "Dua ederken ekranın üstündeki hoparlöre dokun: telefon duayı sistem sesiyle okur ve kendiliğinden sonrakine geçer – bakmadan dua edebilirsin, ör. yolda. Durdurmak için yeniden dokun. Ses internetsiz çalışır; Latince için genellikle ses yoktur."
  },
+ "ui_no_voice_latin_message": {
+  "de": "Dein Telefon hat keine lateinische Stimme, daher können Gebete auf Latein nicht vorgelesen werden. Um ein Gebet zu hören, wähle auf dem Startbildschirm oder in den Einstellungen eine andere Gebetssprache.",
+  "en": "Your phone has no Latin voice, so prayers in Latin cannot be read aloud. To listen to a prayer, choose another prayer language on the home screen or in settings.",
+  "es": "Tu teléfono no tiene voz en latín, así que las oraciones en latín no se pueden leer en voz alta. Para escuchar una oración, elige otro idioma de oración en la pantalla de inicio o en los ajustes.",
+  "fr": "Ton téléphone n’a pas de voix latine : les prières en latin ne peuvent pas être lues à voix haute. Pour écouter une prière, choisis une autre langue de prière sur l’écran d’accueil ou dans les réglages.",
+  "hr": "Telefon nema latinski glas pa se molitve na latinskom ne mogu čitati naglas. Za slušanje molitve odaberi drugi jezik molitava na početnom zaslonu ili u postavkama.",
+  "it": "Il telefono non ha una voce latina, quindi le preghiere in latino non possono essere lette ad alta voce. Per ascoltare una preghiera, scegli un’altra lingua delle preghiere nella schermata principale o nelle impostazioni.",
+  "la": "Telephonum vocem Latinam non habet, itaque orationes Latinae voce legi non possunt. Ut orationem audias, aliam linguam orationum in pagina principali vel in optionibus elige.",
+  "nl": "Je telefoon heeft geen Latijnse stem, dus gebeden in het Latijn kunnen niet worden voorgelezen. Kies op het beginscherm of in de instellingen een andere gebedstaal om een gebed te beluisteren.",
+  "pl": "Telefon nie ma głosu łacińskiego, więc modlitw po łacinie nie da się czytać na głos. Aby słuchać modlitwy, wybierz inny język modlitw na ekranie głównym albo w ustawieniach.",
+  "pt": "Seu telefone não tem voz em latim, por isso as orações em latim não podem ser lidas em voz alta. Para ouvir uma oração, escolha outro idioma de oração na tela inicial ou nos ajustes.",
+  "sv": "Telefonen har ingen latinsk röst, så böner på latin kan inte läsas upp. Välj ett annat bönespråk på startskärmen eller i inställningarna för att lyssna på en bön.",
+  "tr": "Telefonunda Latince ses yok, bu yüzden Latince dualar sesli okunamaz. Bir duayı dinlemek için ana ekrandan ya da ayarlardan başka bir dua dili seç."
+ },
  "ui_no_voice_message": {
   "de": "Dein Telefon hat keine Stimme in der Sprache dieses Gebets (für Latein gibt es meist keine). Stimmen lädst du in den Einstellungen: Bedienungshilfen → Sprachausgabe.",
   "en": "Your phone has no voice in the language of this prayer (there is usually none for Latin). You can download voices in Settings: Accessibility → Text-to-speech output.",
