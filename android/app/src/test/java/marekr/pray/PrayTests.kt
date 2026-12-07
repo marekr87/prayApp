@@ -175,3 +175,17 @@ class LockScreenTests {
         assertEquals(text, parts.joinToString(" "))
     }
 }
+
+class AccessibilityTests {
+    @Test fun boldMakesEveryWeightHeavier() {
+        org.junit.Assert.assertEquals(androidx.compose.ui.text.font.FontWeight.SemiBold, bolder(androidx.compose.ui.text.font.FontWeight.Normal))
+        org.junit.Assert.assertEquals(androidx.compose.ui.text.font.FontWeight.Bold, bolder(androidx.compose.ui.text.font.FontWeight.SemiBold))
+        org.junit.Assert.assertEquals(androidx.compose.ui.text.font.FontWeight.ExtraBold, bolder(androidx.compose.ui.text.font.FontWeight.Bold))
+    }
+
+    /** Restoring the factory settings also clears the accessibility settings */
+    @Test fun factoryKeysIncludeAccessibility() {
+        org.junit.Assert.assertTrue(Settings.FACTORY_KEYS.containsAll(AccessibilityKeys.ALL))
+        org.junit.Assert.assertTrue(1f in AccessibilityKeys.TEXT_SCALE_RANGE && 1f in AccessibilityKeys.SPEECH_RATE_RANGE)
+    }
+}

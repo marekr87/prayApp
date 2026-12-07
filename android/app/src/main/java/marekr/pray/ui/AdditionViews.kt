@@ -49,6 +49,7 @@ import marekr.pray.Localizer
 import marekr.pray.PrayerSession
 import marekr.pray.PrayerStep
 import marekr.pray.RosaryAdditions
+import marekr.pray.prayerStyle
 import marekr.pray.addition
 import marekr.pray.includesRest
 
@@ -68,8 +69,8 @@ fun HailMaryWithAddition(
 ) {
     val key = step.additionKey ?: return
     val rest = parts.second.takeIf { includesRest(step, session) }
-    val partStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Normal, textAlign = TextAlign.Center,
-        lineHeight = MaterialTheme.typography.titleLarge.lineHeight * 1.3)
+    val partStyle = prayerStyle(MaterialTheme.typography.titleLarge.copy(textAlign = TextAlign.Center,
+        lineHeight = MaterialTheme.typography.titleLarge.lineHeight * 1.3))
     val boxModifier = Modifier
         .fillMaxWidth()
         .background(session.tint.copy(alpha = 0.22f), RoundedCornerShape(20.dp))
@@ -97,8 +98,7 @@ fun HailMaryWithAddition(
             ) {
                 Text(
                     text.ifEmpty { loc.string("ui_additions_placeholder") },
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    style = prayerStyle(MaterialTheme.typography.titleLarge, FontWeight.SemiBold),
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (text.isEmpty()) 0.55f else 1f),
                     modifier = Modifier.weight(1f),
@@ -110,8 +110,7 @@ fun HailMaryWithAddition(
             additions.addition(step, session, loc, seed)?.let { addition ->
                 Text(
                     addition + if (rest == null) "." else "",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    style = prayerStyle(MaterialTheme.typography.titleLarge, FontWeight.SemiBold),
                     textAlign = TextAlign.Center,
                     modifier = boxModifier.padding(horizontal = 16.dp, vertical = 14.dp),
                 )

@@ -74,8 +74,9 @@ object PrayerReader {
         val engine = tts ?: return@withEngine
         onFinish = null
         engine.setLanguage(locale(language))
-        // A calm pace, a little slower than speech
-        engine.setSpeechRate(0.92f)
+        // A calm pace, a little slower than speech – faster or slower as set in the accessibility settings
+        val chosen = context.getSharedPreferences("pray", Context.MODE_PRIVATE).getFloat(AccessibilityKeys.SPEECH_RATE, 1f)
+        engine.setSpeechRate(0.92f * chosen.coerceIn(AccessibilityKeys.SPEECH_RATE_RANGE))
         requestFocus(context)
         utterance++
         onFinish = then

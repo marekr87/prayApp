@@ -1,5 +1,14 @@
 package marekr.pray.ui
 
+import androidx.compose.material3.Slider
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import marekr.pray.AccessibilityKeys
+import marekr.pray.LocalPrayerText
+import marekr.pray.PrayerText
+import marekr.pray.prayerStyle
+import kotlin.math.roundToInt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
@@ -182,6 +191,29 @@ fun SettingsScreen(
                 }
             }
 
+            // For people who see or hear less, or find small buttons hard – on top of the system settings
+            Group(loc.string("ui_accessibility"), footer = loc.string("ui_accessibility_hint")) {
+                SliderRow(loc.string("ui_prayer_text_size"), settings.textScale, AccessibilityKeys.TEXT_SCALE_RANGE, 22,
+                    "${(settings.textScale * 100).roundToInt()} %") { settings.textScale = it }
+                // A sample: the beginning of the Hail Mary in the language of the rosary
+                CompositionLocalProvider(LocalPrayerText provides PrayerText(settings.textScale, settings.boldText)) {
+                    Text(loc.string("hail_mary_prayer", LanguageDomain.ROSARY).substringBefore(","),
+                        style = prayerStyle(MaterialTheme.typography.titleLarge),
+                        modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp).clearAndSetSemantics {})
+                }
+                RowDivider()
+                SwitchRow(loc.string("ui_reading_mode"), settings.readingMode) { settings.readingMode = it }
+                RowDivider()
+                SwitchRow(loc.string("ui_bold_prayers"), settings.boldText) { settings.boldText = it }
+                RowDivider()
+                SwitchRow(loc.string("ui_tap_to_advance"), settings.tapToAdvance) { settings.tapToAdvance = it }
+                RowDivider()
+                SliderRow(loc.string("ui_speech_rate"), settings.speechRate, AccessibilityKeys.SPEECH_RATE_RANGE, 9,
+                    "${(settings.speechRate * 100).roundToInt()} %") { settings.speechRate = it }
+                RowDivider()
+                SwitchRow(loc.string("ui_auto_read"), settings.autoRead) { settings.autoRead = it }
+            }
+
             Group(footer = loc.string(if (lockScreenDenied) "ui_notifications_denied" else "ui_lock_screen_hint")) {
                 SwitchRow(loc.string("ui_lock_screen"), settings.lockScreen) { on ->
                     if (!on) {
@@ -246,7 +278,7 @@ fun SettingsScreen(
 /** Briefly, what is where and how it works (in the app language) */
 @Composable
 fun GuideScreen(loc: Localizer, onBack: () -> Unit) {
-    val sections = listOf("home", "rosary", "additions", "praying", "finish", "outside", "chaplet", "pompeian", "rose", "voice",
+    val sections = listOf("home", "rosary", "additions", "praying", "finish", "outside", "chaplet", "pompeian", "rose", "voice", "accessibility",
         "intentions", "history", "achievements", "year", "liturgy", "languages", "appearance", "sounds", "lockscreen", "notifications", "settings", "privacy")
     TintedScreen(SETTINGS_TINT, onBack) { modifier ->
         Column(
@@ -348,6 +380,20 @@ private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
         verticalAlignment = Alignment.CenterVertically) {
         Text(label, modifier = Modifier.weight(1f))
         Switch(checked, onChange)
+    }
+}
+
+/** A setting with a slider and its value, e.g. "Prayer text size 120 %" */
+@Composable
+private fun SliderRow(label: String, value: Float, range: ClosedFloatingPointRange<Float>, steps: Int, valueText: String,
+                      onChange: (Float) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, modifier = Modifier.weight(1f))
+            Text(valueText, color = secondaryText())
+        }
+        Slider(value, onChange, valueRange = range, steps = steps,
+            modifier = Modifier.semantics { contentDescription = label })
     }
 }
 

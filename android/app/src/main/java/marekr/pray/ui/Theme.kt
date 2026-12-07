@@ -37,6 +37,8 @@ import marekr.pray.AppFont
 import marekr.pray.AppPalette
 import marekr.pray.Settings
 import marekr.pray.SessionInfo
+import marekr.pray.LocalReadingMode
+import marekr.pray.animationsOff
 
 /** Whether the app is drawn dark – the chosen appearance, or the system setting */
 val LocalDarkTheme = staticCompositionLocalOf { false }
@@ -138,7 +140,12 @@ private fun duotone(shadow: FloatArray, highlight: FloatArray): ColorMatrix {
 @Composable
 fun TintedBackground(tint: Color = SessionInfo.ROSARY_TINT, content: @Composable BoxScope.() -> Unit) {
     Box(Modifier.fillMaxSize()) {
-        AuroraBackground(tint)
+        // The reading mode: a plain background instead of the moving colors
+        if (LocalReadingMode.current) {
+            Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+        } else {
+            AuroraBackground(tint, paused = animationsOff())
+        }
         content()
     }
 }
@@ -151,13 +158,17 @@ fun GlassCard(
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    val surface = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
-    val color = tint?.let { androidx.compose.ui.graphics.lerp(surface, it.copy(alpha = 0.72f), 0.18f) } ?: surface
+    val readingMode = LocalReadingMode.current
+    val surface = MaterialTheme.colorScheme.surface.copy(alpha = if (readingMode) 1f else 0.72f)
+    val color = if (readingMode) MaterialTheme.colorScheme.surfaceVariant
+        else tint?.let { androidx.compose.ui.graphics.lerp(surface, it.copy(alpha = 0.72f), 0.18f) } ?: surface
     val colors = CardDefaults.cardColors(containerColor = color, contentColor = MaterialTheme.colorScheme.onSurface)
     val shape = RoundedCornerShape(28.dp)
+    // The reading mode: a solid card with a clear edge
+    val border = if (readingMode) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)) else null
     if (onClick != null) {
-        Card(onClick = onClick, modifier = modifier, shape = shape, colors = colors) { content() }
+        Card(onClick = onClick, modifier = modifier, shape = shape, colors = colors, border = border) { content() }
     } else {
-        Card(modifier = modifier, shape = shape, colors = colors) { content() }
+        Card(modifier = modifier, shape = shape, colors = colors, border = border) { content() }
     }
 }

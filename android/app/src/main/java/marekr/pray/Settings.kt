@@ -72,6 +72,13 @@ class Settings(private val prefs: SharedPreferences) {
     var unfinishedTime by int(ReminderKeys.UNFINISHED_TIME, ReminderKeys.DEFAULT_UNFINISHED_TIME)
     var roseOn by bool(ReminderKeys.ROSE_ON, false)
     var roseTime by int(ReminderKeys.ROSE_TIME, ReminderKeys.DEFAULT_ROSE_TIME)
+    var textScale by float(AccessibilityKeys.TEXT_SCALE, 1f)
+    var readingMode by bool(AccessibilityKeys.READING_MODE, false)
+    var boldText by bool(AccessibilityKeys.BOLD_TEXT, false)
+    var tapToAdvance by bool(AccessibilityKeys.TAP_TO_ADVANCE, false)
+    var speechRate by float(AccessibilityKeys.SPEECH_RATE, 1f)
+    var autoRead by bool(AccessibilityKeys.AUTO_READ, false)
+
     var angelusOn by bool(ReminderKeys.ANGELUS_ON, false)
     var angelusTime by int(ReminderKeys.ANGELUS_TIME, ReminderKeys.DEFAULT_ANGELUS_TIME)
 
@@ -96,6 +103,12 @@ class Settings(private val prefs: SharedPreferences) {
         roseTime = ReminderKeys.DEFAULT_ROSE_TIME
         angelusOn = false
         angelusTime = ReminderKeys.DEFAULT_ANGELUS_TIME
+        textScale = 1f
+        readingMode = false
+        boldText = false
+        tapToAdvance = false
+        speechRate = 1f
+        autoRead = false
         loc.resetLanguages()
     }
 
@@ -114,6 +127,9 @@ class Settings(private val prefs: SharedPreferences) {
     private fun bool(key: String, default: Boolean) =
         Stored(prefs.getBoolean(key, default)) { prefs.edit { putBoolean(key, it) } }
 
+    private fun float(key: String, default: Float) =
+        Stored(prefs.getFloat(key, default)) { prefs.edit { putFloat(key, it) } }
+
     private fun int(key: String, default: Int) =
         Stored(prefs.getInt(key, default)) { prefs.edit { putInt(key, it) } }
 
@@ -124,7 +140,8 @@ class Settings(private val prefs: SharedPreferences) {
         val FACTORY_KEYS = listOf(
             "appearance", "palette", "font", "appIcon", "haptics", "sounds", "lockScreen", "lockScreenText",
             ReminderKeys.DAILY_ON, ReminderKeys.DAILY_TIME, ReminderKeys.UNFINISHED_ON, ReminderKeys.UNFINISHED_TIME,
-            ReminderKeys.ROSE_ON, ReminderKeys.ROSE_TIME, RosaryAdditions.MODE_KEY, RosaryAdditions.FORM_KEY,
-        )
+            ReminderKeys.ROSE_ON, ReminderKeys.ROSE_TIME, ReminderKeys.ANGELUS_ON, ReminderKeys.ANGELUS_TIME,
+            RosaryAdditions.MODE_KEY, RosaryAdditions.FORM_KEY,
+        ) + AccessibilityKeys.ALL
     }
 }

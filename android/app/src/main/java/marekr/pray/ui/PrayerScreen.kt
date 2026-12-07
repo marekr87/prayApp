@@ -73,6 +73,14 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import marekr.pray.AppState
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
+import marekr.pray.LocalReadingMode
+import marekr.pray.LocalPrayerText
+import marekr.pray.PrayerText
+import marekr.pray.SystemAccessibility
+import marekr.pray.prayerStyle
 import marekr.pray.AppLanguage
 import marekr.pray.PrayerLockScreen
 import marekr.pray.PrayerSound
@@ -200,12 +208,25 @@ fun PrayerScreen(
         progress.markStarted(session.id, pager.currentPage)
         runSeed = progress.startDate(session.id) ?: 0L
         if (settings.sounds) SoundPlayer.prepare()
+        // Reading aloud at once, when chosen in the accessibility settings
+        if (settings.autoRead) {
+            PrayerReader.hasVoice(context, language) { has ->
+                if (has && !readingAloud) {
+                    readingAloud = true
+                    readStep(pager.currentPage)
+                }
+            }
+        }
         var previous = pager.currentPage
         snapshotFlow { pager.currentPage }.drop(1).collect { page ->
             progress.save(session.id, page)
             progress.markStarted(session.id, page)
             runSeed = progress.startDate(session.id) ?: 0L
-            if (settings.haptics) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
+            if (settings.haptics) {
+                // A stronger tap at the start of a new decade – counting without looking
+                val newDecade = session.steps[page].decade != null && session.steps[page].decade != session.steps[previous].decade
+                haptics.performHapticFeedback(if (newDecade) HapticFeedbackType.LongPress else HapticFeedbackType.SegmentTick)
+            }
             if (settings.sounds && !followingLockScreen) {
                 SoundPlayer.play(PrayerSound.forTransition(session.steps[previous], session.steps[page]))
             }
@@ -240,67 +261,82 @@ fun PrayerScreen(
     }
     KeepScreenOn()
 
-    TintedScreen(
-        session.tint,
-        onBack,
-        actions = {
-            // The intention to offer the prayer for
-            IntentionMenu(loc, app, intentionId) { id ->
-                intentionId = id
-                app.intentionChoice.choose(id, session.id)
-            }
-            IconButton(onClick = ::toggleReading) {
-                // In the prayer's color while reading
-                Icon(if (readingAloud) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Outlined.VolumeUp,
-                    contentDescription = loc.string(if (readingAloud) "ui_stop_reading" else "ui_read_aloud"),
-                    tint = if (readingAloud) session.tint else LocalContentColor.current)
-            }
-            IconButton(onClick = { goTo(0) }) { Icon(Icons.Filled.Refresh, contentDescription = loc.string("ui_reset")) }
-            // Prayed elsewhere (e.g. in church) – mark it without going through the steps
-            IconButton(onClick = { confirmOutsideApp = true }) {
-                Icon(Icons.Filled.Verified, contentDescription = loc.string("ui_mark_prayed"))
-            }
-        },
-    ) { modifier ->
-        Column(
-            modifier.fillMaxSize().navigationBarsPadding().padding(bottom = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Header(session, step, index, loc) { showStepPicker = true }
-            intentionText?.let { ChosenIntentionLabel(loc, it) }
-
-            step.beadTotal?.let { total -> BeadTracker(total, step.beadFilled, session.tint) }
-
-            HorizontalPager(state = pager, modifier = Modifier.weight(1f), beyondViewportPageCount = 1) { page ->
-                StepCard(session.steps[page], session, loc) { step ->
-                    val parts = loc.hailMaryParts(step, session) ?: return@StepCard false
-                    // Reads the version, so the card redraws after writing an own addition
-                    key(ownVersion, runSeed) {
-                        HailMaryWithAddition(step, session, loc, additions, runSeed, parts,
-                            onEdit = { editing = step.additionKey })
-                    }
-                    true
+    // The accessibility settings: a plain background, and the size and weight of the prayer text
+    CompositionLocalProvider(
+        LocalReadingMode provides (settings.readingMode || SystemAccessibility.highContrastText(context)),
+        LocalPrayerText provides PrayerText(settings.textScale, settings.boldText),
+    ) {
+        TintedScreen(
+            session.tint,
+            onBack,
+            actions = {
+                // The intention to offer the prayer for
+                IntentionMenu(loc, app, intentionId) { id ->
+                    intentionId = id
+                    app.intentionChoice.choose(id, session.id)
                 }
-            }
+                IconButton(onClick = ::toggleReading) {
+                    // In the prayer's color while reading
+                    Icon(if (readingAloud) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Outlined.VolumeUp,
+                        contentDescription = loc.string(if (readingAloud) "ui_stop_reading" else "ui_read_aloud"),
+                        tint = if (readingAloud) session.tint else LocalContentColor.current)
+                }
+                IconButton(onClick = { goTo(0) }) { Icon(Icons.Filled.Refresh, contentDescription = loc.string("ui_reset")) }
+                // Prayed elsewhere (e.g. in church) – mark it without going through the steps
+                IconButton(onClick = { confirmOutsideApp = true }) {
+                    Icon(Icons.Filled.Verified, contentDescription = loc.string("ui_mark_prayed"))
+                }
+            },
+        ) { modifier ->
+            Column(
+                modifier.fillMaxSize().navigationBarsPadding().padding(bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Header(session, step, index, loc) { showStepPicker = true }
+                intentionText?.let { ChosenIntentionLabel(loc, it) }
 
-            Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                FilledTonalButton(
-                    onClick = { goTo(index - 1) },
-                    enabled = index > 0,
-                    modifier = Modifier.weight(1f).height(56.dp),
-                ) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = loc.string("ui_back")) }
-                Button(
-                    onClick = { if (isLast) finish(outsideApp = false) else goTo(index + 1) },
-                    modifier = Modifier.weight(1f).height(56.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = session.tint, contentColor = Color.White),
-                ) {
-                    if (isLast) {
-                        Icon(Icons.Filled.Check, contentDescription = null)
-                        Spacer(Modifier.size(6.dp))
-                        Text(loc.string("ui_finish"), fontWeight = FontWeight.SemiBold)
-                    } else {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = loc.string("ui_next"))
+                step.beadTotal?.let { total -> BeadTracker(total, step.beadFilled, session.tint) }
+
+                HorizontalPager(
+                state = pager,
+                // A tap on the text goes on – easier than aiming at the button or swiping
+                modifier = Modifier.weight(1f).then(
+                    if (settings.tapToAdvance) Modifier.pointerInput(Unit) {
+                        detectTapGestures { if (editing == null) { if (pager.currentPage == lastIndex) finish(outsideApp = false) else goTo(pager.currentPage + 1) } }
+                    } else Modifier
+                ),
+                beyondViewportPageCount = 1,
+            ) { page ->
+                    StepCard(session.steps[page], session, loc) { step ->
+                        val parts = loc.hailMaryParts(step, session) ?: return@StepCard false
+                        // Reads the version, so the card redraws after writing an own addition
+                        key(ownVersion, runSeed) {
+                            HailMaryWithAddition(step, session, loc, additions, runSeed, parts,
+                                onEdit = { editing = step.additionKey })
+                        }
+                        true
+                    }
+                }
+
+                Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    FilledTonalButton(
+                        onClick = { goTo(index - 1) },
+                        enabled = index > 0,
+                        modifier = Modifier.weight(1f).height(56.dp),
+                    ) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = loc.string("ui_back")) }
+                    Button(
+                        onClick = { if (isLast) finish(outsideApp = false) else goTo(index + 1) },
+                        modifier = Modifier.weight(1f).height(56.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = session.tint, contentColor = Color.White),
+                    ) {
+                        if (isLast) {
+                            Icon(Icons.Filled.Check, contentDescription = null)
+                            Spacer(Modifier.size(6.dp))
+                            Text(loc.string("ui_finish"), fontWeight = FontWeight.SemiBold)
+                        } else {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = loc.string("ui_next"))
+                        }
                     }
                 }
             }
@@ -444,8 +480,8 @@ private fun StepCard(
 
             Text(
                 content(step.titleKey),
-                style = if (announcement) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
+                style = prayerStyle(if (announcement) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineSmall,
+                    FontWeight.Bold),
                 textAlign = TextAlign.Center,
             )
             val set = session.mysterySet
@@ -456,11 +492,11 @@ private fun StepCard(
             }
             if (!hailMaryWithAddition(step)) Text(
                 loc.stepBody(step, session),
-                style = if (announcement) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Normal,
+                style = prayerStyle(
+                    if (announcement) MaterialTheme.typography.bodyLarge.copy(lineHeight = MaterialTheme.typography.bodyLarge.lineHeight * 1.25)
+                    else MaterialTheme.typography.titleLarge.copy(lineHeight = MaterialTheme.typography.titleLarge.lineHeight * 1.3)
+                ),
                 textAlign = TextAlign.Center,
-                lineHeight = if (announcement) MaterialTheme.typography.bodyLarge.lineHeight * 1.25
-                    else MaterialTheme.typography.titleLarge.lineHeight * 1.3,
             )
         }
     }
