@@ -15,7 +15,6 @@ struct SettingsView: View {
     @AppStorage(AccessibilityKeys.tapToAdvance) private var tapToAdvance = false
     @AppStorage(AccessibilityKeys.speechRate) private var speechRate = 1.0
     @AppStorage(AccessibilityKeys.autoRead) private var autoRead = false
-    @AppStorage(AccessibilityKeys.simpleHome) private var simpleHome = false
     @AppStorage(PrayerLiveActivity.enabledKey) private var lockScreen = false
     @State private var liveActivitiesDenied = false
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
@@ -344,9 +343,6 @@ struct SettingsView: View {
             .padding(.vertical, 4)
             Toggle(isOn: $autoRead) {
                 Label(loc.string("ui_auto_read"), systemImage: "play.circle")
-            }
-            Toggle(isOn: $simpleHome) {
-                Label(loc.string("ui_simple_home"), systemImage: "square.grid.2x2")
             }
         } header: {
             Text(loc.string("ui_accessibility"))

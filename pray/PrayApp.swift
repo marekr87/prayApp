@@ -48,7 +48,6 @@ struct RootView: View {
     @Environment(AppState.self) private var app
     @Environment(Localizer.self) private var loc
     @AppStorage("haptics") private var haptics = true
-    @AppStorage(AccessibilityKeys.simpleHome) private var simpleHome = false
     @AppStorage(AccessibilityKeys.textScale) private var textScale = 1.0
     @AppStorage(AccessibilityKeys.boldText) private var boldText = false
     @State private var path: [Route] = []
@@ -176,7 +175,7 @@ struct RootView: View {
             CompletionView(completion: completion).appStyle()
         }
         .overlay(alignment: .top) {
-            if !simpleHome, let id = app.newlyUnlocked.first, let achievement = Achievements.byId[id] {
+            if let id = app.newlyUnlocked.first, let achievement = Achievements.byId[id] {
                 AchievementToast(achievement: achievement)
                     .id(id)
                     .transition(.move(edge: .top).combined(with: .opacity))
@@ -199,6 +198,9 @@ struct RootView: View {
     @ViewBuilder
     private func destination(for route: Route) -> some View {
         switch route {
+        case .prayers:
+            PrayersView()
+
         case .rosaryMysteries:
             RosaryMysteriesView()
 

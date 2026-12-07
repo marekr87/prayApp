@@ -18,10 +18,7 @@ enum AccessibilityKeys {
     static let speechRate = "a11y.speechRate"
     /// Reading aloud starts as soon as a prayer opens
     static let autoRead = "a11y.autoRead"
-    /// The home screen with the prayers only – no statistics or achievements
-    static let simpleHome = "a11y.simpleHome"
-
-    static let all = [textScale, readingMode, boldText, tapToAdvance, speechRate, autoRead, simpleHome]
+    static let all = [textScale, readingMode, boldText, tapToAdvance, speechRate, autoRead]
 
     static let textScaleRange: ClosedRange<Double> = 0.85...2.0
     static let speechRateRange: ClosedRange<Double> = 0.5...1.5

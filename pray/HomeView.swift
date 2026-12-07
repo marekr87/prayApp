@@ -5,7 +5,6 @@ struct HomeView: View {
     @Environment(AppState.self) private var app
     @Environment(\.colorScheme) private var colorScheme
     /// Set at the root while the title screen covers the menu
-    @AppStorage(AccessibilityKeys.simpleHome) private var simpleHome = false
     @Environment(\.auroraPaused) private var titleCovers
     @State private var showSettings = false
     /// While the list scrolls, the moving background pauses –
@@ -13,7 +12,7 @@ struct HomeView: View {
     @State private var isScrolling = false
 
     private let calendar = Calendar.current
-    private let rosaryTint = Color(red: 0.42, green: 0.45, blue: 0.95)
+    static let rosaryTint = Color(red: 0.42, green: 0.45, blue: 0.95)
     static let pompeianTint = Color(red: 0.88, green: 0.45, blue: 0.64)
 
     var body: some View {
@@ -27,52 +26,22 @@ struct HomeView: View {
 
                     GlassEffectContainer(spacing: 18) {
                         VStack(spacing: 18) {
-                            card(
-                                route: .rosaryMysteries,
-                                symbol: "circle.hexagongrid.fill",
-                                title: loc.title("text_rosary"),
+                            // All prayers behind one tile – the home screen stays short
+                            Self.card(
+                                route: .prayers,
+                                symbol: "hands.and.sparkles.fill",
+                                title: loc.string("ui_prayers"),
                                 subtitle: "\(loc.title("text_day_mysteries")): \(loc.string(MysterySet.forToday().titleKey))",
-                                tint: rosaryTint
-                            )
-                            card(
-                                route: .additionsMysteries,
-                                symbol: RosaryAdditions.symbol,
-                                title: loc.title("text_rosary_additions"),
-                                subtitle: "\(loc.title("text_day_mysteries")): \(loc.string(MysterySet.forToday().titleKey))",
-                                tint: RosaryAdditions.tint
-                            )
-                            card(
-                                route: .chaplet,
-                                symbol: "drop.fill",
-                                title: loc.title("text_chaplet"),
-                                subtitle: app.completedChaplets > 0
-                                    ? "\(loc.string("ui_completed")): \(app.completedChaplets)" : nil,
-                                tint: SessionInfo.chapletTint
-                            )
-                            card(
-                                route: .pompeian,
-                                symbol: "calendar",
-                                title: loc.title("text_pompeian"),
-                                subtitle: pompeianSubtitle,
-                                tint: Self.pompeianTint
-                            )
-                            // Only the mystery of the month here – the counter is inside the rose
-                            card(
-                                route: .rose,
-                                symbol: Sessions.roseSymbol,
-                                title: loc.title("text_rose"),
-                                subtitle: roseSubtitle,
-                                tint: Sessions.roseTint
+                                tint: Self.rosaryTint
                             )
 
                             weekStrip
                             liturgyRow
-                            // The simplified home screen: no summaries or achievements
-                            if !simpleHome, YearSummary.isSeason(), !app.log.isEmpty {
+                            if YearSummary.isSeason(), !app.log.isEmpty {
                                 yearSummaryRow
                             }
                             intentionsRow
-                            if !simpleHome { achievementsRow }
+                            achievementsRow
                         }
                     }
                 }
@@ -110,10 +79,10 @@ struct HomeView: View {
         VStack(spacing: 10) {
             // The same cross as on the title screen, at a smaller scale
             LatinCross()
-                .fill(LinearGradient(colors: colorScheme.crossColors(tint: rosaryTint),
+                .fill(LinearGradient(colors: colorScheme.crossColors(tint: Self.rosaryTint),
                                      startPoint: .top, endPoint: .bottom))
                 .frame(width: 46, height: 80)
-                .shadow(color: rosaryTint.opacity(0.9), radius: 14)
+                .shadow(color: Self.rosaryTint.opacity(0.9), radius: 14)
                 .shadow(color: colorScheme.crossHighlight, radius: 4)
                 // Cross with its glow drawn once into a single layer (padding so the shadow is not clipped)
                 .padding(32)
@@ -128,9 +97,9 @@ struct HomeView: View {
                 .tracking(2.5)
                 // Letter spacing also adds space after the last letter – balance it on the left
                 .padding(.leading, 2.5)
-                .foregroundStyle(LinearGradient(colors: colorScheme.crossColors(tint: rosaryTint),
+                .foregroundStyle(LinearGradient(colors: colorScheme.crossColors(tint: Self.rosaryTint),
                                                 startPoint: .top, endPoint: .bottom))
-                .shadow(color: rosaryTint.opacity(0.9), radius: 14)
+                .shadow(color: Self.rosaryTint.opacity(0.9), radius: 14)
                 .shadow(color: colorScheme.crossHighlight, radius: 4)
                 .padding(32)
                 .drawingGroup()
@@ -170,29 +139,9 @@ struct HomeView: View {
         }
     }
 
-    /// One rose: its mystery; several: how many there are and how many decades are prayed today
-    private var roseSubtitle: String {
-        switch app.roses.count {
-        case 0:
-            return loc.string("ui_rose_join_hint")
-        case 1:
-            return loc.roseMysteryFullTitle(app.roses[0].mystery())
-        default:
-            let prayed = app.roses.filter { app.roseSummary($0.id).prayedToday() }.count
-            return "\(loc.string("ui_rose_roses")): \(app.roses.count) · \(loc.string("ui_rose_today")): \(prayed) / \(app.roses.count)"
-        }
-    }
-
-    private var pompeianSubtitle: String {
-        let p = app.pompeian
-        if p.isFinished { return loc.string("ui_completed") }
-        let phase = loc.string(p.isPetition ? "ui_petition" : "ui_thanksgiving")
-        return "\(loc.string("ui_day")) \(p.displayDay) / \(PompeianProgress.totalDays) · \(phase)"
-    }
-
     // MARK: Prayer cards
 
-    private func card(route: Route, symbol: String, title: String, subtitle: String?, tint: Color) -> some View {
+    static func card(route: Route, symbol: String, title: String, subtitle: String?, tint: Color) -> some View {
         NavigationLink(value: route) {
             HStack(spacing: 16) {
                 Image(systemName: symbol)

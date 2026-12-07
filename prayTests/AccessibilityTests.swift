@@ -7,7 +7,7 @@ import Testing
 struct AccessibilityTests {
     @Test func accessibilityTextsExistInEveryLanguage() {
         let keys = ["ui_accessibility", "ui_prayer_text_size", "ui_reading_mode", "ui_bold_prayers", "ui_tap_to_advance",
-                    "ui_speech_rate", "ui_auto_read", "ui_simple_home", "ui_accessibility_hint",
+                    "ui_speech_rate", "ui_auto_read", "ui_accessibility_hint", "ui_prayers",
                     "guide_accessibility_t", "guide_accessibility_b"]
         for key in keys {
             for language in AppLanguage.allCases {
@@ -22,7 +22,6 @@ struct AccessibilityTests {
         defaults.removePersistentDomain(forName: "AccessibilityTests")
         defaults.set(1.8, forKey: AccessibilityKeys.textScale)
         defaults.set(true, forKey: AccessibilityKeys.readingMode)
-        defaults.set(true, forKey: AccessibilityKeys.simpleHome)
         FactorySettings.clearSettings(in: defaults)
         for key in AccessibilityKeys.all { #expect(defaults.object(forKey: key) == nil, "\(key)") }
     }

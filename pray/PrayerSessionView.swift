@@ -58,8 +58,10 @@ struct PrayerSessionView: View {
     }
 
     private func readCurrentStep() {
+        let readStep = index
         PrayerReader.shared.read(spokenText, in: language) {
-            guard readingAloud else { return }
+            // Moves on only from the step that was read – not when the user has already moved on
+            guard readingAloud, index == readStep else { return }
             if isLast {
                 // The prayer is finished by the user, as always
                 readingAloud = false
