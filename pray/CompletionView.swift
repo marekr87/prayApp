@@ -6,7 +6,7 @@ extension Localizer {
     /// Title: “Prayer completed”, “Novena day 12 completed”…
     func completionTitle(_ completion: PrayerCompletion) -> String {
         switch completion.kind {
-        case .rosary, .additions, .chaplet, .angelus:
+        case .rosary, .additions, .chaplet, .prayer:
             return string("ui_prayer_finished")
         case .pompeianPart:
             return string("ui_novena_part_finished")
@@ -23,7 +23,7 @@ extension Localizer {
     func completionSubtitle(_ completion: PrayerCompletion, rose: RoseMembership? = nil,
                             log: [PrayerLogEntry] = []) -> String {
         switch completion.kind {
-        case .rosary, .additions, .chaplet, .angelus:
+        case .rosary, .additions, .chaplet, .prayer:
             return sessionTitle(completion.sessionId)
         case .pompeianPart(let set, let day, let partsDone):
             let parts = string("ui_parts_today").replacingOccurrences(of: "%d", with: "\(partsDone)")

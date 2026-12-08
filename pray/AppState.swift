@@ -68,8 +68,8 @@ struct PrayerCompletion: Identifiable, Equatable {
         case pompeianDay(Int)
         /// The daily decade of a rose of the Living Rosary
         case rose(RoseMystery, roseId: String)
-        /// The Angelus or the Regina Caeli ("angelus" / "regina")
-        case angelus(String)
+        /// A prayer known by its session id: the Angelus, the Regina Caeli, a litany
+        case prayer(String)
     }
 
     let id = UUID()
@@ -85,7 +85,7 @@ struct PrayerCompletion: Identifiable, Equatable {
         case .pompeianPart(let set, _, _): "pompeian.\(set.rawValue)"
         case .pompeianDay: "pompeian.glorious"
         case .rose(_, let roseId): "rose.\(roseId)"
-        case .angelus(let id): id
+        case .prayer(let id): id
         }
     }
 }
@@ -410,7 +410,13 @@ final class AppState {
     func finishAngelus(_ sessionId: String, outsideApp: Bool = false) {
         record(sessionId, outsideApp: outsideApp)
         // The same summary with sharing as after the other prayers
-        completion = PrayerCompletion(kind: .angelus(sessionId), date: .now)
+        completion = PrayerCompletion(kind: .prayer(sessionId), date: .now)
+    }
+
+    /// A litany ("litany.loreto")
+    func finishLitany(_ sessionId: String, outsideApp: Bool = false) {
+        record(sessionId, outsideApp: outsideApp)
+        completion = PrayerCompletion(kind: .prayer(sessionId), date: .now)
     }
 
     func finishChaplet(outsideApp: Bool = false) {

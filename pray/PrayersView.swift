@@ -57,6 +57,13 @@ struct PrayersView: View {
                             subtitle: nil,
                             tint: Sessions.angelusTint
                         )
+                        HomeView.card(
+                            route: .litanies,
+                            symbol: "list.star",
+                            title: loc.string("text_litanies"),
+                            subtitle: Litany.allCases.map { loc.title($0.titleKey) }.joined(separator: " · "),
+                            tint: Litany.tint
+                        )
                     }
                 }
                 .padding(.horizontal, 20)

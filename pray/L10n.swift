@@ -3469,6 +3469,12 @@ enum Extras {
             "hr": "Kraljice neba",
             "tr": "Regina Caeli"
         ]
+        t["text_litanies"] = ["pl": "Litanie", "en": "Litanies", "la": "Litaniae", "de": "Litaneien", "fr": "Litanies", "it": "Litanie", "es": "Letanías", "pt": "Ladainhas", "nl": "Litanieën", "sv": "Litanior", "hr": "Litanije", "tr": "Litaniler"]
+        t["text_litany_loreto"] = ["pl": "Litania Loretańska", "en": "Litany of Loreto", "la": "Litaniae Lauretanae", "de": "Lauretanische Litanei", "fr": "Litanies de Lorette", "it": "Litanie Lauretane", "es": "Letanías lauretanas", "pt": "Ladainha de Nossa Senhora", "nl": "Litanie van Loreto", "sv": "Lauretanska litanian", "hr": "Lauretanske litanije", "tr": "Loreto Litanisi"]
+        t["ach_litany_first"] = ["pl": "Pierwsza litania", "en": "First litany", "la": "Prima litania", "de": "Erste Litanei", "fr": "Première litanie", "it": "Prima litania", "es": "Primera letanía", "pt": "Primeira ladainha", "nl": "Eerste litanie", "sv": "Första litanian", "hr": "Prve litanije", "tr": "İlk litani"]
+        t["ach_litany_first_desc"] = ["pl": "Odmów litanię", "en": "Pray a litany", "la": "Litaniam ora", "de": "Bete eine Litanei", "fr": "Prie une litanie", "it": "Prega una litania", "es": "Reza una letanía", "pt": "Reze uma ladainha", "nl": "Bid een litanie", "sv": "Be en litania", "hr": "Izmoli litanije", "tr": "Bir litani dua et"]
+        t["ach_litanies"] = ["pl": "Wezwania", "en": "Invocations", "la": "Invocationes", "de": "Anrufungen", "fr": "Invocations", "it": "Invocazioni", "es": "Invocaciones", "pt": "Invocações", "nl": "Aanroepingen", "sv": "Åkallanden", "hr": "Zazivi", "tr": "Yakarışlar"]
+        t["ach_litanies_desc"] = ["pl": "Odmówione litanie: %d", "en": "Litanies prayed: %d", "la": "Litaniae oratae: %d", "de": "Gebetete Litaneien: %d", "fr": "Litanies priées : %d", "it": "Litanie pregate: %d", "es": "Letanías rezadas: %d", "pt": "Ladainhas rezadas: %d", "nl": "Gebeden litanieën: %d", "sv": "Bedda litanior: %d", "hr": "Izmoljene litanije: %d", "tr": "Edilen litaniler: %d"]
         t["ui_angelus_english_note"] = [
             "pl": "Ta modlitwa nie ma oficjalnego tłumaczenia w tym języku, dlatego jest po angielsku.",
             "en": "This prayer has no official translation in this language, so it is in English.",
