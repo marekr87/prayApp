@@ -65,6 +65,13 @@ struct PrayersView: View {
                             tint: WayOfTheCross.tint
                         )
                         HomeView.card(
+                            route: .examination,
+                            symbol: Examination.symbol,
+                            title: loc.string(Examination.titleKey),
+                            subtitle: loc.string("ui_examination_hint"),
+                            tint: Examination.tint
+                        )
+                        HomeView.card(
                             route: .litanies,
                             symbol: "list.star",
                             title: loc.string("text_litanies"),

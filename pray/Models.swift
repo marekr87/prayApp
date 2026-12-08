@@ -100,6 +100,7 @@ enum Route: Hashable {
     case angelus
     case litanies
     case wayOfTheCross
+    case examination
     /// One litany (Litany rawValue)
     case litany(String)
     case guide

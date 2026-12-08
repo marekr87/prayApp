@@ -321,6 +321,13 @@ struct RootView: View {
                 path.removeAll()
             }
 
+        case .examination:
+            // Not kept in the history – finishing only closes it
+            PrayerSessionView(session: Sessions.examination(loc: loc)) { _ in
+                SessionProgress.clear(Examination.sessionId)
+                path.removeAll()
+            }
+
         case .litanies:
             LitaniesView()
 
