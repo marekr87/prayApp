@@ -43,7 +43,6 @@ enum Achievements {
     static let chapletTargets = [10, 50, 100]
     static let angelusTargets = [30, 100]
     static let intentionTargets = [10, 50]
-    static let litanyTargets = [10, 50]
 
     /// Tiered achievements: one per threshold, id in the form "prefix_threshold"
     private static func tiered(_ prefix: String, _ targets: [Int], symbol: String, tint: Color,
@@ -126,11 +125,11 @@ enum Achievements {
     + tiered("intentions", intentionTargets, symbol: "heart.text.square.fill", tint: mint,
              titleKey: "ach_intentions", descKey: "ach_intentions_desc")
     + [
-        Achievement(id: "litany_first", symbol: "list.star", tint: Litany.tint,
-                    titleKey: "ach_litany_first", descKey: "ach_litany_first_desc", target: 1),
+        Achievement(id: "viacrucis_first", symbol: WayOfTheCross.symbol, tint: WayOfTheCross.tint,
+                    titleKey: "ach_viacrucis_first", descKey: "ach_viacrucis_first_desc", target: 1),
+        Achievement(id: "good_friday", symbol: "hourglass", tint: WayOfTheCross.tint,
+                    titleKey: "ach_good_friday", descKey: "ach_good_friday_desc", target: 1),
     ]
-    + tiered("litanies", litanyTargets, symbol: "list.star", tint: Litany.tint,
-             titleKey: "ach_litanies", descKey: "ach_litanies_desc")
     // The seasonal challenges (Challenges): completed in any year
     + Challenge.Kind.allCases.map { kind in
         Achievement(id: kind.achievementId, symbol: kind.symbol, tint: kind.tint,
@@ -149,7 +148,6 @@ enum Achievements {
     private static let chapletIds = chapletTargets.map { "chaplet_\($0)" }
     private static let angelusIds = angelusTargets.map { "angelus_\($0)" }
     private static let intentionIds = intentionTargets.map { "intentions_\($0)" }
-    private static let litanyIds = litanyTargets.map { "litanies_\($0)" }
 
     /// The achievements of version 1.4, when cards came with the collection. Every achievement
     /// brings bonus cards, and the cards are drawn again from the whole log on every change – so an
@@ -196,7 +194,7 @@ enum Achievements {
         var roseMysteries = Set<String>()
         var prayerDays = Set<Date>()
         var kindsByDay: [Date: Set<String>] = [:]
-        var angeluses = 0, intentions = 0, litanies = 0
+        var angeluses = 0, intentions = 0
         var mayByYear: [Int: Int] = [:]
         var easterByYear: [Int: Date] = [:]
         // First Saturdays and first Fridays: the last month counted (year * 12 + month) and the run
@@ -264,6 +262,12 @@ enum Achievements {
                 easterByYear[year] = easter
             }
             if calendar.isDate(easter, inSameDayAs: day) { bump("easter", to: 1, at: date) }
+            if entry.sessionId == WayOfTheCross.sessionId {
+                bump("viacrucis_first", to: 1, at: date)
+                // Good Friday: two days before Easter
+                if let goodFriday = calendar.date(byAdding: .day, value: -2, to: easter),
+                   calendar.isDate(goodFriday, inSameDayAs: day) { bump("good_friday", to: 1, at: date) }
+            }
 
             // The first Friday of the month (any prayer), nine months in a row
             if components.weekday == 6 && dayOfMonth <= 7 {
@@ -337,10 +341,6 @@ enum Achievements {
                 bump("angelus_first", to: angeluses, at: date)
                 for id in angelusIds { bump(id, to: angeluses, at: date) }
                 if knownHour == 12 { bump("angelus_noon", to: 1, at: date) }
-            } else if entry.sessionId.hasPrefix(Litany.idPrefix) {
-                litanies += 1
-                bump("litany_first", to: litanies, at: date)
-                for id in litanyIds { bump(id, to: litanies, at: date) }
             } else if entry.sessionId.hasPrefix("pompeian.") {
                 // One novena day = three parts
                 pompeianParts += 1

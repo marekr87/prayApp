@@ -68,7 +68,7 @@ struct PrayerCompletion: Identifiable, Equatable {
         case pompeianDay(Int)
         /// The daily decade of a rose of the Living Rosary
         case rose(RoseMystery, roseId: String)
-        /// A prayer known by its session id: the Angelus, the Regina Caeli, a litany
+        /// A prayer known by its session id: the Angelus, the Regina Caeli, the Way of the Cross
         case prayer(String)
     }
 
@@ -413,7 +413,7 @@ final class AppState {
         completion = PrayerCompletion(kind: .prayer(sessionId), date: .now)
     }
 
-    /// A prayer with a summary of its own kind: a litany ("litany.loreto"), the Way of the Cross
+    /// A prayer with a summary of its own kind: the Way of the Cross
     func finishPrayer(_ sessionId: String, outsideApp: Bool = false) {
         record(sessionId, outsideApp: outsideApp)
         completion = PrayerCompletion(kind: .prayer(sessionId), date: .now)

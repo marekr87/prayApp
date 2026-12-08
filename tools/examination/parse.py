@@ -3,6 +3,8 @@ vatican.va): for each of the Ten Commandments the Compendium's questions on what
 forbids, then the precepts of the Church and the Act of Contrition of its appendix – as published in
 each language, nothing of our own. Languages without the Compendium on vatican.va use English.
 Run: python3 tools/examination/parse.py (writes pray/Resources/examination.json)
+The source pages (the pages of the Compendium on vatican.va, as text in src/) are not kept in the repository –
+download them from the addresses below before running.
 """
 import json
 import pathlib

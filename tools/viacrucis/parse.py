@@ -4,6 +4,8 @@ their references, the meditation and the prayer, and at the end the closing pray
 each language – nothing of our own.
 Languages without a Holy See text use English with a note.
 Run: python3 tools/viacrucis/parse.py (writes pray/Resources/viacrucis.json)
+The source pages (the pages of the Via Crucis on vatican.va, as text in src/) are not kept in the repository –
+download them from the addresses below before running.
 """
 import json
 import pathlib

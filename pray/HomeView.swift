@@ -35,15 +35,6 @@ struct HomeView: View {
                                 tint: Self.rosaryTint,
                                 tintedGlass: false
                             )
-                            // The litanies in a tile of their own
-                            Self.card(
-                                route: .litanies,
-                                symbol: "list.star",
-                                title: loc.string("text_litanies"),
-                                subtitle: Litany.allCases.map { loc.title($0.titleKey) }.joined(separator: " · "),
-                                tint: Litany.tint,
-                                tintedGlass: false
-                            )
 
                             weekStrip
                             // The challenge of the season: Advent, Lent, May, October

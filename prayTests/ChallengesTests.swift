@@ -21,7 +21,7 @@ struct ChallengesTests {
         let may = Challenges.challenge(.may, year: 2026, calendar: testCalendar)
         let log = [entry("rosary.joyfull", date(day: 2, month: 5)), entry("litany.loreto", date(day: 3, month: 5)),
                    entry("chaplet", date(day: 4, month: 5)), entry("rosary.joyfull", date(day: 2, month: 6))]
-        #expect(Challenges.days(may, log: log, calendar: testCalendar).count == 2)
+        #expect(Challenges.days(may, log: log, calendar: testCalendar).count == 1)
     }
 
     @Test func completingUnlocksTheAchievement() {
