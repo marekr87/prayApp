@@ -177,7 +177,7 @@ def build():
     oremus_line = text[agnus + 8]
     out["hr"] = {"kyrie": kyrie, "calls": calls, "agnus": agnus_lines,
                  "versicle": text[agnus + 6:agnus + 8], "oremus": "Pomolimo se.",
-                 "collect": oremus_line.removeprefix("Pomolimo se: ")}
+                 "collect": re.sub(r"^Pomolimo se:\s*", "", oremus_line)}
 
     # Latin: the sung form of the papal booklet (Kyrie, invocations, Agnus Dei); the three
     # invocations of 2020 at the places given by the Congregation

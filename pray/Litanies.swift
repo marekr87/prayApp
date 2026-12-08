@@ -6,6 +6,7 @@ import SwiftUI
 /// litanies.json and tools/litanies); a language without an official text shows the English one.
 enum Litany: String, CaseIterable, Identifiable {
     case loreto
+    case joseph
 
     var id: String { rawValue }
     /// As in the prayer log: "litany.loreto"
@@ -15,6 +16,7 @@ enum Litany: String, CaseIterable, Identifiable {
     var symbol: String {
         switch self {
         case .loreto: "star.fill"
+        case .joseph: "hammer.fill"
         }
     }
 

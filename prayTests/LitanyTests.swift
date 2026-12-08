@@ -20,7 +20,7 @@ struct LitanyTests {
         for (name, languages) in LitanyTexts.all {
             for (code, entry) in languages {
                 #expect(!entry.source.isEmpty, "\(name) \(code)")
-                #expect(entry.calls.count >= 50, "\(name) \(code)")
+                #expect(entry.calls.count >= 35, "\(name) \(code)")
                 #expect(entry.calls.allSatisfy { $0.count == 2 && !$0[0].isEmpty && !$0[1].isEmpty }, "\(name) \(code)")
                 #expect(entry.agnus.count == 3, "\(name) \(code)")
             }
@@ -36,6 +36,17 @@ struct LitanyTests {
             let calls = try #require(LitanyTexts.all["loreto"]?[code]).calls.map { $0[0] }
             #expect(calls.contains { $0.contains(word) }, "\(code)")
         }
+    }
+
+    /// The Litany of Saint Joseph: the seven invocations of 2021 in every official text
+    @Test func saintJosephWithTheInvocationsOf2021() throws {
+        let words = ["la": "Custos Redemptóris", "en": "Guardian of the Redeemer", "pl": "Opiekunie Odkupiciela", "hr": "Čuvaru Otkupiteljev"]
+        #expect(Set(LitanyTexts.all["joseph"]?.keys ?? [:].keys) == Set(words.keys))
+        for (code, word) in words {
+            let calls = try #require(LitanyTexts.all["joseph"]?[code]).calls.map { $0[0] }
+            #expect(calls.contains { $0.contains(word) }, "\(code)")
+        }
+        #expect(LitanyTexts.texts(.joseph, for: .italian)?.language == .english)
     }
 
     @Test func cardsShowTheResponseAfterEachRun() {
@@ -64,7 +75,7 @@ struct LitanyTests {
     }
 
     @Test func namesExistInEveryLanguage() {
-        for key in ["text_litanies", "text_litany_loreto"] {
+        for key in ["text_litanies", "text_litany_loreto", "text_litany_joseph"] {
             for language in AppLanguage.allCases {
                 #expect(Extras.has(key, code: language.code), "\(key) [\(language.code)]")
             }

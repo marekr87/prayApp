@@ -7,6 +7,7 @@ the source of each language – no words of our own. Languages without an offici
 import json
 import pathlib
 
+import joseph_parse
 import loreto_parse
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -24,7 +25,7 @@ def check(name, litany):
 
 
 def main():
-    litanies = {"loreto": loreto_parse.build()}
+    litanies = {"loreto": loreto_parse.build(), "joseph": joseph_parse.build()}
     for name, litany in litanies.items():
         check(name, litany)
     out = ROOT / "pray" / "Resources" / "litanies.json"
