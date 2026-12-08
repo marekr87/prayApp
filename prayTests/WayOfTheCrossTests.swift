@@ -4,9 +4,9 @@ import Testing
 
 @MainActor
 struct WayOfTheCrossTests {
-    private let official: Set<String> = ["en", "it", "pl", "de", "fr", "es", "pt"]
+    private let official: Set<String> = ["en", "pl"]
 
-    @Test func holySeeTextsAndEnglishOtherwise() {
+    @Test func publicDomainTextsAndEnglishOtherwise() {
         #expect(Set(WayOfTheCross.all.keys) == official)
         for language in AppLanguage.allCases {
             #expect(WayOfTheCross.texts(for: language)?.language == (official.contains(language.code) ? language : .english), "\(language)")
@@ -19,11 +19,11 @@ struct WayOfTheCrossTests {
             #expect(!entry.source.isEmpty, "\(code)")
             for station in entry.stations {
                 #expect(!station.title.isEmpty, "\(code) \(station.station)")
-                // A reading, the meditation and the prayer with its repeated response
-                #expect(station.text.components(separatedBy: "\n\n").count >= 3, "\(code) \(station.station)")
-                #expect(station.text.count > 800, "\(code) \(station.station)")
+                // The versicle, the meditation, the prayer and the Our Father
+                #expect(station.text.components(separatedBy: "\n\n").count >= 4, "\(code) \(station.station)")
+                #expect(station.text.count > 400, "\(code) \(station.station)")
             }
-            #expect(entry.closing.text.hasSuffix("Amen.") || entry.closing.text.hasSuffix("Amén."), "\(code)")
+            #expect(entry.opening != nil && entry.closing != nil, "\(code)")
         }
     }
 
@@ -31,7 +31,7 @@ struct WayOfTheCrossTests {
         let loc = Localizer()
         let session = Sessions.wayOfTheCross(loc: loc)
         let note = WayOfTheCross.texts(for: loc.language(for: .rosary))?.language == loc.language(for: .rosary) ? 0 : 1
-        #expect(session.steps.count == 15 + note)
+        #expect(session.steps.count == 16 + note)
         #expect(session.steps.map(\.id) == Array(0..<session.steps.count))
         #expect(SessionInfo.titleKey(for: session.id) == WayOfTheCross.titleKey)
     }

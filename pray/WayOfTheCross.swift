@@ -2,9 +2,8 @@ import SwiftUI
 
 // MARK: - The Way of the Cross
 
-/// The Stations of the Cross of the Holy See – the Via Crucis at the Colosseum, Good Friday 2025,
-/// with texts by Pope Francis (see `source` in viacrucis.json and tools/viacrucis). Languages without
-/// a Holy See text show the English one.
+/// The Stations of the Cross from old prayer books in the public domain (see `source` in
+/// viacrucis.json and tools/viacrucis). Languages without such a text show the English one.
 enum WayOfTheCross {
     static let sessionId = "viacrucis"
     static let titleKey = "text_way_of_cross"
@@ -26,8 +25,10 @@ enum WayOfTheCross {
 
     struct Language: Decodable {
         let source: String
+        /// The prayer before the first station
+        let opening: Closing?
         let stations: [Station]
-        let closing: Closing
+        let closing: Closing?
     }
 
     static let all: [String: Language] = {
@@ -57,10 +58,11 @@ extension Sessions {
             if language != wanted {
                 add(loc.string(WayOfTheCross.titleKey), loc.string("ui_angelus_english_note"))
             }
+            if let opening = texts.opening { add(opening.title, opening.text) }
             for station in texts.stations {
                 add("\(station.station)\n\(station.title)", station.text)
             }
-            add(texts.closing.title, texts.closing.text)
+            if let closing = texts.closing { add(closing.title, closing.text) }
         }
         return PrayerSession(id: WayOfTheCross.sessionId, domain: .rosary, titleKey: WayOfTheCross.titleKey,
                              symbol: WayOfTheCross.symbol, tint: WayOfTheCross.tint, mysterySet: nil, steps: steps)

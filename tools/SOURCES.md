@@ -1,15 +1,18 @@
 # Źródła tekstów modlitw
 
-Decyzja autora (8 grudnia 2026): teksty z vatican.va mogą być używane. Regulamin vatican.va
-(Dykasteria ds. Komunikacji) formalnie wymaga pisemnej zgody na publikację poza użytkiem osobistym –
-ryzyko przyjęte świadomie. Litanie zostały usunięte z aplikacji.
+Decyzja autora (8 grudnia 2026): nowe modlitwy tylko ze źródeł otwartych (domena publiczna).
+Rachunek sumienia (Kompendium) i Droga Krzyżowa z Koloseum 2025 (vatican.va) zostały usunięte.
 
-| Tekst | Języki | Źródło |
+| Tekst | Język | Źródło |
 |---|---|---|
-| Droga Krzyżowa (Koloseum, Wielki Piątek 2025, teksty papieża Franciszka) | en, it, pl, de, fr, es, pt | vatican.va; inne języki – angielski z notką |
-| Rachunek sumienia (Kompendium Katechizmu: przykazania, przykazania kościelne, akt żalu) | en, it, fr, de, es, pt | vatican.va; inne języki – angielski z notką |
-| Anioł Pański / Regina Caeli | en, la, de, es, fr, it, pt, sv | Kompendium KKK, vatican.va |
-| Anioł Pański | pl | KEP, „Modlitwy ujednolicone” (2020) – do potwierdzenia |
-| Anioł Pański | nl | Nationale Raad voor Liturgie (rkliturgie.nl) – do potwierdzenia |
-| Anioł Pański | hr | Vatican News (hr) |
-| Modlitwy różańca i tajemnice (prayers.json) | 12 języków | plik dostarczony przez autora aplikacji |
+| Litania Loretańska | la | łaciński tekst Kościoła (XVI w.), Wikiźródła łacińskie – domena publiczna |
+| Litania Loretańska | pl | litania z 1903 r., Wikiźródła – domena publiczna; uwspółcześniona pisownia |
+| Litania Loretańska | en | F. X. Lasance, *Blessed Sacrament Book*, Nowy Jork 1913 – domena publiczna |
+| Litania Loretańska | fr | P. Guéranger, *L'année liturgique*, t. 1, 1858 – domena publiczna |
+| Droga Krzyżowa | pl | „Aniół Stróż chrześcianina katolika”, Grudziądz, przed 1900, Wikiźródła – domena publiczna; uwspółcześniona pisownia |
+| Droga Krzyżowa | en | F. X. Lasance, *With God*, Nowy Jork 1911, Wikisource – domena publiczna |
+
+W litanii wezwania dodane później (np. „Matko Kościoła”, „Pociecho migrantów”) są dopisane jako krótkie
+zwroty – oznaczone „+” w tools/litanies/pd. Inne języki: tekst angielski z notką.
+
+Do sprawdzenia: Anioł Pański (angelus.json) – obecnie z vatican.va, KEP, NRL i Vatican News.

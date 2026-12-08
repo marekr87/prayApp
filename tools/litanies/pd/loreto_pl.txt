@@ -1,0 +1,80 @@
+# Litania do Najświętszej Marii Panny – tekst z 1903 r. (domena publiczna)
+# https://pl.wikisource.org/wiki/Litania_do_Najświętszej_Marii_Panny
+# Uwspółcześniona jest tylko pisownia („Maryo” → „Maryjo”, „patryarchów” → „patriarchów”).
+# Wiersze z „+” to wezwania dodane później przez Stolicę Apostolską i Episkopat Polski (Matko Kościoła,
+# Królowo wniebowzięta, Królowo rodzin, Królowo pokoju, Królowo Polski, a w 2020 r. Matko miłosierdzia,
+# Matko nadziei, Pociecho migrantów) – krótkie zwroty w obecnym brzmieniu.
+@source Litania z 1903 r. (Wikiźródła) – domena publiczna; dodane późniejsze wezwania
+@kyrie
+Kyrie elejson, Chryste elejson, Kyrie elejson.
+Chryste usłysz nas, Chryste wysłuchaj nas.
+@calls zmiłuj się nad nami.
+Ojcze z nieba Boże,
+Synu, Odkupicielu świata Boże,
+Duchu święty Boże,
+Święta Trójco, Jedyny Boże,
+@calls módl się za nami.
+Święta Maryjo,
+Święta Boża Rodzicielko,
+Święta Panno nad Pannami,
+Matko Chrystusowa,
++Matko Kościoła,
++Matko miłosierdzia,
+Matko łaski Bożej,
++Matko nadziei,
+Matko najczystsza,
+Matko najśliczniejsza,
+Matko niepokalana,
+Matko nienaruszona,
+Matko najmilsza,
+Matko przedziwna,
+Matko dobrej rady,
+Matko Stworzyciela,
+Matko Odkupiciela,
+Panno roztropna,
+Panno czcigodna,
+Panno wsławiona,
+Panno można,
+Panno łaskawa,
+Panno wierna,
+Zwierciadło sprawiedliwości,
+Stolico mądrości,
+Przyczyno naszej radości,
+Naczynie duchowne,
+Naczynie poważne,
+Naczynie osobliwszego nabożeństwa,
+Różo duchowna,
+Wieżo Dawidowa,
+Wieżo z kości słoniowej,
+Domie złoty,
+Arko przymierza,
+Bramo niebieska,
+Gwiazdo zaranna,
+Uzdrowienie chorych,
+Ucieczko grzesznych,
++Pociecho migrantów,
+Pocieszycielko strapionych,
+Wspomożenie wiernych,
+Królowo anielska,
+Królowo patriarchów,
+Królowo proroków,
+Królowo apostołów,
+Królowo męczenników,
+Królowo wyznawców,
+Królowo panieńska,
+Królowo wszystkich świętych,
+Królowo bez zmazy pierworodnej poczęta,
++Królowo wniebowzięta,
+Królowo Różańca świętego,
++Królowo rodzin,
++Królowo pokoju,
++Królowo Polski,
+@agnus
+Baranku Boży, który gładzisz grzechy świata, | przepuść nam Panie.
+Baranku Boży, który gładzisz grzechy świata, | wysłuchaj nas Panie.
+Baranku Boży, który gładzisz grzechy świata, | zmiłuj się nad nami.
+@versicle
+Módl się za nami, święta Boża Rodzicielko. | Abyśmy się stali godnymi obietnic Pana Chrystusowych.
+@oremus Módlmy się.
+@collect
+Łaskę Twoją prosimy, Panie! racz wlać w serca nasze, abyśmy którzy za zwiastowaniem anielskim wcielenie Chrystusa Syna Twego poznali, przez mękę Jego i krzyż do chwały zmartwychwstania byli doprowadzeni, przez tegoż Chrystusa Pana naszego, który z Tobą i z Duchem świętym żyje i króluje na wieki wieków. Amen.

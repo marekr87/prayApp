@@ -3,7 +3,7 @@ import SwiftUI
 // MARK: - Seasonal challenges
 
 /// A challenge for a season of the year: Advent and Lent with a prayer every day, May with the
-/// rosary, October with the rosary. Shown on Home while the season lasts;
+/// rosary or the Litany of Loreto, October with the rosary. Shown on Home while the season lasts;
 /// completing one unlocks its achievement. Everything is worked out from the prayer log.
 struct Challenge: Equatable, Identifiable {
     enum Kind: String, CaseIterable {
@@ -34,7 +34,8 @@ struct Challenge: Equatable, Identifiable {
         func counts(_ sessionId: String) -> Bool {
             switch self {
             case .advent, .lent: true
-            case .may, .october: SessionInfo.isRosary(sessionId)
+            case .may: SessionInfo.isRosary(sessionId) || sessionId == Litany.loreto.sessionId
+            case .october: SessionInfo.isRosary(sessionId)
             }
         }
     }
