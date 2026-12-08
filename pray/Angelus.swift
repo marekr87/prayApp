@@ -2,8 +2,10 @@ import SwiftUI
 
 // MARK: - Texts of the Angelus and the Regina Caeli
 
-/// The texts in each language from public-domain sources – old approved prayer books (see `source` in
-/// angelus.json and tools/angelus). Languages without such a text use English, with a short note.
+/// The official texts in each language, from Church sources (see `source` in angelus.json):
+/// the Holy See (Compendium of the Catechism, Common Prayers), the Polish Bishops' Conference,
+/// the Dutch Nationale Raad voor Liturgie and Vatican News (Croatian). Languages without an
+/// official text (Turkish) use English, with a short note.
 enum AngelusTexts {
     struct Angelus: Decodable {
         /// Four versicles with their responses
@@ -24,8 +26,6 @@ enum AngelusTexts {
         let source: String
         let angelus: Angelus
         let regina: Regina
-        /// The language of the Regina Caeli when it is not the language of the Angelus (French: English)
-        var reginaLanguage: String? = nil
     }
 
     static let all: [String: Language] = {
@@ -64,13 +64,10 @@ extension Sessions {
             steps.append(PrayerStep(id: steps.count, titleKey: title, bodyKey: "", literalBody: body))
         }
 
-        guard let (texts, angelusLanguage) = AngelusTexts.texts(for: wanted) else {
+        guard let (texts, language) = AngelusTexts.texts(for: wanted) else {
             return PrayerSession(id: regina ? "regina" : "angelus", domain: .rosary, titleKey: titleKey,
                                  symbol: "bell.fill", tint: angelusTint, mysterySet: nil, steps: [])
         }
-        // The Regina Caeli may come from another language than the Angelus
-        let language = regina ? (texts.reginaLanguage.flatMap { code in AppLanguage.allCases.first { $0.code == code } }
-            ?? angelusLanguage) : angelusLanguage
         // Without an official text in this language the prayer is in English – said once, at the start
         if language != wanted {
             add(loc.string(titleKey), loc.string("ui_angelus_english_note"))

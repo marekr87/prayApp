@@ -4,20 +4,18 @@ import Testing
 
 @MainActor
 struct AngelusTests {
-    /// Public-domain texts for Latin, English, Polish and French; the other languages use English
-    @Test func publicDomainTextsForTheLanguages() {
-        let own: Set<String> = ["la", "en", "pl", "fr"]
-        #expect(Set(AngelusTexts.all.keys) == own)
+    /// Official texts for every app language except Turkish (no official text – English is used)
+    @Test func officialTextsForTheLanguages() {
         for language in AppLanguage.allCases {
-            #expect(AngelusTexts.texts(for: language)?.language == (own.contains(language.code) ? language : .english), "\(language)")
+            let texts = AngelusTexts.texts(for: language)
+            #expect(texts != nil, "\(language)")
+            #expect(texts?.language == (language == .turkish ? .english : language), "\(language)")
         }
         for (code, entry) in AngelusTexts.all {
             #expect(!entry.source.isEmpty, "\(code)")
-            #expect(entry.angelus.versicles.count >= 3 && entry.angelus.versicles.allSatisfy { $0.count == 2 }, "\(code)")
+            #expect(entry.angelus.versicles.count == 4 && entry.angelus.versicles.allSatisfy { $0.count == 2 }, "\(code)")
             #expect(!entry.angelus.collect.isEmpty && !entry.regina.antiphon.isEmpty, "\(code)")
         }
-        // French has no old Regina Caeli – it is said in English
-        #expect(AngelusTexts.all["fr"]?.reginaLanguage == "en")
     }
 
     /// The Angelus: 4 versicles, 3 Hail Marys, the prayer and the Glory Be
@@ -25,11 +23,8 @@ struct AngelusTests {
         let loc = Localizer()
         let session = Sessions.angelus(loc: loc, date: Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 6))!)
         #expect(session.id == "angelus")
-        let texts = AngelusTexts.texts(for: loc.language(for: .rosary))
-        let extra = texts?.language == loc.language(for: .rosary) ? 0 : 1
-        // The versicles, a Hail Mary after the first three, the prayer and the Glory Be
-        let versicles = texts?.texts.angelus.versicles.count ?? 0
-        #expect(session.steps.count == versicles + 3 + 2 + extra)
+        let extra = AngelusTexts.texts(for: loc.language(for: .rosary))?.language == loc.language(for: .rosary) ? 0 : 1
+        #expect(session.steps.count == 9 + extra)
         #expect(session.steps.map(\.id) == Array(0..<session.steps.count))
         #expect(session.steps.allSatisfy { !($0.literalBody ?? "").isEmpty })
     }
