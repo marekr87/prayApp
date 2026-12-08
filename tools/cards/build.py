@@ -5,6 +5,7 @@ the localized "tag" line (book and chapters) in the 12 languages."""
 import json, glob, os, re, sys
 from books import BOOKS
 from pope_names import title, ordinal
+from art import add_pictures
 # Colours of the pope cards, from the first centuries to today
 POPE_COLORS = ["#8C3E3E", "#7A4E3E", "#6E5A3E", "#5A5A6E", "#4E5E7A", "#3E5E8C", "#5A4E7A", "#B08A3E"]
 root = os.path.dirname(os.path.abspath(__file__))
@@ -35,6 +36,7 @@ for category in sys.argv[1:] or ["bible_people", "bible_events", "popes"]:
             c["tag"] = [", ".join(f"{BOOKS[b][i]} {ch}".strip() for b, ch in refs) for i in range(12)]
         if "tag" in c:
             assert len(c["tag"]) == 12, (c["id"], "tag")
+    add_pictures(cards, category)
     out = os.path.join(root, "..", "..", "pray", "Resources", category + ".json")
     json.dump(cards, open(out, "w"), ensure_ascii=False, separators=(",", ":"))
     print(category, len(cards), "cards →", os.path.normpath(out))

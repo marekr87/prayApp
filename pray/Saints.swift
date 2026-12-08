@@ -19,6 +19,8 @@ struct Saint: Decodable, Identifiable, Hashable {
     let bio: [String]
     /// An achievement that unlocks this card instead of a day of prayer (e.g. the Pompeian novena)
     let achievement: String?
+    /// The stained-glass picture (tools/cards/art.py)
+    let art: CardPicture?
 
     static let languageOrder: [AppLanguage] = [.polish, .english, .latin, .german, .french, .italian,
                                                .spanish, .portuguese, .dutch, .swedish, .croatian, .turkish]

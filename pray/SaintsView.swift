@@ -2,8 +2,8 @@ import SwiftUI
 
 // MARK: - The picture of a card
 
-/// A card drawn like a stained-glass window: the card's color, rays of light, a golden halo
-/// and an emblem in the middle (keys of Peter, lily of Joseph, the ark of Noah…)
+/// The picture of a card: a stained-glass window with a scene and motifs from the card's story
+/// (see StainedGlassWindow)
 struct CardArt: View {
     let card: Card?
     var locked = false
@@ -49,35 +49,7 @@ struct CardArt: View {
     }
 
     var body: some View {
-        let tint = locked ? Color.gray : (card?.tint ?? .purple)
-        GeometryReader { proxy in
-            let side = min(proxy.size.width, proxy.size.height)
-            ZStack {
-                LinearGradient(colors: [tint.mix(with: .white, by: 0.25), tint.mix(with: .black, by: 0.45)],
-                               startPoint: .top, endPoint: .bottom)
-                // Rays of light from behind the halo, like a stained-glass window
-                ForEach(0..<12, id: \.self) { ray in
-                    Rectangle()
-                        .fill(Color.white.opacity(ray.isMultiple(of: 2) ? 0.10 : 0.05))
-                        .frame(width: side * 0.06, height: side * 1.4)
-                        .rotationEffect(.degrees(Double(ray) * 15))
-                }
-                // The halo
-                Circle()
-                    .fill(RadialGradient(colors: [Color(red: 1, green: 0.88, blue: 0.5).opacity(locked ? 0.15 : 0.55), .clear],
-                                         center: .center, startRadius: 0, endRadius: side * 0.42))
-                Circle()
-                    .strokeBorder(Color(red: 1, green: 0.85, blue: 0.45).opacity(locked ? 0.25 : 0.9), lineWidth: max(side * 0.025, 1.5))
-                    .frame(width: side * 0.62, height: side * 0.62)
-                Image(systemName: locked ? "questionmark" : Self.symbol(card?.symbol ?? ""))
-                    .font(.system(size: side * 0.28, weight: .semibold))
-                    .foregroundStyle(.white.opacity(locked ? 0.6 : 1))
-                    .shadow(color: .black.opacity(0.25), radius: side * 0.03)
-            }
-            .frame(width: proxy.size.width, height: proxy.size.height)
-            .clipped()
-        }
-        .accessibilityHidden(true)
+        StainedGlassWindow(card: card, locked: locked)
     }
 }
 
@@ -303,7 +275,7 @@ struct CardDetailView: View {
             }
         }
         .task(id: language) {
-            let share = ShareCard(symbol: CardArt.symbol(card.symbol), tint: card.tint, title: card.name(in: language),
+            let share = ShareCard(symbol: card.picture.main, tint: card.tint, title: card.name(in: language),
                                   subtitle: subtitle(language) ?? "", caption: "Pray")
             let renderer = ImageRenderer(content: share)
             renderer.scale = 3
@@ -317,35 +289,6 @@ struct CardDetailView: View {
         case .saints: card.years
         case .biblePeople, .bibleEvents, .popes: card.line(in: language)
         }
-    }
-}
-
-// MARK: - A new card
-
-struct CardToast: View {
-    @Environment(Localizer.self) private var loc
-    let card: Card
-
-    var body: some View {
-        HStack(spacing: 12) {
-            CardArt(card: card)
-                .frame(width: 40, height: 50)
-                .clipShape(.rect(cornerRadius: 8))
-            VStack(alignment: .leading, spacing: 2) {
-                Text("\(loc.string("ui_card_new")) · \(loc.string(card.category.titleKey))")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(Color.primary.opacity(0.75))
-                Text(card.name(in: loc.language))
-                    .font(.system(.headline))
-                    .lineLimit(2)
-            }
-            Spacer(minLength: 0)
-        }
-        .foregroundStyle(.primary)
-        .padding(12)
-        .glassEffect(.regular.tint(card.tint.opacity(0.4)).interactive(), in: .capsule)
-        .padding(.horizontal, 16)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 

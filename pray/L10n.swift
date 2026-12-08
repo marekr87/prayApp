@@ -4411,6 +4411,20 @@ enum Extras {
             "hr": "Pontifikat",
             "tr": "Papalık"
         ]
+        t["ui_card_open"] = [
+            "pl": "Zobacz kartę",
+            "en": "See the card",
+            "la": "Chartam vide",
+            "de": "Karte ansehen",
+            "fr": "Voir la carte",
+            "it": "Vedi la carta",
+            "es": "Ver la carta",
+            "pt": "Ver a carta",
+            "nl": "Bekijk de kaart",
+            "sv": "Visa kortet",
+            "hr": "Pogledaj kartu",
+            "tr": "Kartı gör"
+        ]
         return t
     }()
 }

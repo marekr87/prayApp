@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UIKit
 @testable import pray
 
 @MainActor
@@ -97,9 +98,19 @@ struct SaintsTests {
         }
     }
 
+    /// Every stained-glass window: real SF Symbols and a known scene
+    @Test func pictures() {
+        let scenes: Set = ["sea", "fire", "night", "desert", "mountain", "garden", "city", "sky"]
+        for card in CardCollection.all {
+            #expect(UIImage(systemName: card.picture.main) != nil, "\(card.id): \(card.picture.main)")
+            #expect(UIImage(systemName: card.picture.second) != nil, "\(card.id): \(card.picture.second)")
+            #expect(scenes.contains(card.picture.scene), "\(card.id): \(card.picture.scene)")
+        }
+    }
+
     @Test func collectionTextsExistInEveryLanguage() {
         for key in ["ui_collection", "ui_collection_hint", "ui_saints", "ui_bible_people", "ui_bible_events", "ui_popes",
-                    "ui_card_new", "ui_pontificate", "ui_saint_locked", "ui_saint_feast", "ui_saint_patron",
+                    "ui_card_new", "ui_card_open", "ui_pontificate", "ui_saint_locked", "ui_saint_feast", "ui_saint_patron",
                     "ui_saint_collected", "guide_saints_t", "guide_saints_b"] {
             for language in AppLanguage.allCases {
                 #expect(Extras.has(key, code: language.code), "\(key) [\(language.code)]")

@@ -42,6 +42,14 @@ enum CardCategory: String, CaseIterable, Identifiable, Hashable {
 
 // MARK: - One card
 
+/// The stained-glass window of a card: the scene behind (sea, mountain, night…) and two SF Symbols –
+/// the main emblem and a second motif from the card's story (picked by tools/cards/art.py)
+struct CardPicture: Decodable, Hashable {
+    let main: String
+    let second: String
+    let scene: String
+}
+
 /// A card of the Bible people, Bible events or popes (bible_people.json, bible_events.json, popes.json –
 /// built by tools/cards/build.py and shared with Android)
 private struct CollectionCardData: Decodable {
@@ -52,6 +60,7 @@ private struct CollectionCardData: Decodable {
     let name: [String]
     let tag: [String]?
     let bio: [String]
+    let art: CardPicture?
 }
 
 /// One card of any album. Texts are in the 12 app languages, in the order of `Saint.languageOrder`.
@@ -70,6 +79,7 @@ struct Card: Identifiable, Hashable {
     let feast: String?
     /// A card that comes with an achievement rather than at random
     let achievement: String?
+    let picture: CardPicture
 
     /// Unique across all the albums
     var id: String { "\(category.rawValue):\(cardId)" }
@@ -108,6 +118,7 @@ struct Card: Identifiable, Hashable {
         bios = saint.bio
         feast = saint.feast
         achievement = saint.achievement
+        picture = saint.art ?? CardPicture(main: CardArt.symbol(saint.symbol), second: "sparkles", scene: "sky")
     }
 
     fileprivate init(_ data: CollectionCardData, category: CardCategory) {
@@ -121,6 +132,7 @@ struct Card: Identifiable, Hashable {
         bios = data.bio
         feast = nil
         achievement = nil
+        picture = data.art ?? CardPicture(main: CardArt.symbol(data.symbol), second: "sparkles", scene: "sky")
     }
 }
 

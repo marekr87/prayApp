@@ -189,20 +189,11 @@ struct RootView: View {
                     }
             }
         }
-        // A new card of the collection, after the achievements
-        .overlay(alignment: .top) {
-            if app.newlyUnlocked.isEmpty, let id = app.newCards.first, let card = CardCollection.byId[id] {
-                CardToast(card: card)
-                    .id(id)
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                    .onTapGesture {
-                        withAnimation(.smooth) { app.dismissFirstCard() }
-                        path.append(.card(id))
-                    }
-                    .task(id: id) {
-                        try? await Task.sleep(for: .seconds(4))
-                        withAnimation(.smooth) { app.dismissFirstCard() }
-                    }
+        // New cards of the collection are revealed one by one, after the achievements
+        .overlay {
+            if app.newlyUnlocked.isEmpty, !app.newCards.isEmpty {
+                CardRevealView { id in path.append(.card(id)) }
+                    .transition(.opacity)
             }
         }
         .animation(.spring(duration: 0.5), value: app.newCards)
