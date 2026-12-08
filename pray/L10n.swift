@@ -2531,6 +2531,8 @@ enum Extras {
             "hr": "Pogledaj kako si se molio ove godine",
             "tr": "Bu yıl nasıl dua ettiğine bak"
         ]
+        t["ui_month"] = ["pl": "Miesiąc", "en": "Month", "la": "Mensis", "de": "Monat", "fr": "Mois", "it": "Mese", "es": "Mes", "pt": "Mês", "nl": "Maand", "sv": "Månad", "hr": "Mjesec", "tr": "Ay"]
+        t["ui_month_summary_home_hint"] = ["pl": "Podsumowanie modlitwy z minionego miesiąca – do udostępnienia", "en": "Your prayer in the month just ended – to share", "la": "Oratio mensis praeteriti – ad communicandum", "de": "Dein Gebet im vergangenen Monat – zum Teilen", "fr": "Ta prière du mois écoulé – à partager", "it": "La tua preghiera nel mese appena trascorso – da condividere", "es": "Tu oración del mes pasado – para compartir", "pt": "A tua oração no mês que passou – para partilhar", "nl": "Je gebed in de afgelopen maand – om te delen", "sv": "Din bön under månaden som gått – att dela", "hr": "Tvoja molitva u proteklom mjesecu – za dijeljenje", "tr": "Geçen ayki duaların – paylaşmak için"]
         t["ui_year"] = [
             "pl": "Rok",
             "en": "Year",

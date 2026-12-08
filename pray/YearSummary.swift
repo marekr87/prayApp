@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - The numbers of one year
 
-/// What a year of prayer looked like – worked out from the history and the intentions.
+/// What a year – or one month – of prayer looked like, worked out from the history and the intentions.
 struct YearSummary: Equatable {
     enum TimeOfDay: String, CaseIterable {
         case morning, afternoon, evening, night
@@ -30,6 +30,8 @@ struct YearSummary: Equatable {
     }
 
     let year: Int
+    /// 1…12 for the summary of one month, nil for the whole year
+    var month: Int? = nil
     var prayers = 0
     /// Whole rosaries, also with additions
     var rosaries = 0
@@ -48,10 +50,14 @@ struct YearSummary: Equatable {
 
     var isEmpty: Bool { prayers == 0 }
 
-    static func make(year: Int, log: [PrayerLogEntry], intentions: [PrayerIntention],
+    static func make(year: Int, month: Int? = nil, log: [PrayerLogEntry], intentions: [PrayerIntention],
                      calendar: Calendar = .current) -> YearSummary {
-        var summary = YearSummary(year: year)
-        let entries = log.filter { calendar.component(.year, from: $0.date) == year }
+        var summary = YearSummary(year: year, month: month)
+        func inPeriod(_ date: Date) -> Bool {
+            let parts = calendar.dateComponents([.year, .month], from: date)
+            return parts.year == year && (month == nil || parts.month == month)
+        }
+        let entries = log.filter { inPeriod($0.date) }
         summary.prayers = entries.count
 
         var sets: [MysterySet: Int] = [:]
@@ -73,14 +79,15 @@ struct YearSummary: Equatable {
         // Ties go to the earlier one, so the result does not change between runs
         summary.topMysteries = sets.max { ($0.value, $1.key.order) < ($1.value, $0.key.order) }?.key
         summary.timeOfDay = times.max { ($0.value, $1.key.order) < ($1.value, $0.key.order) }?.key
-        summary.busiestMonth = months.max { ($0.value, $1.key) < ($1.value, $0.key) }?.key
+        // Within one month there is no busiest month to show
+        if month == nil { summary.busiestMonth = months.max { ($0.value, $1.key) < ($1.value, $0.key) }?.key }
 
         let days = Set(entries.filter { $0.countsAsPrayerDay(calendar: calendar) }.map { calendar.startOfDay(for: $0.date) })
         summary.prayerDays = days.count
         summary.longestStreak = longestRun(days, calendar: calendar)
 
         summary.answeredIntentions = intentions.filter { intention in
-            intention.answered.map { calendar.component(.year, from: $0) == year } ?? false
+            intention.answered.map(inPeriod) ?? false
         }.count
         return summary
     }
@@ -113,6 +120,18 @@ struct YearSummary: Equatable {
         return month == 12 || (month == 1 && calendar.component(.day, from: date) <= 15)
     }
 
+    /// In the first week of a month the home screen invites to look back at the month before
+    static func isMonthSeason(_ date: Date = .now, calendar: Calendar = .current) -> Bool {
+        calendar.component(.day, from: date) <= 7 && !isSeason(date, calendar: calendar)
+    }
+
+    /// The month before (year and month)
+    static func previousMonth(_ date: Date = .now, calendar: Calendar = .current) -> (year: Int, month: Int) {
+        let before = calendar.date(byAdding: .month, value: -1, to: date) ?? date
+        let parts = calendar.dateComponents([.year, .month], from: before)
+        return (parts.year ?? 2026, parts.month ?? 1)
+    }
+
     /// The year shown in that season: the ending one in December, the past one in January
     static func seasonYear(_ date: Date = .now, calendar: Calendar = .current) -> Int {
         let year = calendar.component(.year, from: date)
@@ -134,15 +153,34 @@ struct YearSummaryView: View {
     @Environment(Localizer.self) private var loc
     @Environment(AppState.self) private var app
     @State private var year: Int
+    /// nil – the whole year
+    @State private var month: Int?
     @State private var shareImage: Image?
 
     private let tint = Color(red: 0.55, green: 0.42, blue: 0.92)
 
-    init(year: Int = YearSummary.seasonYear()) {
+    init(year: Int = YearSummary.seasonYear(), month: Int? = nil) {
         _year = State(initialValue: year)
+        _month = State(initialValue: month)
     }
 
-    private var summary: YearSummary { YearSummary.make(year: year, log: app.log, intentions: app.intentions) }
+    private var summary: YearSummary {
+        YearSummary.make(year: year, month: month, log: app.log, intentions: app.intentions)
+    }
+
+    /// "Summary of the year 2026" or "November 2026"
+    private var periodTitle: String {
+        month.map { "\(monthName($0)) \(year)" } ?? "\(loc.string("ui_year_summary_title")) \(year)"
+    }
+
+    /// The year as a whole, or one of its months
+    private var periodPicker: some View {
+        Picker(loc.string("ui_month"), selection: $month) {
+            Text(loc.string("ui_year")).tag(Int?.none)
+            ForEach(1...12, id: \.self) { Text(monthName($0)).tag(Int?.some($0)) }
+        }
+        .pickerStyle(.menu)
+    }
 
     private var years: [Int] {
         var all = YearSummary.years(in: app.log)
@@ -158,7 +196,7 @@ struct YearSummaryView: View {
             ScrollView {
                 VStack(spacing: 16) {
                     VStack(spacing: 4) {
-                        Text(loc.string("ui_year_summary_title"))
+                        Text(month.map(monthName) ?? loc.string("ui_year_summary_title"))
                             .font(.system(.title2, weight: .bold))
                         if years.count > 1 {
                             Picker(loc.string("ui_year"), selection: $year) {
@@ -170,6 +208,7 @@ struct YearSummaryView: View {
                                 .font(.headline)
                                 .foregroundStyle(.secondary)
                         }
+                        periodPicker
                     }
                     .padding(.top, 8)
 
@@ -200,7 +239,7 @@ struct YearSummaryView: View {
                 }
             }
         }
-        .task(id: "\(year).\(loc.language.rawValue).\(app.log.count)") { renderShareImage(summary) }
+        .task(id: "\(year).\(month ?? 0).\(loc.language.rawValue).\(app.log.count)") { renderShareImage(summary) }
     }
 
     private func tiles(_ summary: YearSummary) -> some View {
@@ -297,7 +336,7 @@ struct YearSummaryView: View {
 
     private func shareText(_ summary: YearSummary) -> String {
         // "Label: number" – no plural forms to get wrong in any language
-        "\(loc.string("ui_year_summary_title")) \(year) – \(loc.string("ui_year_prayers")): \(summary.prayers), "
+        "\(periodTitle) – \(loc.string("ui_year_prayers")): \(summary.prayers), "
             + "\(loc.string("ui_prayer_days")): \(summary.prayerDays)"
     }
 
@@ -306,7 +345,7 @@ struct YearSummaryView: View {
         var parts = ["\(summary.prayers) · \(loc.string("ui_year_prayers"))"]
         if summary.rosaries > 0 { parts.append("\(summary.rosaries) · \(loc.string("ui_year_rosaries"))") }
         parts.append("\(summary.prayerDays) · \(loc.string("ui_prayer_days"))")
-        let card = ShareCard(symbol: "sparkles", tint: tint, title: "\(loc.string("ui_year_summary_title")) \(year)",
+        let card = ShareCard(symbol: "sparkles", tint: tint, title: periodTitle,
                              subtitle: parts.joined(separator: "\n"), caption: "Pray")
         let renderer = ImageRenderer(content: card)
         renderer.scale = 3

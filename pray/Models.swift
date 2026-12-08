@@ -89,6 +89,8 @@ enum Route: Hashable {
     case achievements
     case intentions
     case yearSummary
+    /// The summary of the month before
+    case monthSummary
     case liturgy
     /// The Angelus, or the Regina Caeli in the Easter season
     case angelus

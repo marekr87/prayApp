@@ -30,6 +30,26 @@ struct YearSummaryTests {
     }
 
     /// The longest run of days, with two prayers on one day counted once
+    @Test func oneMonth() {
+        let log = [entry("rosary.joyfull", date(2026, 3, 1)), entry("chaplet", date(2026, 3, 2)),
+                   entry("chaplet", date(2026, 4, 1)), entry("rosary.joyfull", date(2025, 3, 5))]
+        let march = YearSummary.make(year: 2026, month: 3, log: log, intentions: [], calendar: calendar)
+        #expect(march.prayers == 2 && march.prayerDays == 2 && march.longestStreak == 2)
+        #expect(march.busiestMonth == nil)
+        #expect(YearSummary.make(year: 2026, month: 5, log: log, intentions: [], calendar: calendar).isEmpty)
+    }
+
+    @Test func monthBefore() {
+        #expect(YearSummary.previousMonth(date(2027, 1, 3), calendar: calendar) == (2026, 12))
+        #expect(YearSummary.isMonthSeason(date(2026, 11, 3), calendar: calendar))
+        #expect(!YearSummary.isMonthSeason(date(2026, 11, 8), calendar: calendar))
+        // In December and early January the year summary is shown instead
+        #expect(!YearSummary.isMonthSeason(date(2027, 1, 3), calendar: calendar))
+        for language in AppLanguage.allCases {
+            #expect(Extras.has("ui_month_summary_home_hint", code: language.code) && Extras.has("ui_month", code: language.code))
+        }
+    }
+
     @Test func longestStreak() {
         let log = [date(2026, 1, 1), date(2026, 1, 2), date(2026, 1, 2, 8), date(2026, 1, 5),
                    date(2026, 1, 6), date(2026, 1, 7)].map { entry("chaplet", $0) }

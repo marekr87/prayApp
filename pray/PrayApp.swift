@@ -294,6 +294,10 @@ struct RootView: View {
         case .yearSummary:
             YearSummaryView()
 
+        case .monthSummary:
+            let previous = YearSummary.previousMonth()
+            YearSummaryView(year: previous.year, month: previous.month)
+
         case .liturgy:
             LiturgyView()
 

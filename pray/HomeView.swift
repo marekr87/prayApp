@@ -44,6 +44,8 @@ struct HomeView: View {
                             liturgyRow
                             if YearSummary.isSeason(), !app.log.isEmpty {
                                 yearSummaryRow
+                            } else if YearSummary.isMonthSeason(), !app.log.isEmpty {
+                                monthSummaryRow
                             }
                             intentionsRow
                             collectionRow
@@ -225,7 +227,23 @@ struct HomeView: View {
 
     /// From December to mid-January: an invitation to look back at the year
     private var yearSummaryRow: some View {
-        NavigationLink(value: Route.yearSummary) {
+        summaryRow(route: .yearSummary,
+                   title: "\(loc.string("ui_year_summary_title")) \(String(YearSummary.seasonYear()))",
+                   hint: loc.string("ui_year_summary_home_hint"))
+    }
+
+    /// In the first week of a month: the month before
+    private var monthSummaryRow: some View {
+        let previous = YearSummary.previousMonth()
+        let date = Calendar.current.date(from: DateComponents(year: previous.year, month: previous.month, day: 1)) ?? .now
+        let name = loc.language == .latin ? "\(previous.month)"
+            : date.formatted(.dateTime.month(.wide).locale(Locale(identifier: loc.language.code))).capitalizedFirst
+        return summaryRow(route: .monthSummary, title: "\(name) \(String(previous.year))",
+                          hint: loc.string("ui_month_summary_home_hint"))
+    }
+
+    private func summaryRow(route: Route, title: String, hint: String) -> some View {
+        NavigationLink(value: route) {
             HStack(spacing: 14) {
                 Image(systemName: "sparkles")
                     .font(.title2)
@@ -233,9 +251,9 @@ struct HomeView: View {
                     .glassEffect(.regular.tint(Color(red: 0.55, green: 0.42, blue: 0.92).opacity(0.55)), in: .circle)
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("\(loc.string("ui_year_summary_title")) \(String(YearSummary.seasonYear()))")
+                    Text(title)
                         .font(.system(.headline))
-                    Text(loc.string("ui_year_summary_home_hint"))
+                    Text(hint)
                         .font(.footnote)
                         .foregroundStyle(Color.primary.opacity(0.75))
                         .lineLimit(2)
