@@ -111,11 +111,21 @@
 			);
 			target = EAA6BC8C30C875C9009D570D /* PrayWatchWidgetExtension */;
 		};
+		EABFBE4230C876B300769735 /* Exceptions for "pray" folder in "pray" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A10000000000000000000006 /* pray */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A10000000000000000000002 /* pray */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				EABFBE4230C876B300769735 /* Exceptions for "pray" folder in "pray" target */,
+			);
 			path = pray;
 			sourceTree = "<group>";
 		};
@@ -673,6 +683,7 @@
 				ENABLE_DEBUG_DYLIB = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = pray/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Pray;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
@@ -704,6 +715,7 @@
 				ENABLE_DEBUG_DYLIB = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = pray/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Pray;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;

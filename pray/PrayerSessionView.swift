@@ -56,17 +56,48 @@ struct PrayerSessionView: View {
             return
         }
         readingAloud.toggle()
-        if readingAloud { readCurrentStep() } else { PrayerReader.shared.stop() }
+        if readingAloud { readCurrentStep() } else { stopReading() }
+    }
+
+    private func stopReading() {
+        readingAloud = false
+        PrayerReader.shared.stop()
+        PrayerReader.shared.clearNowPlaying()
+    }
+
+    /// The buttons of the Lock Screen and headphones: pause, go on, the next or the previous step
+    private func handle(_ command: PrayerReader.Command) {
+        switch command {
+        case .pause:
+            if readingAloud {
+                readingAloud = false
+                PrayerReader.shared.stop()
+            } else {
+                readingAloud = true
+                readCurrentStep()
+            }
+        case .resume:
+            if !readingAloud {
+                readingAloud = true
+                readCurrentStep()
+            }
+        case .next:
+            if !isLast { withAnimation(.smooth) { index += 1 } }
+        case .previous:
+            if !isFirst { withAnimation(.smooth) { index -= 1 } }
+        }
     }
 
     private func readCurrentStep() {
         let readStep = index
+        PrayerReader.shared.showNowPlaying(prayer: loc.title(session.titleKey), step: content(step.titleKey),
+                                          index: index, count: session.steps.count) { handle($0) }
         PrayerReader.shared.read(spokenText, in: language) {
             // Moves on only from the step that was read – not when the user has already moved on
             guard readingAloud, index == readStep else { return }
             if isLast {
                 // The prayer is finished by the user, as always
-                readingAloud = false
+                stopReading()
             } else {
                 withAnimation(.smooth) { index += 1 }
             }
@@ -219,11 +250,8 @@ struct PrayerSessionView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { syncWithSavedProgress() }
-            // Reading aloud is for the open prayer only
-            if phase == .background, readingAloud {
-                readingAloud = false
-                PrayerReader.shared.stop()
-            }
+            // Reading aloud goes on with the screen locked – the Lock Screen shows the prayer
+            // with its buttons (background audio)
             // The reminder about an unfinished prayer matters only once the prayer is left,
             // so it is scheduled then – not on every step while moving between cards
             if phase == .background { Reminders.refreshUnfinished(loc) }
@@ -268,8 +296,7 @@ struct PrayerSessionView: View {
             }
         }
         .onDisappear {
-            readingAloud = false
-            PrayerReader.shared.stop()
+            stopReading()
             UIApplication.shared.isIdleTimerDisabled = false
             PrayerLiveActivity.prayerClosed(sessionId: session.id)
             Reminders.refreshUnfinished(loc)
