@@ -320,6 +320,9 @@ final class AppState {
         prayerDaySet = PrayerLog.prayerDays(log)
         latestRun = PrayerLog.latestRun(prayerDaySet)
         cardUnlocks = CardCollection.unlocks(log: log, achievements: achievements)
+        // For the notification about the saint of the day
+        defaults.set((CardCollection.byCategory[.saints] ?? []).map(\.id).filter { cardUnlocks[$0] != nil },
+                     forKey: ReminderKeys.collectedSaints)
         refreshRoseSummaries()
     }
 

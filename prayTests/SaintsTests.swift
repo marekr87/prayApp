@@ -108,6 +108,38 @@ struct SaintsTests {
         }
     }
 
+    @Test func saintsRememberedOnTheirMemorial() {
+        // 6 December: St Nicholas
+        let nicholas = Reminders.saintsRemembered(on: prayTests.date(day: 6, month: 12), calendar: testCalendar)
+        #expect(nicholas.contains { $0.cardId == "nicholas" })
+        for card in nicholas {
+            #expect(card.category == .saints)
+            #expect(card.month == 12 && card.day == 6)
+        }
+        // Every saint is remembered on exactly one day of the year
+        var days = 0
+        for offset in 0..<365 {
+            let day = testCalendar.date(byAdding: .day, value: offset, to: prayTests.date(day: 1, month: 1, year: 2027))!
+            days += Reminders.saintsRemembered(on: day, calendar: testCalendar).count
+        }
+        #expect(days == CardCollection.byCategory[.saints]?.count)
+    }
+
+    @Test func linksToTheCollectionAndToACard() throws {
+        let card = try #require(CardCollection.byCategory[.popes]?.first)
+        #expect(DeepLink.routes(for: DeepLink.card(card.id)) == [.collection, .cards(.popes), .card(card.id)])
+        #expect(DeepLink.routes(for: DeepLink.collection) == [.collection])
+        #expect(DeepLink.routes(for: DeepLink.card("nobody")) == [.collection])
+    }
+
+    @Test func saintReminderTextsExistInEveryLanguage() {
+        for key in ["ui_saint_reminder", "ui_saint_reminder_hint", "notif_saint_title", "notif_saint_missing"] {
+            for language in AppLanguage.allCases {
+                #expect(Extras.has(key, code: language.code), "\(key) [\(language.code)]")
+            }
+        }
+    }
+
     @Test func collectionTextsExistInEveryLanguage() {
         for key in ["ui_collection", "ui_collection_hint", "ui_saints", "ui_bible_people", "ui_bible_events", "ui_popes",
                     "ui_card_new", "ui_card_open", "ui_pontificate", "ui_saint_locked", "ui_saint_feast", "ui_saint_patron",

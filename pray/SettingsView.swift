@@ -29,6 +29,8 @@ struct SettingsView: View {
     @AppStorage(ReminderKeys.unfinishedOn) private var unfinishedOn = false
     @AppStorage(ReminderKeys.angelusOn) private var angelusOn = false
     @AppStorage(ReminderKeys.angelusTime) private var angelusTime = ReminderKeys.defaultAngelusTime
+    @AppStorage(ReminderKeys.saintOn) private var saintOn = false
+    @AppStorage(ReminderKeys.saintTime) private var saintTime = ReminderKeys.defaultSaintTime
     @AppStorage(ReminderKeys.unfinishedTime) private var unfinishedTime = ReminderKeys.defaultUnfinishedTime
 
     @State private var permissionDenied = false
@@ -103,11 +105,17 @@ struct SettingsView: View {
                         DatePicker(loc.string("ui_time"), selection: timeBinding($angelusTime),
                                    displayedComponents: .hourAndMinute)
                     }
+
+                    Toggle(loc.string("ui_saint_reminder"), isOn: $saintOn)
+                    if saintOn {
+                        DatePicker(loc.string("ui_time"), selection: timeBinding($saintTime),
+                                   displayedComponents: .hourAndMinute)
+                    }
                 } header: {
                     Text(loc.string("ui_notifications"))
                 } footer: {
                     Text(permissionDenied ? loc.string("ui_notifications_denied")
-                         : "\(loc.string("ui_unfinished_hint"))\n\(loc.string("ui_angelus_hint"))")
+                         : "\(loc.string("ui_unfinished_hint"))\n\(loc.string("ui_angelus_hint"))\n\(loc.string("ui_saint_reminder_hint"))")
                 }
 
                 Section(loc.title("text_theme")) {
@@ -235,6 +243,10 @@ struct SettingsView: View {
                 updateReminders(enabling: isOn) { angelusOn = false }
             }
             .onChange(of: angelusTime) { Reminders.scheduleAngelus(loc) }
+            .onChange(of: saintOn) { _, isOn in
+                updateReminders(enabling: isOn) { saintOn = false }
+            }
+            .onChange(of: saintTime) { Reminders.scheduleSaints(loc) }
             .onChange(of: dailyTime) { Reminders.rescheduleAll(loc) }
             .onChange(of: unfinishedTime) { Reminders.rescheduleAll(loc) }
             // The icon may have changed while the app was away (e.g. leaving during the iOS alert)
@@ -429,6 +441,7 @@ enum FactorySettings {
         PrayerLiveActivity.enabledKey, PrayerLiveActivity.showsTextKey,
         ReminderKeys.dailyOn, ReminderKeys.dailyTime, ReminderKeys.unfinishedOn, ReminderKeys.unfinishedTime,
         ReminderKeys.roseOn, ReminderKeys.roseTime, ReminderKeys.angelusOn, ReminderKeys.angelusTime,
+        ReminderKeys.saintOn, ReminderKeys.saintTime,
         SyncKeys.enabled,
         RosaryAdditions.modeKey,
         RosaryAdditions.formKey,

@@ -107,6 +107,8 @@ enum DeepLink {
     static let pompeian = URL(string: "\(scheme)://pompeian")!
     static let history = URL(string: "\(scheme)://history")!
     static let angelus = URL(string: "\(scheme)://angelus")!
+    static let collection = URL(string: "\(scheme)://collection")!
+    static func card(_ id: String) -> URL { URL(string: "\(scheme)://card/\(id)")! }
 
     /// The screens to show for a link; nil when the link is not ours
     static func routes(for url: URL) -> [Route]? {
@@ -119,6 +121,12 @@ enum DeepLink {
         case "pompeian": return [.pompeian]
         case "history": return [.history]
         case "angelus": return [.angelus]
+        case "collection": return [.collection]
+        case "card":
+            let id = url.lastPathComponent
+            guard let card = CardCollection.byId[id] else { return [.collection] }
+            // Back from the card leads to its album
+            return [.collection, .cards(card.category), .card(id)]
         default: return []
         }
     }

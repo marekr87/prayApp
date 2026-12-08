@@ -18,6 +18,12 @@ enum ReminderKeys {
     static let angelusOn = "notifyAngelus"
     static let angelusTime = "notifyAngelusTime"          // seconds since midnight
     static let defaultAngelusTime: Double = 12 * 3600     // noon
+
+    static let saintOn = "notifySaint"
+    static let saintTime = "notifySaintTime"              // seconds since midnight
+    static let defaultSaintTime: Double = 8 * 3600        // 8:00
+    /// The saints already in the collection (written by the app state, read when scheduling)
+    static let collectedSaints = "collectedSaints"
 }
 
 @MainActor
@@ -29,6 +35,7 @@ enum Reminders {
     /// Identifiers of the rose notifications currently scheduled
     private static let scheduledRoseIdsKey = "scheduledRoseNotifications"
     private static let angelusId = "angelus"
+    private static let saintId = "saint"
     /// The Angelus reminders are planned day by day, because the name changes in the Easter season
     nonisolated static let angelusDaysAhead = 21
 
@@ -59,6 +66,41 @@ enum Reminders {
         refreshUnfinished(loc)
         scheduleRose(loc)
         scheduleAngelus(loc)
+        scheduleSaints(loc)
+    }
+
+    /// The saints of the collection on their memorials: who is remembered today and – while the card
+    /// is still missing – that a prayer today brings it. Planned for the next weeks like the Angelus.
+    static func scheduleSaints(_ loc: Localizer, now: Date = .now, calendar: Calendar = .current) {
+        guard !AppDefaults.isUITesting else { return }
+        center.removePendingNotificationRequests(withIdentifiers: (0..<angelusDaysAhead).map { "\(saintId).\($0)" })
+        guard defaults.bool(forKey: ReminderKeys.saintOn) else { return }
+        let collected = Set(defaults.stringArray(forKey: ReminderKeys.collectedSaints) ?? [])
+        let (hour, minute) = time(ReminderKeys.saintTime, default: ReminderKeys.defaultSaintTime)
+        for (offset, fireDate) in angelusDates(hour: hour, minute: minute, now: now, calendar: calendar).enumerated() {
+            let saints = saintsRemembered(on: fireDate, calendar: calendar)
+            guard !saints.isEmpty else { continue }
+            let missing = saints.filter { !collected.contains($0.id) }
+            let content = UNMutableNotificationContent()
+            content.title = loc.string("notif_saint_title")
+            let names = saints.map { $0.name(in: loc.language) }.joined(separator: " · ")
+            content.body = missing.isEmpty ? names : "\(names)\n\(loc.string("notif_saint_missing"))"
+            content.userInfo = ["url": (missing.isEmpty && saints.count == 1 ? DeepLink.card(saints[0].id) : DeepLink.collection).absoluteString]
+            content.sound = .default
+            let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+            center.add(UNNotificationRequest(identifier: "\(saintId).\(offset)", content: content, trigger: trigger),
+                       withCompletionHandler: nil)
+        }
+    }
+
+    /// The saints of the collection whose memorial falls on that day (29 February counts as 1 March,
+    /// as in the collection)
+    nonisolated static func saintsRemembered(on date: Date, calendar: Calendar) -> [Card] {
+        let today = CardCollection.dayOfYear(calendar.component(.month, from: date), calendar.component(.day, from: date))
+        return (CardCollection.byCategory[.saints] ?? []).filter { card in
+            card.month.map { CardCollection.dayOfYear($0, card.day ?? 1) } == today
+        }
     }
 
     /// The Angelus at noon (or the chosen time); from Easter to Pentecost it is the Regina Caeli.
