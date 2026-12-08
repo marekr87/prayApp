@@ -1,40 +1,32 @@
 # Źródła tekstów modlitw i prawo do ich użycia
 
-Stan na 8 grudnia 2026. To nie jest porada prawna – tylko to, co mówią same źródła.
+Zasada (decyzja z 8 grudnia 2026): tylko teksty w domenie publicznej – stare zatwierdzone teksty
+(modlitewniki sprzed ponad 100 lat, łacińskie teksty Kościoła, dawne akty Stolicy Apostolskiej).
+Późniejsze wezwania litanii dopisane są jako krótkie, kilkuwyrazowe zwroty w obecnym brzmieniu
+(takie zwroty nie są chronione prawem autorskim). To nie jest porada prawna.
 
-## Teksty dodane od wersji 1.3
+## Litanie (tools/litanies/pd)
 
-| Tekst | Języki | Źródło | Czy wolno użyć w aplikacji |
+| Litania | Język | Źródło | Status |
 |---|---|---|---|
-| Anioł Pański / Regina Caeli | en, la, de, es, fr, it, pt, sv | Kompendium KKK, vatican.va | ❌ bez zgody: vatican.va (Dykasteria ds. Komunikacji, DPC) pozwala tylko na użytek osobisty i niekomercyjny; każde inne powielanie wymaga pisemnej zgody DPC (spc@spc.va) |
-| Anioł Pański | pl | KEP, „Modlitwy ujednolicone” (2020) | ❓ do potwierdzenia z KEP (Komisja ds. Kultu Bożego) |
-| Anioł Pański | nl | Nationale Raad voor Liturgie (rkliturgie.nl) | ❓ do potwierdzenia z NRL |
-| Anioł Pański | hr | Vatican News (hr) | ❌ bez zgody – Vatican News należy do DPC, te same zasady co vatican.va |
-| Litania Loretańska | it, en, es, fr, de, pt | vatican.va/special/rosary | ❌ bez zgody DPC |
-| Litania Loretańska | la | Urząd Celebracji Liturgicznych, książeczka różańcowa 2013 + wezwania z 2020 (press.vatican.va) | ❌ bez zgody DPC (sam łaciński tekst z 1587 r. jest w domenie publicznej, ale ta konkretna publikacja należy do DPC) |
-| Litania Loretańska | pl | Opoka (fundacja KEP) + nowe wezwania KEP 2020 | ❓ do potwierdzenia z Opoką/KEP |
-| Litania Loretańska | sv | Vatican News (sv) | ❌ bez zgody DPC |
-| Litania Loretańska | hr | HBK przez IKA (ika.hkm.hr) | ❌ IKA: „dalsze wykorzystanie tylko za uprzednią zgodą wydawcy” |
-| Litania do św. Józefa | la | Biuro Prasowe Stolicy Apostolskiej, 1.05.2021 | ❌ bez zgody DPC |
-| Litania do św. Józefa | en | USCCB (usccb.org) | ❌ USCCB zastrzega wszystkie prawa; potrzebna zgoda |
-| Litania do św. Józefa | pl | KEP przez KAI / niedziela.pl | ❓ do potwierdzenia z KEP |
-| Litania do św. Józefa | hr | HBK przez IKA | ❌ bez zgody wydawcy |
-| Droga Krzyżowa (Koloseum 2025, papież Franciszek) | en, it, pl, de, fr, es, pt | vatican.va | ❌ bez zgody DPC / LEV |
-| Rachunek sumienia (Kompendium KKK) | en, it, fr, de, es, pt | vatican.va | ❌ bez zgody DPC / LEV |
+| Loretańska | la | Tekst łaciński Kościoła (XVI w.), Wikiźródła łacińskie | ✅ domena publiczna |
+| Loretańska | pl | Litania z 1903 r., Wikiźródła (szablon PD-old) | ✅ domena publiczna; uwspółcześniona tylko pisownia |
+| Loretańska | en | F. X. Lasance, *Blessed Sacrament Book*, Nowy Jork 1913, Wikisource | ✅ domena publiczna (USA, przed 1929) |
+| Loretańska | fr | P. Guéranger, *L'année liturgique*, t. 1, 1858, Wikisource | ✅ domena publiczna |
+| Do św. Józefa | la | *Acta Apostolicae Sedis* 1 (1909) s. 291–292 | ✅ domena publiczna |
+| Do św. Józefa | en | F. X. Lasance, *Blessed Sacrament Book*, 1913 | ✅ domena publiczna |
+| Pozostałe języki | – | brak znalezionego starego tekstu | angielski z notką |
 
-## Teksty w domenie publicznej (można użyć bez zgody)
+## Usunięte (wymagały zgody)
 
-- Łacińskie oryginały litanii (Loretańska 1587, do Imienia Jezus, do Serca Jezusowego 1899,
-  do św. Józefa 1909, do Krwi Chrystusa 1960) – stare teksty Kościoła, bez praw autorskich;
-  nowe wezwania z 2020/2021 to pojedyncze słowa z dokumentów Stolicy Apostolskiej.
-- Stare zatwierdzone tłumaczenia z modlitewników wydanych ponad 100 lat temu (np. angielska
-  „Raccolta” z 1910 r., dawne polskie, niemieckie, francuskie modlitewniki z imprimatur) – są
-  oficjalne (z imprimatur) i w domenie publicznej, ale ich brzmienie może się różnić od dzisiejszego.
+- Droga Krzyżowa z Koloseum 2025 (vatican.va) i rachunek sumienia z Kompendium KKK (vatican.va):
+  vatican.va (Dykasteria ds. Komunikacji) pozwala tylko na użytek osobisty; do aplikacji potrzebna
+  pisemna zgoda.
+- Współczesne tłumaczenia litanii z vatican.va, Vatican News, IKA (HBK), USCCB, Opoki/KEP.
 
-## Co zrobić
+## Do wymiany
 
-1. Napisać do DPC (spc@spc.va) o zgodę na teksty z vatican.va i Vatican News w darmowej aplikacji.
-2. Napisać do KEP (Komisja ds. Kultu Bożego), HBK, USCCB, NRL o zgodę na ich tłumaczenia.
-3. Do czasu zgody: usunąć te teksty albo zastąpić je tekstami z domeny publicznej.
-4. Kopie stron źródłowych w `tools/*/src` są w publicznym repozytorium – lepiej trzymać tam
-   tylko adresy i pobierać teksty skryptem.
+- Anioł Pański / Regina Caeli (angelus.json) – obecnie z vatican.va (Kompendium), KEP, NRL i
+  Vatican News; trzeba zastąpić tekstami z domeny publicznej.
+- Modlitwy różańca i tajemnice (prayers.json) – z pliku dostarczonego przez autora aplikacji;
+  źródła do sprawdzenia.

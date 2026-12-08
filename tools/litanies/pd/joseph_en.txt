@@ -1,0 +1,60 @@
+# Litany of St. Joseph – F. X. Lasance, "Blessed Sacrament Book", New York 1913 (the litany approved
+# by St. Pius X in 1909; public domain: published in the United States before 1929)
+# https://en.wikisource.org/wiki/Blessed_Sacrament_Book/Evening_Prayer
+# Lines with "+" are the seven invocations added by the Holy See in 2021 – short phrases in their
+# official English form.
+@source F. X. Lasance, Blessed Sacrament Book (New York 1913) – public domain; invocations of 2021 added
+@kyrie
+Lord, have mercy on us.
+Christ, have mercy on us.
+Lord, have mercy on us.
+Christ, hear us.
+Christ, graciously hear us.
+@calls have mercy on us.
+God the Father of heaven,
+God the Son, Redeemer of the world,
+God the Holy Ghost,
+Holy Trinity, one God,
+@calls pray for us.
+Holy Mary,
+St. Joseph,
+Renowned offspring of David,
+Light of patriarchs,
+Spouse of the Mother of God,
++Guardian of the Redeemer,
+Chaste guardian of the Virgin,
+Foster-father of the Son of God,
+Diligent protector of Christ,
++Servant of Christ,
++Minister of salvation,
+Head of the Holy Family,
+Joseph most just,
+Joseph most chaste,
+Joseph most prudent,
+Joseph most strong,
+Joseph most obedient,
+Joseph most faithful,
+Mirror of patience,
+Lover of poverty,
+Model of artisans,
+Glory to home life,
+Guardian of virgins,
+Pillar of families,
++Support in difficulties,
+Solace of the wretched,
+Hope of the sick,
++Patron of exiles,
++Patron of the afflicted,
++Patron of the poor,
+Patron of the dying,
+Terror of demons,
+Protector of Holy Church,
+@agnus
+Lamb of God, Who takest away the sins of the world, | spare us, O Lord.
+Lamb of God, Who takest away the sins of the world, | graciously hear us, O Lord.
+Lamb of God, Who takest away the sins of the world, | have mercy on us.
+@versicle
+He made Him the Lord of His household. | And prince over all His possessions.
+@oremus Let us pray.
+@collect
+O God, Who in Thy ineffable providence didst vouchsafe to choose blessed Joseph to be the spouse of Thy most holy mother; grant, we beseech Thee, that we may have for our advocate in heaven him whom we venerate as our protector on earth: Who livest and reignest world without end. Amen.

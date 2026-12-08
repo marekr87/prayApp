@@ -1,0 +1,59 @@
+# Litaniae de S. Ioseph – Acta Apostolicae Sedis 1 (1909), pp. 291–292, approved by St. Pius X
+# (public domain: an official act of 1909)
+# https://www.vatican.va/archive/aas/documents/AAS-01-1909-ocr.pdf
+# Lines with "+" are the seven invocations added by the Holy See in 2021, at the places it gave.
+@source Acta Apostolicae Sedis 1 (1909) 291–292 – public domain; invocations of 2021 added
+@kyrie
+Kyrie, eleison.
+Christe, eleison.
+Kyrie, eleison.
+Christe, audi nos.
+Christe, exaudi nos.
+@calls miserere nobis.
+Pater de coelis, Deus,
+Fili, Redemptor mundi, Deus,
+Spiritus sancte, Deus,
+Sancta Trinitas, unus Deus,
+@calls ora pro nobis.
+Sancta Maria,
+Sancte Ioseph,
+Proles David inclyta,
+Lumen Patriarcharum,
+Dei Genitricis sponse,
++Custos Redemptoris,
+Custos pudice Virginis,
+Filii Dei nutritie,
+Christi defensor sedule,
++Serve Christi,
++Minister salutis,
+Almae Familiae praeses,
+Ioseph iustissime,
+Ioseph castissime,
+Ioseph prudentissime,
+Ioseph fortissime,
+Ioseph obedientissime,
+Ioseph fidelissime,
+Speculum patientiae,
+Amator paupertatis,
+Exemplar opificum,
+Domesticae vitae decus,
+Custos virginum,
+Familiarum columen,
++Fulcimen in difficultatibus,
+Solatium miserorum,
+Spes aegrotantium,
++Patrone exsulum,
++Patrone afflictorum,
++Patrone pauperum,
+Patrone morientium,
+Terror daemonum,
+Protector sanctae Ecclesiae,
+@agnus
+Agnus Dei, qui tollis peccata mundi, | parce nobis, Domine.
+Agnus Dei, qui tollis peccata mundi, | exaudi nos, Domine.
+Agnus Dei, qui tollis peccata mundi, | miserere nobis.
+@versicle
+Constituit eum dominum domus suae. | Et principem omnis possessionis suae.
+@oremus Oremus.
+@collect
+Deus, qui ineffabili providentia beatum Ioseph sanctissimae Genitricis tuae sponsum eligere dignatus es: praesta, quaesumus; ut quem protectorem veneramur in terris, intercessorem habere mereamur in coelis: Qui vivis et regnas in saecula saeculorum. Amen.

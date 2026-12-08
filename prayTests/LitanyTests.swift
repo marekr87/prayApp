@@ -5,7 +5,7 @@ import Testing
 @MainActor
 struct LitanyTests {
     /// The languages with an official text of the Litany of Loreto; the others use English
-    private let official: Set<String> = ["la", "pl", "en", "de", "fr", "it", "es", "pt", "sv", "hr"]
+    private let official: Set<String> = ["la", "pl", "en", "fr"]
 
     @Test func officialTextsAndEnglishOtherwise() {
         for language in AppLanguage.allCases {
@@ -27,11 +27,10 @@ struct LitanyTests {
         }
     }
 
-    /// The invocations added in 2020 are in every language
+    /// The texts are old approved ones in the public domain, with the invocations added in 2020
     @Test func theInvocationsOf2020() throws {
-        let words = ["la": "Solacium migrantium", "pl": "Pociecho migrantów", "en": "Solace of Migrants", "it": "Conforto dei migranti",
-                     "es": "Consuelo de los migrantes", "fr": "Réconfort des Migrants", "de": "Hilfe der Migranten",
-                     "pt": "Socorro dos migrantes", "sv": "Migranternas tröst", "hr": "Okrjepo selilaca"]
+        let words = ["la": "Solacium migrantium", "pl": "Pociecho migrantów", "en": "Solace of migrants",
+                     "fr": "Réconfort des migrants"]
         for (code, word) in words {
             let calls = try #require(LitanyTexts.all["loreto"]?[code]).calls.map { $0[0] }
             #expect(calls.contains { $0.contains(word) }, "\(code)")
@@ -40,7 +39,7 @@ struct LitanyTests {
 
     /// The Litany of Saint Joseph: the seven invocations of 2021 in every official text
     @Test func saintJosephWithTheInvocationsOf2021() throws {
-        let words = ["la": "Custos Redemptóris", "en": "Guardian of the Redeemer", "pl": "Opiekunie Odkupiciela", "hr": "Čuvaru Otkupiteljev"]
+        let words = ["la": "Custos Redemptoris", "en": "Guardian of the Redeemer"]
         #expect(Set(LitanyTexts.all["joseph"]?.keys ?? [:].keys) == Set(words.keys))
         for (code, word) in words {
             let calls = try #require(LitanyTexts.all["joseph"]?[code]).calls.map { $0[0] }

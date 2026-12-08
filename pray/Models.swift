@@ -99,8 +99,6 @@ enum Route: Hashable {
     /// The Angelus, or the Regina Caeli in the Easter season
     case angelus
     case litanies
-    case wayOfTheCross
-    case examination
     /// One litany (Litany rawValue)
     case litany(String)
     case guide
@@ -347,7 +345,6 @@ enum SessionInfo {
         if id == "angelus" { return "ui_angelus_reminder" }
         if id == "regina" { return "text_regina_caeli" }
         if let litany = Litany.from(sessionId: id) { return litany.titleKey }
-        if id == WayOfTheCross.sessionId { return WayOfTheCross.titleKey }
         if id.hasPrefix("chaplet") { return "text_chaplet" }
         if id.hasPrefix("pompeian") { return "text_pompeian" }
         if isRose(id) { return "text_rose" }
@@ -358,7 +355,6 @@ enum SessionInfo {
     static func symbol(for id: String) -> String {
         if id == "angelus" || id == "regina" { return "bell.fill" }
         if let litany = Litany.from(sessionId: id) { return litany.symbol }
-        if id == WayOfTheCross.sessionId { return WayOfTheCross.symbol }
         if isRose(id) { return Sessions.roseSymbol }
         return mysterySet(for: id)?.symbol ?? "drop.fill"
     }
@@ -366,7 +362,6 @@ enum SessionInfo {
     static func tint(for id: String) -> Color {
         if id == "angelus" || id == "regina" { return Sessions.angelusTint }
         if id.hasPrefix(Litany.idPrefix) { return Litany.tint }
-        if id == WayOfTheCross.sessionId { return WayOfTheCross.tint }
         if isRose(id) { return Sessions.roseTint }
         return mysterySet(for: id)?.tint ?? chapletTint
     }

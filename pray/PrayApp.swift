@@ -314,20 +314,6 @@ struct RootView: View {
                 path.removeAll()
             }
 
-        case .wayOfTheCross:
-            let session = Sessions.wayOfTheCross(loc: loc)
-            PrayerSessionView(session: session) { outsideApp in
-                app.finishPrayer(session.id, outsideApp: outsideApp)
-                path.removeAll()
-            }
-
-        case .examination:
-            // Not kept in the history – finishing only closes it
-            PrayerSessionView(session: Sessions.examination(loc: loc)) { _ in
-                SessionProgress.clear(Examination.sessionId)
-                path.removeAll()
-            }
-
         case .litanies:
             LitaniesView()
 
