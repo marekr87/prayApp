@@ -19,6 +19,7 @@ final class WatchSession: NSObject, WCSessionDelegate {
         super.init()
         if let data = UserDefaults.standard.data(forKey: Self.storedKey) {
             snapshot = Self.decode(data)
+            if let snapshot { Complication.update(from: snapshot) }
         }
     }
 
@@ -56,6 +57,7 @@ final class WatchSession: NSObject, WCSessionDelegate {
         guard let data = context[Self.snapshotKey] as? Data, let decoded = Self.decode(data) else { return }
         snapshot = decoded
         UserDefaults.standard.set(data, forKey: Self.storedKey)
+        Complication.update(from: decoded)
     }
 
     nonisolated func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState,

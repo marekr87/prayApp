@@ -67,6 +67,13 @@ struct WatchSnapshot: Codable, Equatable {
     /// The accessibility settings of the phone: the size of the prayer text (1 = as the system) and bold
     var textScale: Double?
     var boldText: Bool?
+    /// For the complication: the latest run of prayer days and the protected missed day after it
+    var streakLastDay: Date? = nil
+    var streakLength: Int? = nil
+    var streakGraceDay: Date? = nil
+    /// For the complication: MysterySet rawValue → its name and symbol
+    var mysteryNames: [String: String]? = nil
+    var mysterySymbols: [String: String]? = nil
 }
 
 // MARK: - Building the data
@@ -132,11 +139,16 @@ extension WatchSnapshot {
             "back": loc.string("ui_back"),
             "next": loc.string("ui_next"),
             "done": loc.string("ui_done"),
+            "streak": loc.string("ui_streak"),
         ]
         let defaults = UserDefaults.standard
+        let run = app.latestRun
         return WatchSnapshot(days: days, sections: sections, prayers: builder.prayers, texts: builder.texts, words: words,
                              textScale: defaults.object(forKey: AccessibilityKeys.textScale) as? Double,
-                             boldText: defaults.bool(forKey: AccessibilityKeys.boldText))
+                             boldText: defaults.bool(forKey: AccessibilityKeys.boldText),
+                             streakLastDay: run?.lastDay, streakLength: run?.length, streakGraceDay: run?.graceDay,
+                             mysteryNames: Dictionary(uniqueKeysWithValues: MysterySet.allCases.map { ($0.rawValue, loc.string($0.titleKey)) }),
+                             mysterySymbols: Dictionary(uniqueKeysWithValues: MysterySet.allCases.map { ($0.rawValue, $0.symbol) }))
     }
 
     /// Red, green and blue of a color
