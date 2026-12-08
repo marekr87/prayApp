@@ -413,8 +413,8 @@ final class AppState {
         completion = PrayerCompletion(kind: .prayer(sessionId), date: .now)
     }
 
-    /// A litany ("litany.loreto")
-    func finishLitany(_ sessionId: String, outsideApp: Bool = false) {
+    /// A prayer with a summary of its own kind: a litany ("litany.loreto"), the Way of the Cross
+    func finishPrayer(_ sessionId: String, outsideApp: Bool = false) {
         record(sessionId, outsideApp: outsideApp)
         completion = PrayerCompletion(kind: .prayer(sessionId), date: .now)
     }

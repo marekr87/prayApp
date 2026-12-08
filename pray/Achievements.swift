@@ -131,6 +131,12 @@ enum Achievements {
     ]
     + tiered("litanies", litanyTargets, symbol: "list.star", tint: Litany.tint,
              titleKey: "ach_litanies", descKey: "ach_litanies_desc")
+    + [
+        Achievement(id: "viacrucis_first", symbol: WayOfTheCross.symbol, tint: WayOfTheCross.tint,
+                    titleKey: "ach_viacrucis_first", descKey: "ach_viacrucis_first_desc", target: 1),
+        Achievement(id: "good_friday", symbol: "hourglass", tint: WayOfTheCross.tint,
+                    titleKey: "ach_good_friday", descKey: "ach_good_friday_desc", target: 1),
+    ]
 
     static let byId: [String: Achievement] = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
 
@@ -259,6 +265,12 @@ enum Achievements {
                 easterByYear[year] = easter
             }
             if calendar.isDate(easter, inSameDayAs: day) { bump("easter", to: 1, at: date) }
+            if entry.sessionId == WayOfTheCross.sessionId {
+                bump("viacrucis_first", to: 1, at: date)
+                // Good Friday: two days before Easter
+                if let goodFriday = calendar.date(byAdding: .day, value: -2, to: easter),
+                   calendar.isDate(goodFriday, inSameDayAs: day) { bump("good_friday", to: 1, at: date) }
+            }
 
             // The first Friday of the month (any prayer), nine months in a row
             if components.weekday == 6 && dayOfMonth <= 7 {

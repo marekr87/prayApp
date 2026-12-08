@@ -304,6 +304,13 @@ struct RootView: View {
                 path.removeAll()
             }
 
+        case .wayOfTheCross:
+            let session = Sessions.wayOfTheCross(loc: loc)
+            PrayerSessionView(session: session) { outsideApp in
+                app.finishPrayer(session.id, outsideApp: outsideApp)
+                path.removeAll()
+            }
+
         case .litanies:
             LitaniesView()
 
@@ -311,7 +318,7 @@ struct RootView: View {
             if let litany = Litany(rawValue: id) {
                 let session = Sessions.litany(litany, loc: loc)
                 PrayerSessionView(session: session) { outsideApp in
-                    app.finishLitany(session.id, outsideApp: outsideApp)
+                    app.finishPrayer(session.id, outsideApp: outsideApp)
                     path.removeAll()
                 }
             }

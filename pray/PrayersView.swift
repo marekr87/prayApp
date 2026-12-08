@@ -58,6 +58,13 @@ struct PrayersView: View {
                             tint: Sessions.angelusTint
                         )
                         HomeView.card(
+                            route: .wayOfTheCross,
+                            symbol: WayOfTheCross.symbol,
+                            title: loc.string(WayOfTheCross.titleKey),
+                            subtitle: loc.string("ui_way_of_cross_hint"),
+                            tint: WayOfTheCross.tint
+                        )
+                        HomeView.card(
                             route: .litanies,
                             symbol: "list.star",
                             title: loc.string("text_litanies"),
