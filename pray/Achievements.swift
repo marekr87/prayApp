@@ -137,6 +137,11 @@ enum Achievements {
         Achievement(id: "good_friday", symbol: "hourglass", tint: WayOfTheCross.tint,
                     titleKey: "ach_good_friday", descKey: "ach_good_friday_desc", target: 1),
     ]
+    // The seasonal challenges (Challenges): completed in any year
+    + Challenge.Kind.allCases.map { kind in
+        Achievement(id: kind.achievementId, symbol: kind.symbol, tint: kind.tint,
+                    titleKey: kind.titleKey, descKey: "ach_challenge_desc", target: 1)
+    }
 
     static let byId: [String: Achievement] = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
 
@@ -354,6 +359,19 @@ enum Achievements {
                 let days = pompeianParts / 3
                 bump("pompeian_27", to: days, at: date)
                 bump("pompeian_54", to: days, at: date)
+            }
+        }
+
+        // The seasonal challenges, in every year of the log
+        if let first = log.map(\.date).min(), let last = log.map(\.date).max() {
+            let years = calendar.component(.year, from: first)...calendar.component(.year, from: last)
+            for kind in Challenge.Kind.allCases {
+                for year in years {
+                    let challenge = Challenges.challenge(kind, year: year, calendar: calendar)
+                    if let completed = Challenges.completion(challenge, log: log, calendar: calendar) {
+                        bump(kind.achievementId, to: 1, at: completed)
+                    }
+                }
             }
         }
 

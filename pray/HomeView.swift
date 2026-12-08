@@ -37,6 +37,10 @@ struct HomeView: View {
                             )
 
                             weekStrip
+                            // The challenge of the season: Advent, Lent, May, October
+                            if let challenge = Challenges.current() {
+                                ChallengeRow(challenge: challenge)
+                            }
                             liturgyRow
                             if YearSummary.isSeason(), !app.log.isEmpty {
                                 yearSummaryRow
