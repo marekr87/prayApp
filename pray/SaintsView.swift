@@ -1,14 +1,14 @@
 import SwiftUI
 
-// MARK: - The picture of a saint
+// MARK: - The picture of a card
 
-/// A card drawn like a stained-glass window: the saint's color, rays of light, a golden halo
-/// and the attribute of the saint in the middle (keys of Peter, lily of Joseph…)
-struct SaintArt: View {
-    let saint: Saint?
+/// A card drawn like a stained-glass window: the card's color, rays of light, a golden halo
+/// and an emblem in the middle (keys of Peter, lily of Joseph, the ark of Noah…)
+struct CardArt: View {
+    let card: Card?
     var locked = false
 
-    /// The attributes used in saints.json and their symbols
+    /// The emblems used in the card data (tools/saints, tools/cards) and their symbols
     static func symbol(_ key: String) -> String {
         switch key {
         case "book": "book.closed.fill"
@@ -49,7 +49,7 @@ struct SaintArt: View {
     }
 
     var body: some View {
-        let tint = locked ? Color.gray : (saint?.tint ?? .purple)
+        let tint = locked ? Color.gray : (card?.tint ?? .purple)
         GeometryReader { proxy in
             let side = min(proxy.size.width, proxy.size.height)
             ZStack {
@@ -69,7 +69,7 @@ struct SaintArt: View {
                 Circle()
                     .strokeBorder(Color(red: 1, green: 0.85, blue: 0.45).opacity(locked ? 0.25 : 0.9), lineWidth: max(side * 0.025, 1.5))
                     .frame(width: side * 0.62, height: side * 0.62)
-                Image(systemName: locked ? "questionmark" : Self.symbol(saint?.symbol ?? ""))
+                Image(systemName: locked ? "questionmark" : Self.symbol(card?.symbol ?? ""))
                     .font(.system(size: side * 0.28, weight: .semibold))
                     .foregroundStyle(.white.opacity(locked ? 0.6 : 1))
                     .shadow(color: .black.opacity(0.25), radius: side * 0.03)
@@ -81,27 +81,26 @@ struct SaintArt: View {
     }
 }
 
-// MARK: - The album
+// MARK: - The collection
 
-/// All the saints: the collected ones in color, the others as question marks
-struct SaintsView: View {
+/// All the albums behind the "Collection" tile, each with its own counter
+struct CollectionView: View {
     @Environment(Localizer.self) private var loc
     @Environment(AppState.self) private var app
 
-    private let columns = [GridItem(.adaptive(minimum: 104), spacing: 12)]
-
     var body: some View {
-        let collected = app.saintUnlocks.count
+        let collected = app.cardUnlocks.count
+        let total = CardCollection.all.count
         ZStack {
             AuroraBackground(tint: Color(red: 0.85, green: 0.65, blue: 0.25))
             ScrollView {
                 VStack(spacing: 16) {
                     VStack(spacing: 6) {
-                        Text("\(loc.string("ui_unlocked")): \(collected) / \(Saints.all.count)")
+                        Text("\(loc.string("ui_unlocked")): \(collected) / \(total)")
                             .font(.headline)
-                        ProgressView(value: Double(collected), total: Double(max(Saints.all.count, 1)))
+                        ProgressView(value: Double(collected), total: Double(max(total, 1)))
                             .tint(Color(red: 0.95, green: 0.74, blue: 0.30))
-                        Text(loc.string("ui_saints_hint"))
+                        Text(loc.string("ui_collection_hint"))
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -109,13 +108,92 @@ struct SaintsView: View {
                     .padding(16)
                     .glassEffect(.regular, in: .rect(cornerRadius: 24))
 
+                    ForEach(CardCategory.allCases) { category in
+                        categoryRow(category)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.bottom, 30)
+            }
+        }
+        .navigationTitle(loc.string("ui_collection"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func categoryRow(_ category: CardCategory) -> some View {
+        let cards = CardCollection.byCategory[category] ?? []
+        let collected = cards.filter { app.cardUnlocks[$0.id] != nil }
+        let recent = collected.sorted { (app.cardUnlocks[$0.id] ?? .distantPast) > (app.cardUnlocks[$1.id] ?? .distantPast) }.prefix(3)
+        return NavigationLink(value: Route.cards(category)) {
+            HStack(spacing: 14) {
+                Image(systemName: category.icon)
+                    .font(.title3)
+                    .frame(width: 46, height: 46)
+                    .glassEffect(.regular.tint(category.tint.opacity(0.55)), in: .circle)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(loc.string(category.titleKey))
+                        .font(.headline)
+                    ProgressView(value: Double(collected.count), total: Double(max(cards.count, 1)))
+                        .tint(category.tint)
+                    Text("\(collected.count) / \(cards.count)")
+                        .font(.footnote.monospacedDigit())
+                        .foregroundStyle(Color.primary.opacity(0.75))
+                }
+                HStack(spacing: -10) {
+                    ForEach(Array(recent)) { card in
+                        CardArt(card: card)
+                            .frame(width: 26, height: 32)
+                            .clipShape(.rect(cornerRadius: 6))
+                    }
+                }
+                .accessibilityHidden(true)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.primary.opacity(0.6))
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect(cornerRadius: 26))
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 26))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - One album
+
+/// One album: the collected cards in color, the others as question marks
+struct CardsView: View {
+    @Environment(Localizer.self) private var loc
+    @Environment(AppState.self) private var app
+    let category: CardCategory
+
+    private let columns = [GridItem(.adaptive(minimum: 104), spacing: 12)]
+
+    var body: some View {
+        let cards = CardCollection.byCategory[category] ?? []
+        let collected = cards.filter { app.cardUnlocks[$0.id] != nil }.count
+        ZStack {
+            AuroraBackground(tint: category.tint)
+            ScrollView {
+                VStack(spacing: 16) {
+                    VStack(spacing: 6) {
+                        Text("\(loc.string("ui_unlocked")): \(collected) / \(cards.count)")
+                            .font(.headline)
+                        ProgressView(value: Double(collected), total: Double(max(cards.count, 1)))
+                            .tint(category.tint)
+                    }
+                    .padding(16)
+                    .glassEffect(.regular, in: .rect(cornerRadius: 24))
+
                     LazyVGrid(columns: columns, spacing: 12) {
-                        ForEach(Saints.all) { saint in
-                            if app.saintUnlocks[saint.id] != nil {
-                                NavigationLink(value: Route.saint(saint.id)) { tile(saint, locked: false) }
+                        ForEach(cards) { card in
+                            if app.cardUnlocks[card.id] != nil {
+                                NavigationLink(value: Route.card(card.id)) { tile(card, locked: false) }
                                     .buttonStyle(.plain)
                             } else {
-                                tile(saint, locked: true)
+                                tile(card, locked: true)
                             }
                         }
                     }
@@ -124,16 +202,16 @@ struct SaintsView: View {
                 .padding(.bottom, 30)
             }
         }
-        .navigationTitle(loc.string("ui_saints"))
+        .navigationTitle(loc.string(category.titleKey))
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func tile(_ saint: Saint, locked: Bool) -> some View {
+    private func tile(_ card: Card, locked: Bool) -> some View {
         VStack(spacing: 6) {
-            SaintArt(saint: saint, locked: locked)
+            CardArt(card: card, locked: locked)
                 .aspectRatio(0.8, contentMode: .fit)
                 .clipShape(.rect(cornerRadius: 16))
-            Text(locked ? feastText(saint) : saint.name(in: loc.language))
+            Text(locked ? hint(card) : card.name(in: loc.language))
                 .font(.caption2.weight(locked ? .regular : .semibold))
                 .foregroundStyle(locked ? .secondary : .primary)
                 .multilineTextAlignment(.center)
@@ -141,52 +219,63 @@ struct SaintsView: View {
                 .frame(maxWidth: .infinity)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(locked ? "\(loc.string("ui_saint_locked")) – \(feastText(saint))" : saint.name(in: loc.language))
+        .accessibilityLabel(locked ? "\(loc.string("ui_saint_locked")) – \(hint(card))" : card.name(in: loc.language))
     }
 
-    /// A locked card shows only the day of the memorial
-    private func feastText(_ saint: Saint) -> String {
-        guard let date = saint.feastDate(in: 2001) else { return saint.feast }
-        return loc.format(date, Date.FormatStyle().day().month(.wide))
+    /// A hidden card shows only where it belongs: the memorial of a saint, the book of the Bible,
+    /// the number of a pope
+    private func hint(_ card: Card) -> String {
+        if let date = card.feastDate(in: 2001) { return loc.format(date, Date.FormatStyle().day().month(.wide)) }
+        return card.line(in: loc.language)
     }
 }
 
-// MARK: - One saint
+// MARK: - One card
 
-struct SaintDetailView: View {
+struct CardDetailView: View {
     @Environment(Localizer.self) private var loc
     @Environment(AppState.self) private var app
-    let saint: Saint
+    let card: Card
     @State private var shareImage: Image?
 
     var body: some View {
         let language = loc.language
         ZStack {
-            AuroraBackground(tint: saint.tint)
+            AuroraBackground(tint: card.tint)
             ScrollView {
                 VStack(spacing: 16) {
-                    SaintArt(saint: saint)
+                    CardArt(card: card)
                         .frame(width: 220, height: 275)
                         .clipShape(.rect(cornerRadius: 28))
-                        .shadow(color: saint.tint.opacity(0.4), radius: 20)
+                        .shadow(color: card.tint.opacity(0.4), radius: 20)
                     VStack(spacing: 6) {
-                        Text(saint.name(in: language))
+                        Text(card.name(in: language))
                             .font(.system(.title2, weight: .bold))
                             .multilineTextAlignment(.center)
-                        Text(saint.years)
-                            .font(.subheadline.monospacedDigit())
-                            .foregroundStyle(.secondary)
+                        if let subtitle = subtitle(language), !subtitle.isEmpty {
+                            Text(subtitle)
+                                .font(.subheadline.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+                        }
                     }
                     VStack(alignment: .leading, spacing: 12) {
-                        if let date = saint.feastDate(in: 2001) {
-                            Label("\(loc.string("ui_saint_feast")): \(loc.format(date, Date.FormatStyle().day().month(.wide)))",
-                                  systemImage: "calendar")
+                        switch card.category {
+                        case .saints:
+                            if let date = card.feastDate(in: 2001) {
+                                Label("\(loc.string("ui_saint_feast")): \(loc.format(date, Date.FormatStyle().day().month(.wide)))",
+                                      systemImage: "calendar")
+                            }
+                            Label("\(loc.string("ui_saint_patron")): \(card.line(in: language))", systemImage: "hands.and.sparkles")
+                        case .popes:
+                            Label("\(loc.string("ui_pontificate")): \(card.years)", systemImage: "calendar")
+                        case .biblePeople, .bibleEvents:
+                            Label(card.line(in: language), systemImage: "book")
                         }
-                        Label("\(loc.string("ui_saint_patron")): \(saint.patron(in: language))", systemImage: "hands.and.sparkles")
-                        Text(saint.bio(in: language))
+                        Text(card.bio(in: language))
                             .font(.body)
                             .lineSpacing(4)
-                        if let date = app.saintUnlocks[saint.id] {
+                        if let date = app.cardUnlocks[card.id] {
                             Text("\(loc.string("ui_saint_collected")): \(loc.format(date, Date.FormatStyle().day().month(.wide).year()))")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
@@ -200,13 +289,13 @@ struct SaintDetailView: View {
                 .padding(.bottom, 30)
             }
         }
-        .navigationTitle(loc.string("ui_saints"))
+        .navigationTitle(loc.string(card.category.titleKey))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let shareImage {
                 ToolbarItem(placement: .topBarTrailing) {
-                    ShareLink(item: shareImage, message: Text("\(saint.name(in: language)) – \(saint.bio(in: language))"),
-                              preview: SharePreview(saint.name(in: language), image: shareImage)) {
+                    ShareLink(item: shareImage, message: Text("\(card.name(in: language)) – \(card.bio(in: language))"),
+                              preview: SharePreview(card.name(in: language), image: shareImage)) {
                         Image(systemName: "square.and.arrow.up")
                     }
                     .accessibilityLabel(loc.string("ui_share"))
@@ -214,32 +303,39 @@ struct SaintDetailView: View {
             }
         }
         .task(id: language) {
-            let card = ShareCard(symbol: SaintArt.symbol(saint.symbol), tint: saint.tint, title: saint.name(in: language),
-                                 subtitle: "\(saint.years)\n\(loc.string("ui_saint_patron")): \(saint.patron(in: language))",
-                                 caption: "Pray")
-            let renderer = ImageRenderer(content: card)
+            let share = ShareCard(symbol: CardArt.symbol(card.symbol), tint: card.tint, title: card.name(in: language),
+                                  subtitle: subtitle(language) ?? "", caption: "Pray")
+            let renderer = ImageRenderer(content: share)
             renderer.scale = 3
             if let uiImage = renderer.uiImage { shareImage = Image(uiImage: uiImage) }
+        }
+    }
+
+    /// Under the name: the years of a saint, the place in the Bible, the number of a pope
+    private func subtitle(_ language: AppLanguage) -> String? {
+        switch card.category {
+        case .saints: card.years
+        case .biblePeople, .bibleEvents, .popes: card.line(in: language)
         }
     }
 }
 
 // MARK: - A new card
 
-struct SaintToast: View {
+struct CardToast: View {
     @Environment(Localizer.self) private var loc
-    let saint: Saint
+    let card: Card
 
     var body: some View {
         HStack(spacing: 12) {
-            SaintArt(saint: saint)
+            CardArt(card: card)
                 .frame(width: 40, height: 50)
                 .clipShape(.rect(cornerRadius: 8))
             VStack(alignment: .leading, spacing: 2) {
-                Text(loc.string("ui_saint_new"))
+                Text("\(loc.string("ui_card_new")) · \(loc.string(card.category.titleKey))")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Color.primary.opacity(0.75))
-                Text(saint.name(in: loc.language))
+                Text(card.name(in: loc.language))
                     .font(.system(.headline))
                     .lineLimit(2)
             }
@@ -247,21 +343,21 @@ struct SaintToast: View {
         }
         .foregroundStyle(.primary)
         .padding(12)
-        .glassEffect(.regular.tint(saint.tint.opacity(0.4)).interactive(), in: .capsule)
+        .glassEffect(.regular.tint(card.tint.opacity(0.4)).interactive(), in: .capsule)
         .padding(.horizontal, 16)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 
-#Preview("Saint cards") {
+#Preview("Cards") {
     ScrollView {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 10)], spacing: 10) {
-            ForEach(Saints.all) { saint in
-                SaintArt(saint: saint)
+            ForEach(CardCollection.all.prefix(40)) { card in
+                CardArt(card: card)
                     .aspectRatio(0.8, contentMode: .fit)
                     .clipShape(.rect(cornerRadius: 16))
             }
-            SaintArt(saint: nil, locked: true)
+            CardArt(card: nil, locked: true)
                 .aspectRatio(0.8, contentMode: .fit)
                 .clipShape(.rect(cornerRadius: 16))
         }

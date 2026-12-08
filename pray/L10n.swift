@@ -4286,32 +4286,130 @@ enum Extras {
             "tr": "Yeni aziz kartı"
         ]
         t["guide_saints_t"] = [
-            "pl": "Święci",
-            "en": "Saints",
-            "la": "Sancti",
-            "de": "Heilige",
-            "fr": "Saints",
-            "it": "Santi",
-            "es": "Santos",
-            "pt": "Santos",
-            "nl": "Heiligen",
-            "sv": "Helgon",
-            "hr": "Sveci",
-            "tr": "Azizler"
+            "pl": "Kolekcja",
+            "en": "Collection",
+            "la": "Collectio",
+            "de": "Sammlung",
+            "fr": "Collection",
+            "it": "Collezione",
+            "es": "Colección",
+            "pt": "Coleção",
+            "nl": "Collectie",
+            "sv": "Samling",
+            "hr": "Zbirka",
+            "tr": "Koleksiyon"
         ]
         t["guide_saints_b"] = [
-            "pl": "Z każdym dniem modlitwy odkrywasz w albumie kolejną kartę świętego: w dniu jego wspomnienia – właśnie jego, w inne dni – świętego, którego wspomnienie wypada najbliżej. Kilka kart odkrywają osiągnięcia, np. cała nowenna pompejańska. Na karcie jest rysunek z atrybutem świętego, lata życia, dzień wspomnienia, patronat i krótki życiorys; możesz ją udostępnić. Album zbierasz około pół roku codziennej modlitwy.",
-            "en": "With every day of prayer you reveal another saint’s card in the album: on a saint’s day, that very saint; on other days, the saint whose feast comes next. A few cards are revealed by achievements, such as the whole Pompeian Novena. Each card shows a picture with the saint’s emblem, the years of life, the feast day, patronage and a short life; you can share it. The album takes about half a year of daily prayer to complete.",
-            "la": "Quoque die orationis aliam chartam sancti in albo aperis: in die festo ipsum sanctum, aliis diebus eum cuius festum proxime venit. Paucas chartas praemia aperiunt, ut tota novena Pompeiana. In charta sunt imago cum signo sancti, anni vitae, dies festus, patrocinium et brevis vita; eam communicare potes. Album fere dimidio anno orationis cotidianae completur.",
-            "de": "Mit jedem Gebetstag deckst du im Album eine weitere Heiligenkarte auf: am Gedenktag genau diesen Heiligen, an anderen Tagen den, dessen Fest als nächstes kommt. Einige Karten decken Erfolge auf, etwa die ganze Pompejanische Novene. Jede Karte zeigt ein Bild mit dem Attribut, die Lebensjahre, den Gedenktag, das Patronat und ein kurzes Leben; du kannst sie teilen. Das Album ist nach etwa einem halben Jahr täglichen Gebets vollständig.",
-            "fr": "À chaque jour de prière, tu révèles une nouvelle carte de saint dans l’album : le jour de sa fête, ce saint-là ; les autres jours, celui dont la fête est la plus proche. Quelques cartes sont révélées par des réussites, comme toute la neuvaine de Pompéi. Chaque carte montre une image avec l’emblème du saint, ses années, sa fête, son patronage et une courte vie ; tu peux la partager. L’album se complète en environ six mois de prière quotidienne.",
-            "it": "Con ogni giorno di preghiera sveli nell’album una nuova carta di un santo: nel giorno della sua memoria proprio quel santo, negli altri giorni quello la cui festa viene per prima. Alcune carte si svelano con i traguardi, come l’intera novena di Pompei. Ogni carta mostra un’immagine con l’attributo del santo, gli anni di vita, la memoria, il patronato e una breve vita; puoi condividerla. L’album si completa in circa sei mesi di preghiera quotidiana.",
-            "es": "Con cada día de oración descubres en el álbum una nueva carta de santo: en su fiesta, ese mismo santo; los demás días, aquel cuya fiesta llega antes. Algunas cartas las descubren los logros, como la novena de Pompeya completa. Cada carta muestra un dibujo con el atributo del santo, sus años, su fiesta, su patronazgo y una breve vida; puedes compartirla. El álbum se completa en unos seis meses de oración diaria.",
-            "pt": "A cada dia de oração revela no álbum uma nova carta de santo: no dia da sua festa, esse mesmo santo; nos outros dias, aquele cuja festa vem a seguir. Algumas cartas são reveladas por conquistas, como a novena de Pompeia completa. Cada carta mostra um desenho com o atributo do santo, os anos de vida, a festa, o patrocínio e uma breve vida; pode partilhá-la. O álbum completa-se em cerca de meio ano de oração diária.",
-            "nl": "Met elke gebedsdag onthul je in het album een nieuwe heiligenkaart: op de feestdag van een heilige precies die heilige, op andere dagen degene wiens feest het eerst komt. Een paar kaarten worden onthuld door prestaties, zoals de hele Pompejaanse noveen. Elke kaart toont een afbeelding met het kenmerk van de heilige, de levensjaren, de feestdag, het patronaat en een kort leven; je kunt hem delen. Het album is na ongeveer een half jaar dagelijks gebed compleet.",
-            "sv": "Med varje bönedag avslöjar du ännu ett helgonkort i albumet: på helgonets dag just det helgonet, andra dagar det helgon vars dag kommer härnäst. Några kort avslöjas av utmärkelser, som hela den pompejanska novenan. Varje kort visar en bild med helgonets kännetecken, levnadsåren, minnesdagen, beskyddet och ett kort liv; du kan dela det. Albumet blir komplett efter ungefär ett halvår av daglig bön.",
-            "hr": "Svakim danom molitve otkrivaš u albumu novu kartu sveca: na njegov blagdan baš njega, u ostale dane onoga čiji je blagdan najbliži. Nekoliko karata otkrivaju postignuća, npr. cijela pompejska devetnica. Na karti su slika sa svečevim obilježjem, godine života, spomendan, zaštita i kratak životopis; možeš je podijeliti. Album se skupi za otprilike pola godine svakodnevne molitve.",
-            "tr": "Her dua gününde albümde yeni bir aziz kartı açarsın: bir azizin gününde tam o azizi, diğer günlerde bayramı en yakın olanı. Birkaç kartı başarılar açar, örneğin Pompey novenasının tamamı. Her kartta azizin simgesiyle bir resim, yaşadığı yıllar, bayram günü, koruyuculuğu ve kısa hayatı vardır; paylaşabilirsin. Albüm yaklaşık yarım yıllık günlük duayla tamamlanır."
+            "pl": "Każdy dzień modlitwy odkrywa nowe karty w kolekcji: świętych, postaci i wydarzeń biblijnych oraz wszystkich papieży od świętego Piotra. W dniu wspomnienia świętego dostajesz właśnie jego kartę, a pozostałe są losowane. Każde osiągnięcie daje trzy karty więcej, a kilka kart odkrywa tylko konkretne osiągnięcie, np. cała nowenna pompejańska. Po roku dni modlitwy masz całą kolekcję. Na karcie jest rysunek, krótki opis i rok lub miejsce w Biblii; możesz ją udostępnić.",
+            "en": "Every day of prayer reveals new cards in the collection: saints, people and events of the Bible, and all the popes from Saint Peter. On a saint’s day you get that very saint’s card, and the others are drawn at random. Every achievement brings three more cards, and a few cards are revealed only by a particular achievement, such as the whole Pompeian Novena. After a year of prayer days you have the whole collection. Each card has a picture, a short description and the years or the place in the Bible; you can share it.",
+            "la": "Quisque dies orationis novas chartas in collectione aperit: sanctorum, personarum et eventuum Bibliorum atque omnium paparum a sancto Petro. In die festo sancti ipsius chartam accipis, ceterae sorte trahuntur. Quodque praemium tres chartas addit, et paucas chartas certum praemium tantum aperit, ut tota novena Pompeiana. Post annum dierum orationis totam collectionem habes. In charta sunt imago, brevis descriptio et anni vel locus in Bibliis; eam communicare potes.",
+            "de": "Jeder Gebetstag deckt neue Karten der Sammlung auf: Heilige, Gestalten und Ereignisse der Bibel und alle Päpste seit Petrus. Am Gedenktag eines Heiligen bekommst du genau seine Karte, die anderen werden ausgelost. Jeder Erfolg bringt drei Karten mehr, und einige Karten deckt nur ein bestimmter Erfolg auf, etwa die ganze Pompejanische Novene. Nach einem Jahr an Gebetstagen hast du die ganze Sammlung. Jede Karte zeigt ein Bild, eine kurze Beschreibung und die Jahre oder die Stelle in der Bibel; du kannst sie teilen.",
+            "fr": "Chaque jour de prière révèle de nouvelles cartes de la collection : saints, personnages et événements de la Bible, et tous les papes depuis saint Pierre. Le jour de la fête d’un saint, tu reçois sa carte ; les autres sont tirées au sort. Chaque réussite apporte trois cartes de plus, et quelques cartes ne sont révélées que par une réussite précise, comme toute la neuvaine de Pompéi. Après un an de jours de prière, tu as toute la collection. Chaque carte montre une image, une courte description et les années ou le passage de la Bible ; tu peux la partager.",
+            "it": "Ogni giorno di preghiera svela nuove carte della collezione: santi, personaggi ed eventi della Bibbia e tutti i papi da san Pietro. Nel giorno della memoria di un santo ricevi proprio la sua carta, le altre sono estratte a sorte. Ogni traguardo porta tre carte in più e alcune carte si svelano solo con un traguardo preciso, come l’intera novena di Pompei. Dopo un anno di giorni di preghiera hai tutta la collezione. Ogni carta ha un’immagine, una breve descrizione e gli anni o il passo della Bibbia; puoi condividerla.",
+            "es": "Cada día de oración descubre cartas nuevas de la colección: santos, personajes y acontecimientos de la Biblia y todos los papas desde san Pedro. En la fiesta de un santo recibes precisamente su carta; las demás se sortean. Cada logro da tres cartas más, y algunas cartas solo las descubre un logro concreto, como la novena de Pompeya completa. Tras un año de días de oración tienes toda la colección. Cada carta tiene un dibujo, una breve descripción y los años o el pasaje de la Biblia; puedes compartirla.",
+            "pt": "Cada dia de oração revela novas cartas da coleção: santos, personagens e acontecimentos da Bíblia e todos os papas desde São Pedro. No dia da festa de um santo recebe precisamente a sua carta; as outras são sorteadas. Cada conquista dá mais três cartas, e algumas cartas só são reveladas por uma conquista concreta, como a novena de Pompeia completa. Ao fim de um ano de dias de oração tem toda a coleção. Cada carta tem um desenho, uma breve descrição e os anos ou a passagem da Bíblia; pode partilhá-la.",
+            "nl": "Elke gebedsdag onthult nieuwe kaarten van de collectie: heiligen, figuren en gebeurtenissen uit de Bijbel en alle pausen sinds Petrus. Op de feestdag van een heilige krijg je precies diens kaart, de andere worden geloot. Elke prestatie geeft drie kaarten extra, en een paar kaarten onthult alleen een bepaalde prestatie, zoals de hele Pompejaanse noveen. Na een jaar aan gebedsdagen heb je de hele collectie. Elke kaart heeft een afbeelding, een korte beschrijving en de jaren of de plaats in de Bijbel; je kunt hem delen.",
+            "sv": "Varje bönedag avslöjar nya kort i samlingen: helgon, personer och händelser i Bibeln och alla påvar sedan Petrus. På ett helgons dag får du just det helgonets kort, de andra lottas fram. Varje utmärkelse ger tre kort till, och några kort avslöjas bara av en viss utmärkelse, som hela den pompejanska novenan. Efter ett år av bönedagar har du hela samlingen. Varje kort har en bild, en kort beskrivning och åren eller stället i Bibeln; du kan dela det.",
+            "hr": "Svaki dan molitve otkriva nove karte u zbirci: svece, biblijske likove i događaje te sve pape od svetoga Petra. Na blagdan sveca dobivaš baš njegovu kartu, a ostale se izvlače nasumce. Svako postignuće donosi tri karte više, a neke karte otkriva samo određeno postignuće, npr. cijela pompejska devetnica. Nakon godine dana molitve imaš cijelu zbirku. Na karti su slika, kratak opis i godine ili mjesto u Bibliji; možeš je podijeliti.",
+            "tr": "Her dua günü koleksiyonda yeni kartlar açar: azizler, Kutsal Kitap kişileri ve olayları ve Aziz Petrus’tan bu yana bütün papalar. Bir azizin gününde tam onun kartını alırsın, diğerleri rastgele çekilir. Her başarı üç kart daha getirir; bazı kartları ise yalnızca belirli bir başarı açar, örneğin Pompey novenasının tamamı. Bir yıllık dua gününden sonra bütün koleksiyon senindir. Her kartta bir resim, kısa bir açıklama ve yıllar ya da Kutsal Kitap’taki yeri vardır; paylaşabilirsin."
+        ]
+        t["ui_collection"] = [
+            "pl": "Kolekcja",
+            "en": "Collection",
+            "la": "Collectio",
+            "de": "Sammlung",
+            "fr": "Collection",
+            "it": "Collezione",
+            "es": "Colección",
+            "pt": "Coleção",
+            "nl": "Collectie",
+            "sv": "Samling",
+            "hr": "Zbirka",
+            "tr": "Koleksiyon"
+        ]
+        t["ui_collection_hint"] = [
+            "pl": "Każdy dzień modlitwy odkrywa nowe karty – w dniu wspomnienia świętego właśnie jego. Osiągnięcia dają dodatkowe karty, a po roku modlitwy zbierzesz wszystkie.",
+            "en": "Every day of prayer reveals new cards – on a saint’s day, that very saint. Achievements bring extra cards, and after a year of prayer you will have them all.",
+            "la": "Quisque dies orationis novas chartas aperit – in die festo sancti ipsum. Praemia chartas addunt, et post annum orationis omnes habebis.",
+            "de": "Jeder Gebetstag deckt neue Karten auf – am Gedenktag eines Heiligen genau ihn. Erfolge bringen zusätzliche Karten, und nach einem Jahr Gebet hast du alle.",
+            "fr": "Chaque jour de prière révèle de nouvelles cartes – le jour de sa fête, ce saint-là. Les réussites apportent des cartes en plus, et après un an de prière tu les auras toutes.",
+            "it": "Ogni giorno di preghiera svela nuove carte – nel giorno della sua memoria proprio quel santo. I traguardi portano carte in più e dopo un anno di preghiera le avrai tutte.",
+            "es": "Cada día de oración descubre cartas nuevas – en el día de un santo, ese mismo santo. Los logros dan cartas extra y tras un año de oración las tendrás todas.",
+            "pt": "Cada dia de oração revela novas cartas – no dia de um santo, esse mesmo santo. As conquistas dão cartas extra e ao fim de um ano de oração terá todas.",
+            "nl": "Elke gebedsdag onthult nieuwe kaarten – op de feestdag van een heilige precies die heilige. Prestaties geven extra kaarten, en na een jaar gebed heb je ze allemaal.",
+            "sv": "Varje bönedag avslöjar nya kort – på ett helgons dag just det helgonet. Utmärkelser ger extra kort, och efter ett år av bön har du alla.",
+            "hr": "Svaki dan molitve otkriva nove karte – na blagdan sveca baš njega. Postignuća donose dodatne karte, a nakon godine molitve imat ćeš sve.",
+            "tr": "Her dua günü yeni kartlar açar – bir azizin gününde tam da o azizi. Başarılar ek kartlar getirir; bir yıllık duadan sonra hepsine sahip olursun."
+        ]
+        t["ui_bible_people"] = [
+            "pl": "Postacie biblijne",
+            "en": "People of the Bible",
+            "la": "Personae Bibliorum",
+            "de": "Gestalten der Bibel",
+            "fr": "Personnages de la Bible",
+            "it": "Personaggi della Bibbia",
+            "es": "Personajes de la Biblia",
+            "pt": "Personagens da Bíblia",
+            "nl": "Figuren uit de Bijbel",
+            "sv": "Personer i Bibeln",
+            "hr": "Biblijski likovi",
+            "tr": "Kutsal Kitap kişileri"
+        ]
+        t["ui_bible_events"] = [
+            "pl": "Wydarzenia biblijne",
+            "en": "Events of the Bible",
+            "la": "Eventus Bibliorum",
+            "de": "Ereignisse der Bibel",
+            "fr": "Événements de la Bible",
+            "it": "Eventi della Bibbia",
+            "es": "Acontecimientos de la Biblia",
+            "pt": "Acontecimentos da Bíblia",
+            "nl": "Gebeurtenissen uit de Bijbel",
+            "sv": "Händelser i Bibeln",
+            "hr": "Biblijski događaji",
+            "tr": "Kutsal Kitap olayları"
+        ]
+        t["ui_popes"] = [
+            "pl": "Papieże",
+            "en": "Popes",
+            "la": "Summi Pontifices",
+            "de": "Päpste",
+            "fr": "Papes",
+            "it": "Papi",
+            "es": "Papas",
+            "pt": "Papas",
+            "nl": "Pausen",
+            "sv": "Påvar",
+            "hr": "Pape",
+            "tr": "Papalar"
+        ]
+        t["ui_card_new"] = [
+            "pl": "Nowa karta",
+            "en": "New card",
+            "la": "Nova charta",
+            "de": "Neue Karte",
+            "fr": "Nouvelle carte",
+            "it": "Nuova carta",
+            "es": "Nueva carta",
+            "pt": "Nova carta",
+            "nl": "Nieuwe kaart",
+            "sv": "Nytt kort",
+            "hr": "Nova karta",
+            "tr": "Yeni kart"
+        ]
+        t["ui_pontificate"] = [
+            "pl": "Pontyfikat",
+            "en": "Pontificate",
+            "la": "Pontificatus",
+            "de": "Pontifikat",
+            "fr": "Pontificat",
+            "it": "Pontificato",
+            "es": "Pontificado",
+            "pt": "Pontificado",
+            "nl": "Pontificaat",
+            "sv": "Pontifikat",
+            "hr": "Pontifikat",
+            "tr": "Papalık"
         ]
         return t
     }()

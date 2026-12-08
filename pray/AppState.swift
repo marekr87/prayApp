@@ -263,10 +263,10 @@ final class AppState {
     /// Days on which at least one prayer was started and finished on the same day (cached like achievements)
     private(set) var prayerDaySet: Set<Date> = []
     private(set) var latestRun: PrayerRun?
-    /// The cards of saints collected so far and when (computed from the log, like the achievements)
-    private(set) var saintUnlocks: [String: Date] = [:]
-    /// Saints whose cards were just collected – shown one after another
-    private(set) var newSaints: [String] = []
+    /// The cards of the collection gathered so far and when (computed from the log, like the achievements)
+    private(set) var cardUnlocks: [String: Date] = [:]
+    /// Cards that were just collected – shown one after another
+    private(set) var newCards: [String] = []
 
     private let defaults = AppDefaults.store
 
@@ -317,7 +317,7 @@ final class AppState {
         achievements = Achievements.evaluate(log)
         prayerDaySet = PrayerLog.prayerDays(log)
         latestRun = PrayerLog.latestRun(prayerDaySet)
-        saintUnlocks = Saints.unlocks(log: log, achievements: achievements)
+        cardUnlocks = CardCollection.unlocks(log: log, achievements: achievements)
         refreshRoseSummaries()
     }
 
@@ -480,14 +480,14 @@ final class AppState {
         if !newlyUnlocked.isEmpty { newlyUnlocked.removeFirst() }
     }
 
-    func dismissFirstSaint() {
-        if !newSaints.isEmpty { newSaints.removeFirst() }
+    func dismissFirstCard() {
+        if !newCards.isEmpty { newCards.removeFirst() }
     }
 
     private func record(_ sessionId: String, outsideApp: Bool = false, at date: Date = .now,
                         timeUnknown: Bool = false, roseMystery: String? = nil, startedAt knownStart: Date? = nil) {
         let before = unlockedIds
-        let saintsBefore = Set(saintUnlocks.keys)
+        let cardsBefore = Set(cardUnlocks.keys)
         // A prayer marked as prayed elsewhere was prayed at that time, whenever it was opened in the app;
         // one prayed on the watch brings its own start
         let startedAt = knownStart ?? (outsideApp ? date : SessionProgress.startDate(sessionId))
@@ -500,7 +500,8 @@ final class AppState {
         // Appending recomputes the cached achievements
         let after = unlockedIds
         newlyUnlocked += Achievements.all.map(\.id).filter { after.contains($0) && !before.contains($0) }
-        newSaints += Saints.all.map(\.id).filter { saintUnlocks[$0] != nil && !saintsBefore.contains($0) }
+        // A day with achievements can bring several cards – a handful of messages is enough
+        newCards = Array((newCards + CardCollection.all.map(\.id).filter { cardUnlocks[$0] != nil && !cardsBefore.contains($0) }).prefix(5))
         saveLog()
     }
 

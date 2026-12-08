@@ -10,7 +10,7 @@ struct Saint: Decodable, Identifiable, Hashable {
     let feast: String
     /// The years of life, the same in every language, e.g. "1225–1274" or "†~304"
     let years: String
-    /// The attribute drawn on the card (a key of `SaintArt.symbol`)
+    /// The attribute drawn on the card (a key of `CardArt.symbol`)
     let symbol: String
     /// The color of the card, "#RRGGBB"
     let color: String
@@ -47,7 +47,7 @@ struct Saint: Decodable, Identifiable, Hashable {
     }
 }
 
-// MARK: - Unlocking
+// MARK: - All the saints
 
 enum Saints {
     static let all: [Saint] = {
@@ -59,43 +59,4 @@ enum Saints {
     }()
 
     static let byId: [String: Saint] = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-
-    /// When each card was unlocked, worked out from the history – the same on every device:
-    /// - every day of prayer unlocks one card: the saint of that day if there is one,
-    ///   otherwise the saint whose memorial comes next;
-    /// - a few cards come with an achievement instead (e.g. Bartolo Longo with the Pompeian novena).
-    static func unlocks(log: [PrayerLogEntry], achievements: [String: AchievementStatus],
-                        saints: [Saint] = all, calendar: Calendar = .current) -> [String: Date] {
-        var unlocked: [String: Date] = [:]
-        for saint in saints {
-            if let key = saint.achievement, let date = achievements[key]?.unlockedAt {
-                unlocked[saint.id] = date
-            }
-        }
-        let byDay = saints.filter { $0.achievement == nil }
-        for day in PrayerLog.prayerDays(log).sorted() {
-            let locked = byDay.filter { unlocked[$0.id] == nil }
-            guard !locked.isEmpty else { break }
-            let month = calendar.component(.month, from: day), dayOfMonth = calendar.component(.day, from: day)
-            let ofTheDay = locked.filter { $0.month == month && $0.day == dayOfMonth }
-            if !ofTheDay.isEmpty {
-                for saint in ofTheDay { unlocked[saint.id] = day }
-            } else if let next = locked.min(by: { daysUntil($0, from: day, calendar: calendar) < daysUntil($1, from: day, calendar: calendar) }) {
-                unlocked[next.id] = day
-            }
-        }
-        return unlocked
-    }
-
-    /// Days from a day to the next memorial of a saint (0–365)
-    static func daysUntil(_ saint: Saint, from day: Date, calendar: Calendar = .current) -> Int {
-        let year = calendar.component(.year, from: day)
-        let start = calendar.startOfDay(for: day)
-        for candidate in [year, year + 1] {
-            if let date = saint.feastDate(in: candidate, calendar: calendar), date >= start {
-                return calendar.dateComponents([.day], from: start, to: date).day ?? 0
-            }
-        }
-        return 366
-    }
 }

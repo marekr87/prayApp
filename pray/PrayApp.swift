@@ -189,23 +189,23 @@ struct RootView: View {
                     }
             }
         }
-        // A new card in the album of saints, after the achievements
+        // A new card of the collection, after the achievements
         .overlay(alignment: .top) {
-            if app.newlyUnlocked.isEmpty, let id = app.newSaints.first, let saint = Saints.byId[id] {
-                SaintToast(saint: saint)
+            if app.newlyUnlocked.isEmpty, let id = app.newCards.first, let card = CardCollection.byId[id] {
+                CardToast(card: card)
                     .id(id)
                     .transition(.move(edge: .top).combined(with: .opacity))
                     .onTapGesture {
-                        withAnimation(.smooth) { app.dismissFirstSaint() }
-                        path.append(.saint(id))
+                        withAnimation(.smooth) { app.dismissFirstCard() }
+                        path.append(.card(id))
                     }
                     .task(id: id) {
                         try? await Task.sleep(for: .seconds(4))
-                        withAnimation(.smooth) { app.dismissFirstSaint() }
+                        withAnimation(.smooth) { app.dismissFirstCard() }
                     }
             }
         }
-        .animation(.spring(duration: 0.5), value: app.newSaints)
+        .animation(.spring(duration: 0.5), value: app.newCards)
         .animation(.spring(duration: 0.5), value: app.newlyUnlocked)
         .sensoryFeedback(trigger: app.newlyUnlocked.count) { old, new in
             haptics && new > old ? SensoryFeedback.success : nil
@@ -218,11 +218,14 @@ struct RootView: View {
         case .prayers:
             PrayersView()
 
-        case .saints:
-            SaintsView()
+        case .collection:
+            CollectionView()
 
-        case .saint(let id):
-            if let saint = Saints.byId[id] { SaintDetailView(saint: saint) }
+        case .cards(let category):
+            CardsView(category: category)
+
+        case .card(let id):
+            if let card = CardCollection.byId[id] { CardDetailView(card: card) }
 
         case .rosaryMysteries:
             RosaryMysteriesView()

@@ -10,69 +10,116 @@ struct SaintsTests {
         calendar.date(from: DateComponents(year: y, month: m, day: d, hour: h))!
     }
 
-    private func saint(_ id: String, _ feast: String, achievement: String? = nil) -> Saint {
+    private func saint(_ id: String, _ feast: String, achievement: String? = nil) -> Card {
         let texts = Array(repeating: id, count: 12)
         let json = """
         {"id":"\(id)","feast":"\(feast)","years":"","symbol":"book","color":"#123456",
          "name":\(texts),"patron":\(texts),"bio":\(texts),"achievement":\(achievement.map { "\"\($0)\"" } ?? "null")}
         """
-        return try! JSONDecoder().decode(Saint.self, from: Data(json.utf8))
+        return Card(saint: try! JSONDecoder().decode(Saint.self, from: Data(json.utf8)))
     }
 
     private func entry(_ date: Date) -> PrayerLogEntry {
         PrayerLogEntry(date: date, sessionId: "chaplet", startedAt: date)
     }
 
-    private var saints: [Saint] {
+    /// Prayer on `count` consecutive days from 1 January 2026
+    private func days(_ count: Int) -> [PrayerLogEntry] {
+        (0..<count).map { entry(calendar.date(byAdding: .day, value: $0, to: date(2026, 1, 1))!) }
+    }
+
+    private var cards: [Card] {
         [saint("joseph", "03-19"), saint("patrick", "03-17"), saint("francis", "10-04"),
          saint("bartolo", "10-05", achievement: "pompeian_54")]
     }
 
-    /// On a saint's day, that very saint; on other days the saint whose memorial comes next
-    @Test func feastDayAndNextSaint() {
-        let log = [entry(date(2026, 3, 19)), entry(date(2026, 3, 1))]
-        let unlocks = Saints.unlocks(log: log, achievements: [:], saints: saints, calendar: calendar)
-        // 1 March: the next memorial is Patrick (17 March); 19 March: Joseph
-        #expect(unlocks["patrick"] == calendar.startOfDay(for: date(2026, 3, 1)))
-        #expect(unlocks["joseph"] == calendar.startOfDay(for: date(2026, 3, 19)))
-        #expect(unlocks["francis"] == nil)
+    /// On a saint's day, that very saint comes
+    @Test func feastDay() {
+        let unlocks = CardCollection.unlocks(log: [entry(date(2026, 3, 19))], achievements: [:], cards: cards, calendar: calendar)
+        #expect(unlocks["saints:joseph"] == calendar.startOfDay(for: date(2026, 3, 19)))
     }
 
-    /// Two prayers on one day reveal one card
-    @Test func oneCardPerDay() {
-        let log = [entry(date(2026, 1, 5, 8)), entry(date(2026, 1, 5, 21))]
-        #expect(Saints.unlocks(log: log, achievements: [:], saints: saints, calendar: calendar).count == 1)
+    /// Every day of prayer brings at least one card; two prayers on one day count once
+    @Test func atLeastOneCardPerDay() {
+        let twice = [entry(date(2026, 1, 5, 8)), entry(date(2026, 1, 5, 21))]
+        #expect(CardCollection.unlocks(log: twice, achievements: [:], cards: cards, calendar: calendar).count == 1)
+        #expect(CardCollection.unlocks(log: days(3), achievements: [:], cards: cards, calendar: calendar).count == 3)
     }
 
-    /// A card tied to an achievement comes only with it, never with an ordinary day
+    /// A card tied to an achievement does not come by chance before the last day…
     @Test func achievementCards() {
-        let log = (1...5).map { entry(date(2026, 10, $0)) }
-        let without = Saints.unlocks(log: log, achievements: [:], saints: saints, calendar: calendar)
-        #expect(without["bartolo"] == nil)
-        let status = AchievementStatus(achievement: Achievements.byId["pompeian_54"]!, value: 54, unlockedAt: date(2026, 10, 5))
-        let with = Saints.unlocks(log: log, achievements: ["pompeian_54": status], saints: saints, calendar: calendar)
-        #expect(with["bartolo"] == date(2026, 10, 5))
+        let log = (1...2).map { entry(date(2026, 10, $0)) }
+        let without = CardCollection.unlocks(log: log, achievements: [:], cards: cards, calendar: calendar)
+        #expect(without["saints:bartolo"] == nil)
+        let status = AchievementStatus(achievement: Achievements.byId["pompeian_54"]!, value: 54, unlockedAt: date(2026, 10, 2))
+        let with = CardCollection.unlocks(log: log, achievements: ["pompeian_54": status], cards: cards, calendar: calendar)
+        #expect(with["saints:bartolo"] == date(2026, 10, 2))
     }
 
-    /// The whole album: every card has every text, a known picture and a valid day
+    /// …and every achievement brings extra cards
+    @Test func achievementBonus() {
+        let log = days(1)
+        let status = AchievementStatus(achievement: Achievements.byId["first"]!, value: 1, unlockedAt: date(2026, 1, 1))
+        let plain = CardCollection.unlocks(log: log, achievements: [:], calendar: calendar).count
+        let bonus = CardCollection.unlocks(log: log, achievements: ["first": status], calendar: calendar).count
+        #expect(bonus == plain + CardCollection.bonusPerAchievement)
+    }
+
+    /// After a year of prayer the whole collection is there – and not much sooner
+    @Test func wholeCollectionAfterAYear() {
+        let total = CardCollection.all.count
+        let year = CardCollection.unlocks(log: days(CardCollection.daysToComplete), achievements: [:], calendar: calendar)
+        #expect(year.count == total)
+        let half = CardCollection.unlocks(log: days(182), achievements: [:], calendar: calendar)
+        #expect(half.count < total * 6 / 10)
+    }
+
+    /// The draw depends only on the history: the same log gives the same cards
+    @Test func sameCardsEverywhere() {
+        let log = days(40)
+        #expect(CardCollection.unlocks(log: log, achievements: [:], calendar: calendar)
+                == CardCollection.unlocks(log: log.reversed(), achievements: [:], calendar: calendar))
+    }
+
+    /// Every album: every card has every text, a known picture and a unique id
     @Test func albumData() {
-        #expect(!Saints.all.isEmpty)
-        #expect(Set(Saints.all.map(\.id)).count == Saints.all.count)
-        for saint in Saints.all {
-            #expect(saint.name.count == 12 && saint.patron.count == 12 && saint.bio.count == 12, "\(saint.id)")
-            #expect(saint.name.allSatisfy { !$0.isEmpty } && saint.bio.allSatisfy { $0.count > 40 }, "\(saint.id)")
-            #expect(SaintArt.symbol(saint.symbol) != "sparkles", "\(saint.id): \(saint.symbol)")
-            #expect(saint.feastDate(in: 2024, calendar: calendar) != nil, "\(saint.id)")
-            if let key = saint.achievement { #expect(Achievements.byId[key] != nil, "\(saint.id): \(key)") }
+        #expect(Set(CardCollection.all.map(\.id)).count == CardCollection.all.count)
+        for category in CardCategory.allCases {
+            #expect(!(CardCollection.byCategory[category] ?? []).isEmpty, "\(category)")
+        }
+        #expect(CardCollection.byCategory[.popes]?.count == 267)
+        for card in CardCollection.all {
+            #expect(card.names.count == 12 && card.lines.count == 12 && card.bios.count == 12, "\(card.id)")
+            #expect(card.names.allSatisfy { !$0.isEmpty } && card.bios.allSatisfy { $0.count > 40 }, "\(card.id)")
+            #expect(CardArt.symbol(card.symbol) != "sparkles", "\(card.id): \(card.symbol)")
+            if card.category == .saints { #expect(card.feastDate(in: 2024, calendar: calendar) != nil, "\(card.id)") }
+            if let key = card.achievement { #expect(Achievements.byId[key] != nil, "\(card.id): \(key)") }
         }
     }
 
-    @Test func saintTextsExistInEveryLanguage() {
-        for key in ["ui_saints", "ui_saints_hint", "ui_saint_locked", "ui_saint_feast", "ui_saint_patron",
-                    "ui_saint_collected", "ui_saint_new", "guide_saints_t", "guide_saints_b"] {
+    @Test func collectionTextsExistInEveryLanguage() {
+        for key in ["ui_collection", "ui_collection_hint", "ui_saints", "ui_bible_people", "ui_bible_events", "ui_popes",
+                    "ui_card_new", "ui_pontificate", "ui_saint_locked", "ui_saint_feast", "ui_saint_patron",
+                    "ui_saint_collected", "guide_saints_t", "guide_saints_b"] {
             for language in AppLanguage.allCases {
                 #expect(Extras.has(key, code: language.code), "\(key) [\(language.code)]")
             }
         }
+    }
+}
+
+@MainActor
+struct CollectionPerformanceTests {
+    /// The collection is recomputed whenever a prayer is recorded – it must stay quick
+    @Test func unlockingIsQuick() {
+        let calendar = Calendar(identifier: .gregorian)
+        let start = calendar.date(from: DateComponents(year: 2025, month: 1, day: 1, hour: 20))!
+        let log = (0..<500).map { day -> PrayerLogEntry in
+            let date = calendar.date(byAdding: .day, value: day, to: start)!
+            return PrayerLogEntry(date: date, sessionId: "chaplet", startedAt: date)
+        }
+        let clock = ContinuousClock()
+        let elapsed = clock.measure { _ = CardCollection.unlocks(log: log, achievements: [:], calendar: calendar) }
+        #expect(elapsed < .milliseconds(150), "\(elapsed)")
     }
 }

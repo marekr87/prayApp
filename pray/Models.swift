@@ -67,9 +67,10 @@ enum MysterySet: String, CaseIterable, Identifiable, Hashable {
 enum Route: Hashable {
     /// All the prayers, behind the "Prayers" tile on the home screen
     case prayers
-    /// The album of saints and one saint's card
-    case saints
-    case saint(String)
+    /// The collection of cards: all the albums, one album and one card (by its `Card.id`)
+    case collection
+    case cards(CardCategory)
+    case card(String)
     case rosaryMysteries
     case rosary(MysterySet)
     /// The rosary with additions: choosing the part and the mode, then praying
