@@ -38,6 +38,8 @@ struct PrayerSessionView: View {
     /// Reading aloud: each step is read and the prayer moves on by itself
     @State private var readingAloud = false
     @State private var showNoVoice = false
+    /// Counting with a rosary in hand: a dark screen, a tap anywhere is the next bead
+    @State private var counting = false
 
     private var language: AppLanguage { loc.language(for: session.domain) }
 
@@ -137,6 +139,14 @@ struct PrayerSessionView: View {
                 IntentionMenu(sessionId: session.id, chosen: $intentionId)
             }
             ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    counting = true
+                } label: {
+                    Image(systemName: "hand.tap")
+                }
+                .accessibilityLabel(loc.string("ui_counter_mode"))
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Button(action: toggleReading) {
                     Image(systemName: readingAloud ? "speaker.wave.2.fill" : "speaker.wave.2")
                         .symbolEffect(.variableColor.iterative, isActive: readingAloud)
@@ -217,6 +227,21 @@ struct PrayerSessionView: View {
             // The reminder about an unfinished prayer matters only once the prayer is left,
             // so it is scheduled then – not on every step while moving between cards
             if phase == .background { Reminders.refreshUnfinished(loc) }
+        }
+        .fullScreenCover(isPresented: $counting) {
+            BeadCounterView(session: session, index: $index) {
+                if isLast {
+                    // The summary comes after the counting screen has closed
+                    counting = false
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(400))
+                        advance()
+                    }
+                } else {
+                    advance()
+                }
+            }
+            .appStyle()
         }
         .sheet(isPresented: $showStepPicker) {
             StepPickerView(session: session, current: index) { newIndex in
