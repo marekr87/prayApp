@@ -125,6 +125,7 @@ enum DeepLink {
         case "history": return [.history]
         case "angelus": return [.angelus]
         case "collection": return [.collection]
+        case "rose": return RoseInvite(url: url).map { [.roseInvite($0)] } ?? [.rose]
         case "card":
             let id = url.lastPathComponent
             guard let card = CardCollection.byId[id] else { return [.collection] }

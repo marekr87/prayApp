@@ -267,6 +267,9 @@ struct RootView: View {
         case .roseJoin:
             RoseJoinView()
 
+        case .roseInvite(let invite):
+            RoseJoinView(invite: invite)
+
         case .roseDetail(let id):
             RoseView(roseId: id)
 

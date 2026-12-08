@@ -89,6 +89,19 @@ struct RoseJoinView: View {
     @State private var changeDay: RoseChangeDay = .firstSunday
     @State private var name = ""
     @State private var intention = ""
+    @State private var includesIntroduction = false
+    /// Opened from an invitation link – it closes after joining
+    private var invited = false
+
+    init(invite: RoseInvite? = nil) {
+        guard let invite else { return }
+        invited = true
+        _mystery = State(initialValue: invite.mystery ?? RoseMystery.all[0])
+        _changeDay = State(initialValue: invite.changeDay)
+        _name = State(initialValue: invite.name)
+        _intention = State(initialValue: invite.intention)
+        _includesIntroduction = State(initialValue: invite.includesIntroduction)
+    }
 
     var body: some View {
         // Shown by itself when there is no rose yet, or pushed to add another one
@@ -119,13 +132,15 @@ struct RoseJoinView: View {
                 Section {
                     Button {
                         withAnimation(.smooth) {
-                            app.addRose(RoseMembership(
+                            var rose = RoseMembership(
                                 mystery: mystery, changeDay: changeDay,
                                 name: name.trimmingCharacters(in: .whitespaces),
-                                intention: intention.trimmingCharacters(in: .whitespacesAndNewlines)))
+                                intention: intention.trimmingCharacters(in: .whitespacesAndNewlines))
+                            rose.includesIntroduction = includesIntroduction
+                            app.addRose(rose)
                         }
                         Reminders.scheduleRose(loc)
-                        if addsAnother { dismiss() }
+                        if addsAnother || invited { dismiss() }
                     } label: {
                         Label(loc.string("ui_rose_join"), systemImage: "person.badge.plus")
                             .font(.headline)
@@ -326,6 +341,10 @@ struct RoseView: View {
         }
 
         Section {
+            // An invitation with the settings of the rose; the invited person chooses the mystery
+            ShareLink(item: loc.roseInviteText(RoseInvite(rose: rose))) {
+                Label(loc.string("ui_rose_invite"), systemImage: "person.badge.plus")
+            }
             NavigationLink(value: Route.roseMembers(rose.id)) {
                 Label(loc.string("ui_rose_zelator"), systemImage: "person.3.fill")
             }
@@ -452,6 +471,13 @@ struct RoseMembersView: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
+                                Spacer(minLength: 0)
+                                // An invitation with this member's mystery
+                                ShareLink(item: loc.roseInviteText(RoseInvite(rose: rose, mystery: rose.rosterMystery(at: position)))) {
+                                    Image(systemName: "paperplane")
+                                }
+                                .buttonStyle(.borderless)
+                                .accessibilityLabel(loc.string("ui_rose_invite"))
                             }
                         }
                         .onDelete { offsets in

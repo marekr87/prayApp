@@ -82,6 +82,8 @@ enum Route: Hashable {
     /// The roses: the only rose, the list of roses, or joining when there is none
     case rose
     case roseJoin
+    /// Joining from an invitation link
+    case roseInvite(RoseInvite)
     case roseDetail(String)
     case roseDecade(String)
     case roseMembers(String)
