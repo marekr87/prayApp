@@ -136,9 +136,45 @@ struct ChosenIntentionLabel: View {
 
 // MARK: - The list of intentions
 
+// MARK: - Asking others to pray
+
+/// An intention sent to family or friends: a link that adds it to their list in the app
+enum SharedIntention {
+    /// pray://intention/add?text=…
+    static func url(_ text: String) -> URL {
+        var components = URLComponents()
+        components.scheme = DeepLink.scheme
+        components.host = "intention"
+        components.path = "/add"
+        components.queryItems = [URLQueryItem(name: "text", value: text)]
+        return components.url ?? URL(string: "\(DeepLink.scheme)://intention")!
+    }
+
+    static func text(from url: URL) -> String? {
+        guard url.scheme == DeepLink.scheme, url.host() == "intention", url.path() == "/add" else { return nil }
+        let text = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
+            .first { $0.name == "text" }?.value?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return text?.isEmpty == false ? text : nil
+    }
+}
+
+extension Localizer {
+    /// "Please pray for my intention: …", with the App Store link and the link that adds it to the list
+    func intentionShareText(_ text: String) -> String {
+        [
+            "\(string("ui_intention_share_message")): „\(text)”",
+            "",
+            "\(string("ui_intention_share_add")): \(SharedIntention.url(text).absoluteString)",
+            "\(string("ui_rose_invite_install")): \(RoseInvite.appStoreURL.absoluteString)",
+        ].joined(separator: "\n")
+    }
+}
+
 struct IntentionsView: View {
     @Environment(Localizer.self) private var loc
     @Environment(AppState.self) private var app
+    /// An intention someone asked to pray for (from a link) – offered to be added
+    var incoming: String? = nil
     @State private var editing: PrayerIntention?
     @State private var adding = false
     @State private var text = ""
@@ -190,6 +226,11 @@ struct IntentionsView: View {
             TextField(loc.string("ui_intention_placeholder"), text: $text)
             Button(loc.string("ui_cancel"), role: .cancel) {}
             Button(loc.string("ui_done")) { app.addIntention(text) }
+        }
+        .onAppear {
+            guard let incoming, !app.intentions.contains(where: { $0.text == incoming }) else { return }
+            text = incoming
+            adding = true
         }
         .alert(loc.string("ui_intention_edit"), isPresented: Binding(
             get: { editing != nil }, set: { if !$0 { editing = nil } }
@@ -266,6 +307,9 @@ struct IntentionsView: View {
             }
         }
         .contextMenu {
+            ShareLink(item: loc.intentionShareText(intention.text)) {
+                Label(loc.string("ui_intention_share"), systemImage: "square.and.arrow.up")
+            }
             if intention.answered == nil {
                 Button {
                     withAnimation { app.updateIntention(intention.id) { $0.answered = .now } }

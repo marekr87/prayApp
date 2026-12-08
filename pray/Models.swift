@@ -90,6 +90,8 @@ enum Route: Hashable {
     case history
     case achievements
     case intentions
+    /// An intention from a link, offered to be added
+    case sharedIntention(String)
     case yearSummary
     /// The summary of the month before
     case monthSummary

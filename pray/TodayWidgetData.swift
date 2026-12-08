@@ -125,6 +125,7 @@ enum DeepLink {
         case "history": return [.history]
         case "angelus": return [.angelus]
         case "collection": return [.collection]
+        case "intention": return SharedIntention.text(from: url).map { [.sharedIntention($0)] } ?? [.intentions]
         case "rose": return RoseInvite(url: url).map { [.roseInvite($0)] } ?? [.rose]
         case "card":
             let id = url.lastPathComponent

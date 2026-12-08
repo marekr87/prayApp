@@ -34,3 +34,25 @@ struct RoseInviteTests {
         }
     }
 }
+
+@MainActor
+struct SharedIntentionTests {
+    @Test func linkCarriesTheIntention() {
+        let text = "Za zdrowie babci & dziadka – 100%"
+        let url = SharedIntention.url(text)
+        #expect(SharedIntention.text(from: url) == text)
+        #expect(DeepLink.routes(for: url) == [.sharedIntention(text)])
+        #expect(DeepLink.routes(for: URL(string: "pray://intention/add?text=%20")!) == [.intentions])
+    }
+
+    @Test func messageHasTheLinks() {
+        let message = Localizer().intentionShareText("A")
+        #expect(message.contains(SharedIntention.url("A").absoluteString))
+        #expect(message.contains(RoseInvite.appStoreURL.absoluteString))
+        for key in ["ui_intention_share", "ui_intention_share_message", "ui_intention_share_add"] {
+            for language in AppLanguage.allCases {
+                #expect(Extras.has(key, code: language.code), "\(key) [\(language.code)]")
+            }
+        }
+    }
+}

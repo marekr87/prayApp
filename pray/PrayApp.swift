@@ -294,6 +294,9 @@ struct RootView: View {
         case .intentions:
             IntentionsView()
 
+        case .sharedIntention(let text):
+            IntentionsView(incoming: text)
+
         case .yearSummary:
             YearSummaryView()
 
