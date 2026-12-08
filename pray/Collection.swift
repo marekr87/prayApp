@@ -204,7 +204,8 @@ enum CardCollection {
         let days = PrayerLog.prayerDays(log, calendar: calendar).sorted()
         var events: [(date: Date, event: UnlockEvent)] = days.enumerated().map { ($0.element, .prayerDay($0.offset + 1)) }
         events += achievements.values.compactMap { status in
-            status.unlockedAt.map { ($0, .achievement(status.achievement.id)) }
+            guard Achievements.bringsCards(status) else { return nil }
+            return status.unlockedAt.map { ($0, .achievement(status.achievement.id)) }
         }
         events.sort { $0.date != $1.date ? $0.date < $1.date : $0.event.order < $1.event.order }
 

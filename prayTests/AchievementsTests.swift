@@ -220,6 +220,101 @@ struct AchievementsTests {
         #expect(result["evening"]?.isUnlocked == evening)
     }
 
+    // MARK: Added in 1.5
+
+    @Test func angelusFirstTiersAndNoon() {
+        let morning = (0..<30).map { entry($0.isMultiple(of: 2) ? "angelus" : "regina", date(day: 1, 8).addingTimeInterval(Double($0) * 86_400)) }
+        let result = evaluate(morning)
+        #expect(result["angelus_first"]?.isUnlocked == true)
+        #expect(result["angelus_30"]?.isUnlocked == true)
+        #expect(result["angelus_100"]?.isUnlocked == false)
+        #expect(result["angelus_noon"]?.isUnlocked == false)
+        #expect(evaluate([entry("angelus", date(day: 2, 12, 15))])["angelus_noon"]?.isUnlocked == true)
+        // A chaplet at noon is not the Angelus
+        #expect(evaluate([entry("chaplet", date(day: 2, 12, 15))])["angelus_noon"]?.isUnlocked == false)
+    }
+
+    @Test func timeOfDayNeedsAKnownHour() {
+        var added = entry("angelus", date(day: 2, 12))
+        added.timeUnknown = true
+        #expect(evaluate([added])["angelus_noon"]?.isUnlocked == false)
+        #expect(evaluate([entry("chaplet", date(day: 2, 2, 30))])["night_watch"]?.isUnlocked == true)
+        #expect(evaluate([entry("chaplet", date(day: 2, 4, 30))])["night_watch"]?.isUnlocked == false)
+    }
+
+    @Test func mayCountsRosariesWithinOneYear() {
+        let spread = (1...5).flatMap { day in
+            [2025, 2026].map { entry("rosary.joyfull", date(day: day, month: 5, year: $0)) }
+        }
+        #expect(evaluate(spread)["may"]?.isUnlocked == false)
+        let oneYear = (1...10).map { entry("rosary.joyfull", date(day: $0, month: 5)) }
+        #expect(evaluate(oneYear)["may"]?.isUnlocked == true)
+        #expect(evaluate(oneYear)["october"]?.value == 0)
+    }
+
+    @Test func firstSaturdaysNeedFiveMonthsInARow() {
+        // The first Saturdays of January to May 2026
+        let saturdays = [(1, 3), (2, 7), (3, 7), (4, 4), (5, 2)]
+        let log = saturdays.map { entry("rosary.joyfull", date(day: $0.1, month: $0.0)) }
+        #expect(evaluate(log)["first_saturdays"]?.isUnlocked == true)
+        // A missed month starts again
+        #expect(evaluate(log.filter { !testCalendar.isDate($0.date, equalTo: date(day: 7, month: 3), toGranularity: .month) })["first_saturdays"]?.isUnlocked == false)
+        // Only the rosary counts, and only on the first Saturday
+        #expect(evaluate(saturdays.map { entry("chaplet", date(day: $0.1, month: $0.0)) })["first_saturdays"]?.value == 0)
+        #expect(evaluate([entry("rosary.joyfull", date(day: 10, month: 1))])["first_saturdays"]?.value == 0)
+    }
+
+    @Test func firstFridaysNeedNineMonthsInARow() {
+        // The first Fridays of January to September 2026, two prayers on one of them
+        let fridays = [(1, 2), (2, 6), (3, 6), (4, 3), (5, 1), (6, 5), (7, 3), (8, 7), (9, 4)]
+        var log = fridays.map { entry("chaplet", date(day: $0.1, month: $0.0)) }
+        log.append(entry("angelus", date(day: 6, 18, month: 3)))
+        let result = evaluate(log)
+        #expect(result["first_fridays"]?.isUnlocked == true)
+        #expect(evaluate(Array(log.prefix(8)))["first_fridays"]?.value == 8)
+    }
+
+    @Test func christmasAndEaster() {
+        #expect(evaluate([entry("chaplet", date(day: 25, month: 12))])["christmas"]?.isUnlocked == true)
+        #expect(evaluate([entry("chaplet", date(day: 24, month: 12))])["christmas"]?.isUnlocked == false)
+        // Easter Sunday 2026 is 5 April
+        #expect(evaluate([entry("chaplet", date(day: 5, 9, month: 4))])["easter"]?.isUnlocked == true)
+        #expect(evaluate([entry("chaplet", date(day: 6, 9, month: 4))])["easter"]?.isUnlocked == false)
+    }
+
+    @Test func prayersForIntentions() {
+        let plain = daily(12)
+        #expect(evaluate(plain)["intention_first"]?.isUnlocked == false)
+        let offered = plain.map { item -> PrayerLogEntry in
+            var item = item
+            item.intentionId = UUID()
+            return item
+        }
+        let result = evaluate(offered)
+        #expect(result["intention_first"]?.isUnlocked == true)
+        #expect(result["intentions_10"]?.isUnlocked == true)
+        #expect(result["intentions_50"]?.value == 12)
+    }
+
+    @Test func laterAchievementsBringCardsOnlyWhenEarnedAfterwards() throws {
+        // An achievement from 1.5 earned in the past must not shuffle the cards already collected
+        let before = try #require(evaluate([entry("chaplet", date(day: 25, month: 12, year: 2026))])["christmas"])
+        #expect(before.isUnlocked && !Achievements.bringsCards(before))
+        let after = try #require(evaluate([entry("chaplet", date(day: 25, month: 12, year: 2027))])["christmas"])
+        #expect(Achievements.bringsCards(after))
+        let original = try #require(evaluate([entry("chaplet", date(day: 2))])["first"])
+        #expect(Achievements.bringsCards(original))
+        // Every achievement of 1.4 still exists
+        #expect(Achievements.originalIds.isSubset(of: Set(Achievements.all.map(\.id))))
+    }
+
+    @Test func newTextsExistInEveryLanguage() {
+        let keys = Set(Achievements.all.flatMap { [$0.titleKey, $0.descKey] })
+        for language in AppLanguage.allCases {
+            for key in keys { #expect(Extras.has(key, code: language.code), "\(key) [\(language.code)]") }
+        }
+    }
+
     @Test func trioNeedsAllThreeKindsOnOneDay() {
         let sameDay = [
             entry("rosary.glorious", date(day: 2, 9)),

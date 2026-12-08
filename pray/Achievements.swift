@@ -38,9 +38,11 @@ enum Achievements {
     /// Streak thresholds (prayer days in a row)
     static let streakTargets = [3, 7, 14, 30, 50, 100, 365]
     /// Thresholds for the total number of prayer days
-    static let prayerDayTargets = [10, 50, 100, 365]
-    static let rosaryTargets = [10, 25, 50, 100, 250]
-    static let chapletTargets = [10, 50]
+    static let prayerDayTargets = [10, 50, 100, 200, 365, 500, 1000]
+    static let rosaryTargets = [10, 25, 50, 100, 250, 500, 1000]
+    static let chapletTargets = [10, 50, 100]
+    static let angelusTargets = [30, 100]
+    static let intentionTargets = [10, 50]
 
     /// Tiered achievements: one per threshold, id in the form "prefix_threshold"
     private static func tiered(_ prefix: String, _ targets: [Int], symbol: String, tint: Color,
@@ -95,7 +97,33 @@ enum Achievements {
                     titleKey: "ach_evening", descKey: "ach_evening_desc", target: 1),
         Achievement(id: "trio", symbol: "square.stack.3d.up.fill", tint: gold,
                     titleKey: "ach_trio", descKey: "ach_trio_desc", target: 3),
+        Achievement(id: "night_watch", symbol: "moon.fill", tint: night,
+                    titleKey: "ach_night_watch", descKey: "ach_night_watch_desc", target: 1),
+
+        Achievement(id: "angelus_first", symbol: "bell.fill", tint: gold,
+                    titleKey: "ach_angelus_first", descKey: "ach_angelus_first_desc", target: 1),
+        Achievement(id: "angelus_noon", symbol: "sun.max.circle.fill", tint: gold,
+                    titleKey: "ach_angelus_noon", descKey: "ach_angelus_noon_desc", target: 1),
     ]
+    + tiered("angelus", angelusTargets, symbol: "bell.badge.fill", tint: gold,
+             titleKey: "ach_angelus", descKey: "ach_angelus_desc")
+    + [
+        Achievement(id: "may", symbol: "camera.macro", tint: sky,
+                    titleKey: "ach_may", descKey: "ach_may_desc", target: 10),
+        Achievement(id: "first_saturdays", symbol: "5.circle.fill", tint: sky,
+                    titleKey: "ach_first_saturdays", descKey: "ach_first_saturdays_desc", target: 5),
+        Achievement(id: "first_fridays", symbol: "heart.fill", tint: rose,
+                    titleKey: "ach_first_fridays", descKey: "ach_first_fridays_desc", target: 9),
+        Achievement(id: "christmas", symbol: "star.fill", tint: gold,
+                    titleKey: "ach_christmas", descKey: "ach_christmas_desc", target: 1),
+        Achievement(id: "easter", symbol: "sun.horizon.fill", tint: gold,
+                    titleKey: "ach_easter", descKey: "ach_easter_desc", target: 1),
+
+        Achievement(id: "intention_first", symbol: "heart.text.square.fill", tint: mint,
+                    titleKey: "ach_intention_first", descKey: "ach_intention_first_desc", target: 1),
+    ]
+    + tiered("intentions", intentionTargets, symbol: "heart.text.square.fill", tint: mint,
+             titleKey: "ach_intentions", descKey: "ach_intentions_desc")
 
     static let byId: [String: Achievement] = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
 
@@ -107,6 +135,28 @@ enum Achievements {
     private static let streakIds = streakTargets.map { "streak_\($0)" }
     private static let rosaryIds = rosaryTargets.map { "rosary_\($0)" }
     private static let chapletIds = chapletTargets.map { "chaplet_\($0)" }
+    private static let angelusIds = angelusTargets.map { "angelus_\($0)" }
+    private static let intentionIds = intentionTargets.map { "intentions_\($0)" }
+
+    /// The achievements of version 1.4, when cards came with the collection. Every achievement
+    /// brings bonus cards, and the cards are drawn again from the whole log on every change – so an
+    /// achievement added later and counted backwards would shuffle the cards already collected.
+    /// The later ones therefore bring cards only when earned after `laterCardsSince`.
+    static let originalIds: Set<String> = Set(["first", "all_mysteries", "full_day", "october",
+        "chaplet_first", "chaplet_hour", "chaplet_novena", "pompeian_27", "pompeian_54",
+        "rose_month", "rose_cycle", "morning", "evening", "trio"]
+        + [3, 7, 14, 30, 50, 100, 365].map { "streak_\($0)" }
+        + [10, 50, 100, 365].map { "days_\($0)" }
+        + [10, 25, 50, 100, 250].map { "rosary_\($0)" }
+        + [10, 50].map { "chaplet_\($0)" })
+    /// When the achievements added in version 1.5 start bringing cards (1 February 2027, UTC)
+    static let laterCardsSince = Date(timeIntervalSince1970: 1_801_440_000)
+
+    /// Whether the achievement brings bonus cards to the collection
+    static func bringsCards(_ status: AchievementStatus) -> Bool {
+        guard let date = status.unlockedAt else { return false }
+        return originalIds.contains(status.achievement.id) || date >= laterCardsSince
+    }
 
     /// Walks the log chronologically and records when each achievement was unlocked.
     static func evaluate(_ log: [PrayerLogEntry], calendar: Calendar = .current) -> [String: AchievementStatus] {
@@ -132,13 +182,32 @@ enum Achievements {
         var roseMysteries = Set<String>()
         var prayerDays = Set<Date>()
         var kindsByDay: [Date: Set<String>] = [:]
+        var angeluses = 0, intentions = 0
+        var mayByYear: [Int: Int] = [:]
+        var easterByYear: [Int: Date] = [:]
+        // First Saturdays and first Fridays: the last month counted (year * 12 + month) and the run
+        var lastSaturdayMonth: Int?, saturdayRun = 0
+        var lastFridayMonth: Int?, fridayRun = 0
+
+        /// Months in a row: the same month keeps the run, the next one extends it, a gap starts again
+        func monthRun(_ month: Int, last: inout Int?, run: inout Int) -> Int {
+            if let previous = last, previous == month { return run }
+            run = last == month - 1 ? run + 1 : 1
+            last = month
+            return run
+        }
 
         for entry in log.sorted(by: { $0.date < $1.date }) {
             let date = entry.date
             let day = calendar.startOfDay(for: date)
             // One calendar lookup for all components – calendar calls are the slowest part
-            let components = calendar.dateComponents([.year, .month, .hour], from: date)
+            let components = calendar.dateComponents([.year, .month, .day, .hour, .weekday], from: date)
             let hour = components.hour ?? 12
+            let year = components.year ?? 0
+            let month = components.month ?? 1
+            let dayOfMonth = components.day ?? 1
+            // Prayers added afterwards are stored at midday – their hour is not known
+            let knownHour = entry.timeUnknown == true ? nil : components.hour
 
             total += 1
             bump("first", to: total, at: date)
@@ -160,6 +229,30 @@ enum Achievements {
 
             if hour < 7 { bump("morning", to: 1, at: date) }
             if hour >= 21 { bump("evening", to: 1, at: date) }
+            if let knownHour, knownHour < 4 { bump("night_watch", to: 1, at: date) }
+
+            // Feasts
+            if month == 12 && dayOfMonth == 25 { bump("christmas", to: 1, at: date) }
+            let easter: Date
+            if let known = easterByYear[year] {
+                easter = known
+            } else {
+                easter = Liturgy.easter(year: year, calendar: calendar)
+                easterByYear[year] = easter
+            }
+            if calendar.isDate(easter, inSameDayAs: day) { bump("easter", to: 1, at: date) }
+
+            // The first Friday of the month (any prayer), nine months in a row
+            if components.weekday == 6 && dayOfMonth <= 7 {
+                let run = monthRun(year * 12 + month, last: &lastFridayMonth, run: &fridayRun)
+                bump("first_fridays", to: run, at: date)
+            }
+
+            if entry.intentionId != nil {
+                intentions += 1
+                bump("intention_first", to: intentions, at: date)
+                for id in intentionIds { bump(id, to: intentions, at: date) }
+            }
 
             // Rosary, chaplet and novena on the same day
             // The rosary with additions is a rosary as well
@@ -178,10 +271,18 @@ enum Achievements {
                 setsByDay[day, default: []].insert(set.rawValue)
                 bump("full_day", to: setsByDay[day]?.count ?? 0, at: date)
 
-                if components.month == 10 {
-                    let year = components.year ?? 0
+                if month == 10 {
                     octoberByYear[year, default: 0] += 1
                     bump("october", to: octoberByYear[year] ?? 0, at: date)
+                } else if month == 5 {
+                    mayByYear[year, default: 0] += 1
+                    bump("may", to: mayByYear[year] ?? 0, at: date)
+                }
+
+                // The first Saturday of the month, five months in a row
+                if components.weekday == 7 && dayOfMonth <= 7 {
+                    let run = monthRun(year * 12 + month, last: &lastSaturdayMonth, run: &saturdayRun)
+                    bump("first_saturdays", to: run, at: date)
                 }
             } else if entry.sessionId == "chaplet" {
                 chaplets += 1
@@ -208,6 +309,11 @@ enum Achievements {
                 bump("rose_month", to: roseRun, at: date)
                 if let mystery = entry.roseMystery { roseMysteries.insert(mystery) }
                 bump("rose_cycle", to: roseMysteries.count, at: date)
+            } else if entry.sessionId == "angelus" || entry.sessionId == "regina" {
+                angeluses += 1
+                bump("angelus_first", to: angeluses, at: date)
+                for id in angelusIds { bump(id, to: angeluses, at: date) }
+                if knownHour == 12 { bump("angelus_noon", to: 1, at: date) }
             } else if entry.sessionId.hasPrefix("pompeian.") {
                 // One novena day = three parts
                 pompeianParts += 1
