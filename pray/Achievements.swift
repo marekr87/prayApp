@@ -177,6 +177,7 @@ enum Achievements {
         var setsByDay: [Date: Set<String>] = [:]
         var octoberByYear: [Int: Int] = [:]
         var lastDay: Date?, run = 0
+        var graceMonths = Set<Int>()
         var lastChapletDay: Date?, chapletRun = 0
         var lastRoseDay: Date?, roseRun = 0
         var roseMysteries = Set<String>()
@@ -217,9 +218,18 @@ enum Achievements {
                 prayerDays.insert(day)
                 for id in prayerDayIds { bump(id, to: prayerDays.count, at: date) }
 
-                // Prayer days in a row
+                // Prayer days in a row; one missed day a month is protected (StreakGrace)
                 if let last = lastDay, last != day {
-                    run = nextDay(last) == day ? run + 1 : 1
+                    if nextDay(last) == day {
+                        run += 1
+                    } else if let missed = nextDay(last), nextDay(missed) == day,
+                              StreakGrace.canBridge(missed, usedMonths: graceMonths, calendar: calendar) {
+                        run += 2
+                        graceMonths.insert(StreakGrace.monthKey(missed, calendar: calendar))
+                    } else {
+                        run = 1
+                        graceMonths = []
+                    }
                 } else if lastDay == nil {
                     run = 1
                 }

@@ -393,9 +393,12 @@ struct HomeView: View {
                             .accessibilityLabel("\(loc.string("ui_prayer_days")): \(prayerDays)")
                     }
                     if streak > 0 {
-                        Label("\(streak)", systemImage: "flame.fill")
+                        // A shield while yesterday was missed but protected – today keeps the streak going
+                        let protected = !app.isTodayPrayerDay && app.isStreakProtected
+                        Label("\(streak)", systemImage: protected ? "shield.lefthalf.filled" : "flame.fill")
                             .font(.subheadline.monospacedDigit().weight(.semibold))
-                            .accessibilityLabel("\(loc.string("ui_streak")): \(streak)")
+                            .accessibilityLabel("\(loc.string("ui_streak")): \(streak)"
+                                                + (protected ? ". \(loc.string("ui_streak_protected"))" : ""))
                     }
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.semibold))

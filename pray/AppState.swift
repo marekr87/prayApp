@@ -124,6 +124,26 @@ struct PrayerLogEntry: Codable, Identifiable, Hashable {
 struct PrayerRun: Equatable {
     let lastDay: Date
     let length: Int
+    /// The missed day right after the run that would still be protected (see StreakGrace) –
+    /// while it is yesterday, the run goes on
+    var graceDay: Date? = nil
+}
+
+/// Protecting the streak: one missed day in a calendar month does not break it and counts as a day
+/// of the run. Only days from `since` on – earlier runs stay as they were, so the streak
+/// achievements (and the cards they bring) earned before do not change.
+enum StreakGrace {
+    static let since = Achievements.laterCardsSince
+
+    /// Whether the missed day can be protected, when the run already protected days in `usedMonths`
+    static func canBridge(_ missed: Date, usedMonths: Set<Int>, calendar: Calendar) -> Bool {
+        missed >= since && !usedMonths.contains(monthKey(missed, calendar: calendar))
+    }
+
+    static func monthKey(_ date: Date, calendar: Calendar) -> Int {
+        let components = calendar.dateComponents([.year, .month], from: date)
+        return (components.year ?? 0) * 12 + (components.month ?? 0)
+    }
 }
 
 enum PrayerLog {
@@ -142,20 +162,36 @@ enum PrayerLog {
 
     /// Number of consecutive prayer days (up to today or yesterday)
     static func streak(_ log: [PrayerLogEntry], now: Date = .now, calendar: Calendar = .current) -> Int {
-        streak(latestRun(prayerDays(log, calendar: calendar), calendar: calendar), now: now, calendar: calendar)
+        streak(latestRun(prayerDays(log, calendar: calendar), grace: true, calendar: calendar), now: now, calendar: calendar)
     }
 
     /// The run of consecutive days ending at the latest prayer day – computed once when the log changes
-    static func latestRun(_ days: Set<Date>, calendar: Calendar = .current) -> PrayerRun? {
+    /// With `grace`, one missed day a month between prayer days is protected (StreakGrace).
+    static func latestRun(_ days: Set<Date>, grace: Bool = false, calendar: Calendar = .current) -> PrayerRun? {
         guard let last = days.max() else { return nil }
         var length = 0
+        var usedMonths = Set<Int>()
         var day = last
-        while days.contains(day) {
-            length += 1
+        while true {
             guard let previous = calendar.date(byAdding: .day, value: -1, to: day) else { break }
+            if days.contains(day) {
+                length += 1
+            } else if grace, let before = calendar.date(byAdding: .day, value: -1, to: day), days.contains(before),
+                      StreakGrace.canBridge(day, usedMonths: usedMonths, calendar: calendar) {
+                // A single missed day inside the run
+                length += 1
+                usedMonths.insert(StreakGrace.monthKey(day, calendar: calendar))
+            } else {
+                break
+            }
             day = previous
         }
-        return PrayerRun(lastDay: last, length: length)
+        var graceDay: Date?
+        if grace, let next = calendar.date(byAdding: .day, value: 1, to: last),
+           StreakGrace.canBridge(next, usedMonths: usedMonths, calendar: calendar) {
+            graceDay = next
+        }
+        return PrayerRun(lastDay: last, length: length, graceDay: graceDay)
     }
 
     /// The current streak: the latest run counts while it ends today or yesterday. Cheap enough for every redraw.
@@ -163,9 +199,10 @@ enum PrayerLog {
         guard let run else { return 0 }
         let today = calendar.startOfDay(for: now)
         if run.lastDay == today { return run.length }
-        if let yesterday = calendar.date(byAdding: .day, value: -1, to: today), run.lastDay == yesterday {
-            return run.length
-        }
+        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: today) else { return 0 }
+        if run.lastDay == yesterday { return run.length }
+        // Yesterday was missed, but it is protected: today can still continue the run
+        if let graceDay = run.graceDay, graceDay == yesterday { return run.length }
         return 0
     }
 }
@@ -318,7 +355,7 @@ final class AppState {
     private func refreshLogStatistics() {
         achievements = Achievements.evaluate(log)
         prayerDaySet = PrayerLog.prayerDays(log)
-        latestRun = PrayerLog.latestRun(prayerDaySet)
+        latestRun = PrayerLog.latestRun(prayerDaySet, grace: true)
         cardUnlocks = CardCollection.unlocks(log: log, achievements: achievements)
         // For the notification about the saint of the day
         defaults.set((CardCollection.byCategory[.saints] ?? []).map(\.id).filter { cardUnlocks[$0] != nil },
@@ -422,6 +459,11 @@ final class AppState {
 
     /// Number of consecutive prayer days (up to today or yesterday)
     var streak: Int { PrayerLog.streak(latestRun) }
+    /// Yesterday was missed but is protected (StreakGrace), so a prayer today continues the streak
+    var isStreakProtected: Bool {
+        guard let graceDay = latestRun?.graceDay else { return false }
+        return Calendar.current.isDateInYesterday(graceDay)
+    }
 
     // MARK: Prayers added afterwards
 

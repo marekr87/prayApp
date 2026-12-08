@@ -22,6 +22,8 @@ struct TodaySnapshot: Codable, Equatable {
     /// The latest run of prayer days: it counts while it ends today or yesterday
     var streakLastDay: Date?
     var streakLength: Int
+    /// A missed day after the run that is protected – while it is yesterday, the run goes on
+    var streakGraceDay: Date? = nil
     var prayerDaysTitle: String
     var prayerDays: Int
     var pompeianTitle: String
@@ -65,6 +67,7 @@ enum TodayWidgetData {
             streakTitle: loc.string("ui_streak"),
             streakLastDay: run?.lastDay,
             streakLength: run?.length ?? 0,
+            streakGraceDay: run?.graceDay,
             prayerDaysTitle: loc.string("ui_prayer_days"),
             prayerDays: app.prayerDays,
             pompeianTitle: loc.title("text_pompeian"),
