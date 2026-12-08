@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 import UserNotifications
 
@@ -47,6 +48,7 @@ struct PrayApp: App {
 struct RootView: View {
     @Environment(AppState.self) private var app
     @Environment(Localizer.self) private var loc
+    @Environment(\.requestReview) private var requestReview
     @AppStorage("haptics") private var haptics = true
     @AppStorage(AccessibilityKeys.textScale) private var textScale = 1.0
     @AppStorage(AccessibilityKeys.boldText) private var boldText = false
@@ -198,6 +200,13 @@ struct RootView: View {
             }
         }
         .animation(.spring(duration: 0.5), value: app.newCards)
+        // A rating is asked for only when everything after the prayer has been seen
+        .onChange(of: app.wantsReview && app.completion == nil && app.newlyUnlocked.isEmpty && app.newCards.isEmpty) { _, ready in
+            guard ready else { return }
+            app.wantsReview = false
+            ReviewPrompt.markAsked()
+            requestReview()
+        }
         .animation(.spring(duration: 0.5), value: app.newlyUnlocked)
         .sensoryFeedback(trigger: app.newlyUnlocked.count) { old, new in
             haptics && new > old ? SensoryFeedback.success : nil

@@ -183,6 +183,8 @@ final class AppState {
     }
     /// Achievements unlocked by the latest prayers – shown as a toast
     private(set) var newlyUnlocked: [String] = []
+    /// Set after a prayer when it is a good moment to ask for a rating (see ReviewPrompt)
+    var wantsReview = false
     /// The most recently finished prayer – shows a summary with sharing
     var completion: PrayerCompletion?
     /// The roses of the Living Rosary the user belongs to (in the order they were added)
@@ -502,6 +504,7 @@ final class AppState {
         newlyUnlocked += Achievements.all.map(\.id).filter { after.contains($0) && !before.contains($0) }
         // A day with achievements can bring several cards – a handful of messages is enough
         newCards = Array((newCards + CardCollection.all.map(\.id).filter { cardUnlocks[$0] != nil && !cardsBefore.contains($0) }).prefix(5))
+        if !outsideApp, ReviewPrompt.shouldAsk(prayerDays: prayerDays, streak: streak) { wantsReview = true }
         saveLog()
     }
 
