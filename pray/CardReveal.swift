@@ -42,6 +42,7 @@ struct CardRevealView: View {
                                 .opacity(burst ? 0 : (revealed ? 1 : 0))
                                 .scaleEffect(burst ? 0.4 : 1.2)
                         }
+                        .accessibilityHidden(true)
                         // The golden glow behind the card
                         Circle()
                             .fill(RadialGradient(colors: [Color(red: 1, green: 0.85, blue: 0.45).opacity(0.8), .clear],
@@ -49,10 +50,12 @@ struct CardRevealView: View {
                             .frame(width: 380, height: 380)
                             .scaleEffect(revealed ? 1 : 0.3)
                             .opacity(revealed ? 1 : 0)
+                            .accessibilityHidden(true)
 
                         FlippingCard(card: card, angle: angle)
                             .frame(width: 220, height: 285)
                             .shadow(color: card.tint.opacity(0.6), radius: revealed ? 30 : 8)
+                            .accessibilityHidden(true)
                     }
                     .frame(height: 320)
 

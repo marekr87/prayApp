@@ -191,7 +191,8 @@ struct RootView: View {
         }
         // New cards of the collection are revealed one by one, after the achievements
         .overlay {
-            if app.newlyUnlocked.isEmpty, !app.newCards.isEmpty {
+            // Not under the "prayer finished" sheet – the turn of the card must be seen
+            if app.newlyUnlocked.isEmpty, app.completion == nil, !app.newCards.isEmpty {
                 CardRevealView { id in path.append(.card(id)) }
                     .transition(.opacity)
             }
