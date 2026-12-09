@@ -9,7 +9,6 @@ struct SettingsView: View {
 
     @AppStorage("haptics") private var haptics = true
     @AppStorage("sounds") private var sounds = true
-    @AppStorage(AmbientSound.storageKey) private var ambient = AmbientSound.off.rawValue
     @AppStorage(AccessibilityKeys.textScale) private var textScale = 1.0
     @AppStorage(AccessibilityKeys.readingMode) private var readingMode = false
     @AppStorage(AccessibilityKeys.boldText) private var boldText = false
@@ -179,25 +178,8 @@ struct SettingsView: View {
                 Section {
                     Toggle(loc.title("text_haptic"), isOn: $haptics)
                     Toggle(loc.string("ui_sounds"), isOn: $sounds)
-                    Picker(selection: $ambient) {
-                        ForEach(AmbientSound.allCases) { option in
-                            Label(loc.string(option.titleKey), systemImage: option.symbol).tag(option.rawValue)
-                        }
-                    } label: {
-                        Label(loc.string("ui_ambient"), systemImage: "waveform")
-                    }
-                    .pickerStyle(.menu)
                 } footer: {
-                    Text("\(loc.string("ui_sounds_hint"))\n\(loc.string("ui_ambient_hint"))")
-                }
-                // A few seconds of the chosen background
-                .onChange(of: ambient) { _, value in
-                    let sound = AmbientSound(rawValue: value) ?? .off
-                    AmbientPlayer.shared.start(sound)
-                    Task {
-                        try? await Task.sleep(for: .seconds(3))
-                        if AmbientPlayer.shared.playing == sound { AmbientPlayer.shared.stop() }
-                    }
+                    Text(loc.string("ui_sounds_hint"))
                 }
                 // When turned on, a sample of how the sounds sound: a click and the “Amen”
                 .onChange(of: sounds) { _, isOn in
@@ -455,7 +437,7 @@ enum FactorySettings {
     /// Every stored setting; removing a key brings back its default value
     static let keys = [
         AppAppearance.storageKey, AppPalette.storageKey, AppFont.storageKey,
-        "haptics", "sounds", AmbientSound.storageKey,
+        "haptics", "sounds",
         PrayerLiveActivity.enabledKey, PrayerLiveActivity.showsTextKey,
         ReminderKeys.dailyOn, ReminderKeys.dailyTime, ReminderKeys.unfinishedOn, ReminderKeys.unfinishedTime,
         ReminderKeys.roseOn, ReminderKeys.roseTime, ReminderKeys.angelusOn, ReminderKeys.angelusTime,

@@ -288,8 +288,6 @@ struct PrayerSessionView: View {
             SessionProgress.markStarted(session.id, at: index)
             runSeed = RosaryAdditions.seed(for: session.id)
             UIApplication.shared.isIdleTimerDisabled = true
-            // The quiet background chosen in Settings
-            AmbientPlayer.shared.start()
             PrayerLiveActivity.start(session: session, index: index, loc: loc)
             // Reading aloud at once, when chosen in the accessibility settings
             if autoRead, !readingAloud, PrayerReader.voice(for: language) != nil {
@@ -299,7 +297,6 @@ struct PrayerSessionView: View {
         }
         .onDisappear {
             stopReading()
-            AmbientPlayer.shared.stop()
             UIApplication.shared.isIdleTimerDisabled = false
             PrayerLiveActivity.prayerClosed(sessionId: session.id)
             Reminders.refreshUnfinished(loc)
