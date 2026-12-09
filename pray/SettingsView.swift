@@ -188,7 +188,7 @@ struct SettingsView: View {
                     }
                     .pickerStyle(.menu)
                 } footer: {
-                    Text(loc.string("ui_sounds_hint"))
+                    Text("\(loc.string("ui_sounds_hint"))\n\(loc.string("ui_ambient_hint"))")
                 }
                 // A few seconds of the chosen background
                 .onChange(of: ambient) { _, value in

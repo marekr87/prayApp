@@ -13,7 +13,7 @@ struct AmbientTests {
     }
 
     @Test func textsExistInEveryLanguage() {
-        for key in ["ui_ambient"] + AmbientSound.allCases.map(\.titleKey) {
+        for key in ["ui_ambient", "ui_ambient_hint"] + AmbientSound.allCases.map(\.titleKey) {
             for language in AppLanguage.allCases {
                 #expect(Extras.has(key, code: language.code), "\(key) [\(language.code)]")
             }
