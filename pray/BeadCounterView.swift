@@ -51,7 +51,7 @@ struct BeadCounterView: View {
                         .opacity(0.8)
                 }
                 Spacer()
-                Text(loc.string("ui_counter_hint"))
+                Text(loc.string(step.beadTotal == nil ? "ui_counter_hint_steps" : "ui_counter_hint"))
                     .font(.footnote)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.white.opacity(0.4))

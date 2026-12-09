@@ -15,7 +15,7 @@ struct Challenge: Equatable, Identifiable {
 
         var symbol: String {
             switch self {
-            case .advent: "candle.fill"
+            case .advent: "flame.fill"
             case .lent: "cross.fill"
             case .may: "camera.macro"
             case .october: "circle.hexagongrid.fill"
