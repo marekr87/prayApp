@@ -213,6 +213,8 @@ extension View {
 /// Each modifier reads the stored choice itself – a value passed down from the root
 /// does not always reach a sheet that is already open, e.g. settings.
 struct AppStyle: ViewModifier {
+    /// Settings show the app icons in their real colors, so the palette is not laid over them
+    var filtersPalette = true
     @AppStorage(AppPalette.storageKey) private var palette: AppPalette = .color
     @AppStorage(AppFont.storageKey) private var font: AppFont = .system
     @Environment(\.colorScheme) private var colorScheme
@@ -221,7 +223,7 @@ struct AppStyle: ViewModifier {
         content
             .appFont(font)
             .toggleStyle(VisibleSwitchStyle())
-            .paletteFilter(palette, colorScheme: colorScheme)
+            .paletteFilter(filtersPalette ? palette : .color, colorScheme: colorScheme)
     }
 }
 
@@ -256,7 +258,7 @@ extension View {
 }
 
 extension View {
-    func appStyle() -> some View { modifier(AppStyle()) }
+    func appStyle(filtersPalette: Bool = true) -> some View { modifier(AppStyle(filtersPalette: filtersPalette)) }
 }
 
 // MARK: - Adaptive cross colors

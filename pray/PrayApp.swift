@@ -168,7 +168,9 @@ struct RootView: View {
         NavigationStack(path: $path) {
             HomeView()
                 .navigationDestination(for: Route.self) { route in
+                    // The globe is on every screen, next to its other buttons
                     destination(for: route)
+                        .languageMenuInToolbar()
                 }
         }
         .tint(.primary)

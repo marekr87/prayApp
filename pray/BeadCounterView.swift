@@ -47,7 +47,7 @@ struct BeadCounterView: View {
                         .font(.system(size: 64, weight: .light, design: .rounded).monospacedDigit())
                         .foregroundStyle(session.tint.opacity(0.9))
                         .contentTransition(.numericText())
-                    BeadTracker(count: total, filled: step.beadFilled, tint: session.tint)
+                    BeadTracker(count: total, filled: step.beadFilled, tint: session.tint, showsCount: false)
                         .opacity(0.8)
                 }
                 Spacer()

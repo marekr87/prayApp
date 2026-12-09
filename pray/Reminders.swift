@@ -261,19 +261,23 @@ enum Reminders {
 
 /// A tap on a notification with a link (e.g. the Angelus) opens that prayer; while the app is open,
 /// notifications are still shown as a banner.
-final class NotificationOpener: NSObject, UNUserNotificationCenterDelegate {
+@MainActor
+final class NotificationOpener: NSObject, @preconcurrency UNUserNotificationCenterDelegate {
     static let shared = NotificationOpener()
 
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        guard let link = response.notification.request.content.userInfo["url"] as? String,
-              let url = URL(string: link) else { return }
-        await MainActor.run {
-            if let routes = DeepLink.routes(for: url), !routes.isEmpty { IntentNavigation.shared.pending = routes }
+    // The completion-handler versions run on the main thread and call back there – the async ones
+    // finished off the main thread, which made UIKit stop the app after a tap on a notification
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                withCompletionHandler completionHandler: @escaping () -> Void) {
+        if let link = response.notification.request.content.userInfo["url"] as? String,
+           let url = URL(string: link), let routes = DeepLink.routes(for: url), !routes.isEmpty {
+            IntentNavigation.shared.pending = routes
         }
+        completionHandler()
     }
 
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
-                                            willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .sound])
     }
 }

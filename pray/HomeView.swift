@@ -64,7 +64,7 @@ struct HomeView: View {
         .foregroundStyle(.primary)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) { languageMenu }
+            ToolbarItem(placement: .topBarLeading) { LanguageMenu() }
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink(value: Route.guide) {
                     Image(systemName: "questionmark.circle")
@@ -78,7 +78,7 @@ struct HomeView: View {
                 .accessibilityLabel(loc.title("text_settings"))
             }
         }
-        .sheet(isPresented: $showSettings) { SettingsView().appStyle() }
+        .sheet(isPresented: $showSettings) { SettingsView().appStyle(filtersPalette: false) }
     }
 
     // MARK: Header
@@ -115,36 +115,6 @@ struct HomeView: View {
                 .accessibilityAddTraits(.isHeader)
         }
         .padding(.top, 8)
-    }
-
-    private var languageMenu: some View {
-        Menu {
-            // One choice changes the language of the app and all prayers; separate languages – in settings
-            // The system language first, in its own section titled "System" (like the system theme)
-            Section(loc.string("ui_appearance_system")) {
-                languageButton(Localizer.defaultLanguage)
-            }
-            Section {
-                ForEach(AppLanguage.ordered.dropFirst()) { language in
-                    languageButton(language)
-                }
-            }
-        } label: {
-            Label(loc.language.nativeName, systemImage: "globe")
-        }
-        .accessibilityLabel(loc.title("text_language"))
-    }
-
-    private func languageButton(_ language: AppLanguage) -> some View {
-        Button {
-            loc.selectAll(language)
-        } label: {
-            if language == loc.language && loc.usesSingleLanguage {
-                Label(language.nativeName, systemImage: "checkmark")
-            } else {
-                Text(language.nativeName)
-            }
-        }
     }
 
     // MARK: Prayer cards

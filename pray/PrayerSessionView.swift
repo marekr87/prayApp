@@ -634,8 +634,25 @@ struct BeadTracker: View {
     let count: Int
     let filled: Int
     let tint: Color
+    /// "4 / 10" under the beads (the counting mode shows its own large number)
+    var showsCount = true
 
     var body: some View {
+        VStack(spacing: 4) {
+            beads
+            if showsCount {
+                Text("\(filled) / \(count)")
+                    .font(.footnote.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(Color.primary.opacity(0.7))
+                    .contentTransition(.numericText())
+                    .animation(.snappy, value: filled)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(filled) / \(count)")
+    }
+
+    private var beads: some View {
         GlassEffectContainer(spacing: 5) {
             HStack(spacing: 5) {
                 ForEach(1...count, id: \.self) { number in
