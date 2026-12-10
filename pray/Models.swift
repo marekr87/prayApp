@@ -102,6 +102,13 @@ enum Route: Hashable {
     /// A litany (Litany rawValue)
     case litany(String)
     case guide
+    /// A screen of a prayer: its own menu has the language, so the globe is not added beside it
+    var isPrayer: Bool {
+        switch self {
+        case .rosary, .additions, .chaplet, .pompeianPart, .roseDecade, .angelus, .wayOfTheCross, .litany: true
+        default: false
+        }
+    }
 }
 
 // MARK: - Prayer step

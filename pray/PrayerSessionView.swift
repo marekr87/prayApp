@@ -170,36 +170,38 @@ struct PrayerSessionView: View {
                 IntentionMenu(sessionId: session.id, chosen: $intentionId)
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    counting = true
-                } label: {
-                    Image(systemName: "hand.tap")
-                }
-                .accessibilityLabel(loc.string("ui_counter_mode"))
-            }
-            ToolbarItem(placement: .topBarTrailing) {
                 Button(action: toggleReading) {
                     Image(systemName: readingAloud ? "speaker.wave.2.fill" : "speaker.wave.2")
                         .symbolEffect(.variableColor.iterative, isActive: readingAloud)
                 }
                 .accessibilityLabel(loc.string(readingAloud ? "ui_stop_reading" : "ui_read_aloud"))
             }
+            // The rest in one menu of our own – with too many buttons iOS hides them in an overflow
+            // menu that did not open on smaller iPhones
             ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    withAnimation(.smooth) { index = 0 }
+                Menu {
+                    Button {
+                        counting = true
+                    } label: {
+                        Label(loc.string("ui_counter_mode"), systemImage: "hand.tap")
+                    }
+                    Button {
+                        withAnimation(.smooth) { index = 0 }
+                    } label: {
+                        Label(loc.string("ui_reset"), systemImage: "arrow.counterclockwise")
+                    }
+                    // Prayed elsewhere (e.g. in church) – mark it without going through the steps
+                    Button {
+                        confirmOutsideApp = true
+                    } label: {
+                        Label(loc.string("ui_mark_prayed"), systemImage: "checkmark.seal")
+                    }
+                    // The language of the app and of all prayers
+                    LanguageMenu()
                 } label: {
-                    Image(systemName: "arrow.counterclockwise")
+                    Image(systemName: "ellipsis.circle")
                 }
-                .accessibilityLabel(loc.string("ui_reset"))
-            }
-            // Prayed elsewhere (e.g. in church) – mark it without going through the steps
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    confirmOutsideApp = true
-                } label: {
-                    Image(systemName: "checkmark.seal")
-                }
-                .accessibilityLabel(loc.string("ui_mark_prayed"))
+                .accessibilityLabel(loc.string("ui_more"))
             }
         }
         .confirmationDialog(loc.string("ui_mark_prayed_title"), isPresented: $confirmOutsideApp,

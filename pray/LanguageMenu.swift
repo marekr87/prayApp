@@ -47,10 +47,12 @@ struct LanguageMenu: View {
 
 extension View {
     /// The globe among the buttons on the right of the navigation bar
-    func languageMenuInToolbar() -> some View {
+    func languageMenuInToolbar(_ shown: Bool = true) -> some View {
         toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                LanguageMenu(showsName: false)
+            if shown {
+                ToolbarItem(placement: .topBarTrailing) {
+                    LanguageMenu(showsName: false)
+                }
             }
         }
     }

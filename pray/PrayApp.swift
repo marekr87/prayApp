@@ -170,7 +170,7 @@ struct RootView: View {
                 .navigationDestination(for: Route.self) { route in
                     // The globe is on every screen, next to its other buttons
                     destination(for: route)
-                        .languageMenuInToolbar()
+                        .languageMenuInToolbar(!route.isPrayer)
                 }
         }
         .tint(.primary)
