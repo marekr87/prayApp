@@ -98,7 +98,8 @@ fun HomeScreen(loc: Localizer, app: AppState, onOpen: (String) -> Unit) {
             }
 
             // All prayers behind one tile – the home screen stays short (as on iOS)
-            PrayerCard(Icons.Filled.VolunteerActivism, loc.string("ui_prayers"), daySubtitle, SessionInfo.ROSARY_TINT) {
+            PrayerCard(Icons.Filled.VolunteerActivism, loc.string("ui_prayers"), loc.string("ui_prayers_hint"),
+                SessionInfo.ROSARY_TINT, tintedGlass = false) {
                 onOpen(Routes.PRAYERS)
             }
 
@@ -127,39 +128,17 @@ private fun pompeianSubtitle(loc: Localizer, p: PompeianProgress): String {
     return "${loc.string("ui_day")} ${p.displayDay} / ${PompeianProgress.TOTAL_DAYS} · $phase"
 }
 
-/** One choice changes the language of the app and all prayers */
 @Composable
-private fun LanguageMenu(loc: Localizer) {
-    var open by remember { mutableStateOf(false) }
-    Box {
-        TextButton(onClick = { open = true }) {
-            Icon(Icons.Filled.Language, contentDescription = loc.title("text_language"))
-            Spacer(Modifier.size(6.dp))
-            Text(loc.language.nativeName, color = MaterialTheme.colorScheme.onBackground)
-        }
-        PrayDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            // The system language first, under "System" (like the system theme), then the rest
-            AppLanguage.ordered(loc.defaultLanguage).forEachIndexed { index, language ->
-                if (index == 0) MenuHeader(loc.string("ui_appearance_system"))
-                if (index == 1) HorizontalDivider()
-                DropdownMenuItem(
-                    text = { Text(language.nativeName) },
-                    trailingIcon = {
-                        if (language == loc.language && loc.usesSingleLanguage) Icon(Icons.Filled.Check, null)
-                    },
-                    onClick = {
-                        loc.selectAll(language)
-                        open = false
-                    },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun PrayerCard(icon: ImageVector, title: String, subtitle: String?, tint: Color, onClick: () -> Unit) {
-    GlassCard(Modifier.fillMaxWidth(), tint = tint, onClick = onClick) {
+fun PrayerCard(
+    icon: ImageVector,
+    title: String,
+    subtitle: String?,
+    tint: Color,
+    /** The card in the prayer color (the prayer cards) or neutral like the rows below it */
+    tintedGlass: Boolean = true,
+    onClick: () -> Unit,
+) {
+    GlassCard(Modifier.fillMaxWidth(), tint = if (tintedGlass) tint else null, onClick = onClick) {
         Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier

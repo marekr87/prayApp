@@ -71,8 +71,11 @@ fun TintedScreen(
     tint: Color,
     onBack: () -> Unit,
     actions: @Composable () -> Unit = {},
+    /** The globe next to the other buttons; prayers have the language in their own "…" menu */
+    showsLanguage: Boolean = true,
     content: @Composable (Modifier) -> Unit,
 ) {
+    val loc = LocalLocalizer.current
     TintedBackground(tint) {
         Scaffold(
             containerColor = Color.Transparent,
@@ -83,7 +86,10 @@ fun TintedScreen(
                     navigationIcon = {
                         IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) }
                     },
-                    actions = { actions() },
+                    actions = {
+                        actions()
+                        if (showsLanguage && loc != null) LanguageMenu(loc, showsName = false)
+                    },
                 )
             },
         ) { padding -> content(Modifier.padding(padding)) }

@@ -37,6 +37,12 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Verified
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.TouchApp
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -131,6 +137,10 @@ fun PrayerScreen(
     var followingLockScreen by remember { mutableStateOf(false) }
     var showStepPicker by remember { mutableStateOf(false) }
     var confirmOutsideApp by remember { mutableStateOf(false) }
+    var moreOpen by remember { mutableStateOf(false) }
+    var languageOpen by remember { mutableStateOf(false) }
+    /** Counting with a rosary in hand: a dark screen, a tap anywhere is the next bead */
+    var counting by remember { mutableStateOf(false) }
     /** The current praying (from its start) – changes when the prayer is started again, so additions start afresh */
     var runSeed by remember { mutableLongStateOf(progress.startDate(session.id) ?: 0L) }
     /** The own addition being written (null when the window is closed) */
@@ -269,6 +279,7 @@ fun PrayerScreen(
         TintedScreen(
             session.tint,
             onBack,
+            showsLanguage = false,
             actions = {
                 // The intention to offer the prayer for
                 IntentionMenu(loc, app, intentionId) { id ->
@@ -281,10 +292,40 @@ fun PrayerScreen(
                         contentDescription = loc.string(if (readingAloud) "ui_stop_reading" else "ui_read_aloud"),
                         tint = if (readingAloud) session.tint else LocalContentColor.current)
                 }
-                IconButton(onClick = { goTo(0) }) { Icon(Icons.Filled.Refresh, contentDescription = loc.string("ui_reset")) }
-                // Prayed elsewhere (e.g. in church) – mark it without going through the steps
-                IconButton(onClick = { confirmOutsideApp = true }) {
-                    Icon(Icons.Filled.Verified, contentDescription = loc.string("ui_mark_prayed"))
+                // The rest in one menu: counting mode, starting again, prayed elsewhere and the language
+                Box {
+                    IconButton(onClick = { moreOpen = true }) {
+                        Icon(Icons.Filled.MoreVert, contentDescription = loc.string("ui_more"))
+                    }
+                    PrayDropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text(loc.string("ui_counter_mode")) },
+                            leadingIcon = { Icon(Icons.Filled.TouchApp, null) },
+                            onClick = { moreOpen = false; counting = true },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(loc.string("ui_reset")) },
+                            leadingIcon = { Icon(Icons.Filled.Refresh, null) },
+                            onClick = { moreOpen = false; goTo(0) },
+                        )
+                        // Prayed elsewhere (e.g. in church) – mark it without going through the steps
+                        DropdownMenuItem(
+                            text = { Text(loc.string("ui_mark_prayed")) },
+                            leadingIcon = { Icon(Icons.Filled.Verified, null) },
+                            onClick = { moreOpen = false; confirmOutsideApp = true },
+                        )
+                        // The language of the app and of all prayers – a second menu in the same place
+                        DropdownMenuItem(
+                            text = { Text(loc.languageLabel()) },
+                            leadingIcon = { Icon(Icons.Filled.Language, null) },
+                            trailingIcon = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null) },
+                            onClick = { moreOpen = false; languageOpen = true },
+                        )
+                    }
+                    PrayDropdownMenu(expanded = languageOpen, onDismissRequest = { languageOpen = false }) {
+                        MenuHeader(loc.languageLabel())
+                        LanguageItems(loc) { languageOpen = false }
+                    }
                 }
             },
         ) { modifier ->
@@ -341,6 +382,16 @@ fun PrayerScreen(
                 }
             }
         }
+    }
+
+    if (counting) {
+        BeadCounterScreen(session, index, loc,
+            onMove = { page -> scope.launch { pager.scrollToPage(page) } },
+            onFinish = {
+                counting = false
+                finish(outsideApp = false)
+            },
+            onClose = { counting = false })
     }
 
     if (showStepPicker) {
@@ -516,7 +567,24 @@ private fun Chip(text: String) {
 // MARK: Beads
 
 @Composable
-private fun BeadTracker(count: Int, filled: Int, tint: Color) {
+fun BeadTracker(count: Int, filled: Int, tint: Color, showsCount: Boolean = true) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        // TalkBack reads "4 / 10" instead of each bead
+        modifier = Modifier.clearAndSetSemantics { contentDescription = "$filled / $count" },
+    ) {
+        Beads(count, filled, tint)
+        // "4 / 10" under the beads (the counting mode shows its own large number)
+        if (showsCount) {
+            Text("$filled / $count", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
+        }
+    }
+}
+
+@Composable
+private fun Beads(count: Int, filled: Int, tint: Color) {
     Row(horizontalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.padding(vertical = 4.dp)) {
         for (number in 1..count) {
             val isDone = number <= filled

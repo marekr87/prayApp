@@ -69,6 +69,8 @@ data class PrayerCompletion(val kind: Kind, val date: Long = System.currentTimeM
         data class PompeianDay(val day: Int) : Kind
         /** The daily decade of a rose of the Living Rosary */
         data class Rose(val mystery: RoseMystery, val roseId: String) : Kind
+        /** Another prayer by its log id: the Angelus, the Regina Caeli, a litany, the Way of the Cross */
+        data class Prayer(val id: String) : Kind
     }
 
     /** Prayer identifier as in the log (for name, icon and color) */
@@ -80,6 +82,7 @@ data class PrayerCompletion(val kind: Kind, val date: Long = System.currentTimeM
             is Kind.PompeianPart -> "pompeian.${kind.set.rawValue}"
             is Kind.PompeianDay -> "pompeian.glorious"
             is Kind.Rose -> "rose.${kind.roseId}"
+            is Kind.Prayer -> kind.id
         }
 }
 
@@ -256,9 +259,13 @@ class AppState(private val prefs: SharedPreferences) {
         completion = PrayerCompletion(PrayerCompletion.Kind.Additions(set))
     }
 
-    /** The Angelus or the Regina Caeli – into the history, without the summary */
-    fun finishAngelus(sessionId: String, outsideApp: Boolean) {
+    /** The Angelus or the Regina Caeli – the same summary with sharing as after the other prayers */
+    fun finishAngelus(sessionId: String, outsideApp: Boolean) = finishPrayer(sessionId, outsideApp)
+
+    /** A prayer without counters of its own (the Angelus, a litany, the Way of the Cross) */
+    fun finishPrayer(sessionId: String, outsideApp: Boolean) {
         record(sessionId, outsideApp)
+        completion = PrayerCompletion(PrayerCompletion.Kind.Prayer(sessionId))
     }
 
     fun finishChaplet(outsideApp: Boolean) {

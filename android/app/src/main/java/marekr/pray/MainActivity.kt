@@ -24,6 +24,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import marekr.pray.ui.TitleScreen
+import marekr.pray.ui.LocalLocalizer
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.core.content.ContextCompat
 import marekr.pray.ui.GuideScreen
 import marekr.pray.ui.LocalDarkTheme
@@ -100,7 +102,9 @@ class MainActivity : ComponentActivity() {
                         navigationBarStyle = SystemBarStyle.auto(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT) { dark },
                     )
                 }
-                PrayNavigation(loc, app, additions, settings, reminders, pendingRoute.value) { pendingRoute.value = null }
+                CompositionLocalProvider(LocalLocalizer provides loc) {
+                    PrayNavigation(loc, app, additions, settings, reminders, pendingRoute.value) { pendingRoute.value = null }
+                }
             }
         }
     }
