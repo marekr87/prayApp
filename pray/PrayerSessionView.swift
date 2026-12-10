@@ -204,8 +204,9 @@ struct PrayerSessionView: View {
                 .accessibilityLabel(loc.string("ui_more"))
             }
         }
-        .confirmationDialog(loc.string("ui_mark_prayed_title"), isPresented: $confirmOutsideApp,
-                            titleVisibility: .visible) {
+        // An alert in the middle with Cancel – a dialog from a menu item became a popover without it
+        .alert(loc.string("ui_mark_prayed_title"), isPresented: $confirmOutsideApp) {
+            Button(loc.string("ui_cancel"), role: .cancel) {}
             Button(loc.string("ui_mark_prayed_confirm")) { finish(outsideApp: true) }
         } message: {
             Text(loc.string("ui_mark_prayed_message"))

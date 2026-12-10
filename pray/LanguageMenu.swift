@@ -47,13 +47,17 @@ struct LanguageMenu: View {
 
 extension View {
     /// The globe among the buttons on the right of the navigation bar
+    /// Without the globe no toolbar item is added at all (an empty one still left a tiny button)
+    @ViewBuilder
     func languageMenuInToolbar(_ shown: Bool = true) -> some View {
-        toolbar {
-            if shown {
+        if shown {
+            toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     LanguageMenu(showsName: false)
                 }
             }
+        } else {
+            self
         }
     }
 }
