@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import marekr.pray.AppState
+import androidx.compose.foundation.combinedClickable
 import marekr.pray.intentionShareText
 import androidx.compose.material.icons.filled.Share
 import marekr.pray.Localizer
@@ -297,7 +298,9 @@ private fun IntentionRow(loc: Localizer, app: AppState, intention: PrayerIntenti
             }
         },
     ) {
-        GlassCard(Modifier.fillMaxWidth(), onClick = onEdit) {
+        // Tap to change the words; touch and hold for the menu (as on iOS)
+        GlassCard(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp))
+            .combinedClickable(onClick = onEdit, onLongClick = { menu = true })) {
             Row(Modifier.padding(start = 18.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(intention.text, style = MaterialTheme.typography.bodyLarge)

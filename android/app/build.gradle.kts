@@ -18,8 +18,8 @@ android {
         applicationId = "marekr.pray"
         minSdk = 26
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.6"
     }
 
     // The upload key for Google Play, from android/keystore.properties (not in git).
@@ -73,6 +73,7 @@ dependencies {
     implementation(libs.glance.appwidget)
     implementation(libs.glance.material3)
     implementation(libs.play.review)
+    implementation(libs.androidx.fragment)
     debugImplementation(libs.compose.ui.tooling)
 
     testImplementation(libs.junit)
