@@ -75,15 +75,26 @@ private val YearSummary.TimeOfDay.icon: ImageVector
 
 /** From December to mid-January: an invitation on the home screen to look back at the year */
 @Composable
-fun YearSummaryRow(loc: Localizer, onClick: () -> Unit) {
+fun YearSummaryRow(loc: Localizer, onClick: () -> Unit) =
+    SummaryRow("${loc.string("ui_year_summary_title")} ${YearSummary.seasonYear()}", loc.string("ui_year_summary_home_hint"), onClick)
+
+/** In the first week of a month: the month before */
+@Composable
+fun MonthSummaryRow(loc: Localizer, onClick: () -> Unit) {
+    val (year, month) = YearSummary.previousMonth()
+    SummaryRow("${monthName(loc, month)} $year", loc.string("ui_month_summary_home_hint"), onClick)
+}
+
+@Composable
+private fun SummaryRow(title: String, hint: String, onClick: () -> Unit) {
     GlassCard(Modifier.fillMaxWidth(), onClick = onClick) {
         Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(52.dp).background(YEAR_TINT.copy(alpha = 0.55f), CircleShape), contentAlignment = Alignment.Center) {
                 Icon(Icons.Filled.AutoAwesome, contentDescription = null)
             }
             Column(Modifier.padding(start = 14.dp).weight(1f)) {
-                Text("${loc.string("ui_year_summary_title")} ${YearSummary.seasonYear()}", style = MaterialTheme.typography.titleMedium)
-                Text(loc.string("ui_year_summary_home_hint"), style = MaterialTheme.typography.bodySmall, maxLines = 2,
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(hint, style = MaterialTheme.typography.bodySmall, maxLines = 2,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f))
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
@@ -93,15 +104,24 @@ fun YearSummaryRow(loc: Localizer, onClick: () -> Unit) {
 }
 
 @Composable
-fun YearSummaryScreen(loc: Localizer, app: AppState, onBack: () -> Unit) {
-    var year by rememberSaveable { mutableIntStateOf(YearSummary.seasonYear()) }
-    val summary = remember(year, app.log, app.intentions) { YearSummary.make(year, app.log, app.intentions) }
+fun YearSummaryScreen(
+    loc: Localizer,
+    app: AppState,
+    onBack: () -> Unit,
+    /** The summary of the month before (from Home in the first week of a month) */
+    startsWithPreviousMonth: Boolean = false,
+) {
+    val start = if (startsWithPreviousMonth) YearSummary.previousMonth() else YearSummary.seasonYear() to null
+    var year by rememberSaveable { mutableIntStateOf(start.first) }
+    /** null – the whole year */
+    var month by rememberSaveable { mutableStateOf(start.second) }
+    val summary = remember(year, month, app.log, app.intentions) { YearSummary.make(year, app.log, app.intentions, month = month) }
     val years = (YearSummary.years(app.log) + year).toSet().sortedDescending()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
     // The share image: the number of prayers, rosaries and days of prayer
-    val title = "${loc.string("ui_year_summary_title")} $year"
+    val title = month?.let { "${monthName(loc, it)} $year" } ?: "${loc.string("ui_year_summary_title")} $year"
     val lines = buildList {
         add("${summary.prayers} · ${loc.string("ui_year_prayers")}")
         if (summary.rosaries > 0) add("${summary.rosaries} · ${loc.string("ui_year_rosaries")}")
@@ -123,8 +143,10 @@ fun YearSummaryScreen(loc: Localizer, app: AppState, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(loc.string("ui_year_summary_title"), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+            Text(month?.let { monthName(loc, it) } ?: loc.string("ui_year_summary_title"),
+                style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
             YearPicker(loc, year, years) { year = it }
+            MonthPicker(loc, month) { month = it }
 
             if (summary.isEmpty) {
                 Text(loc.string("ui_year_empty"), style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
@@ -187,6 +209,27 @@ private fun YearPicker(loc: Localizer, year: Int, years: List<Int>, onSelect: (I
                     text = { Text("$it") },
                     trailingIcon = { if (it == year) Icon(Icons.Filled.Check, null) },
                     onClick = { onSelect(it); open = false },
+                )
+            }
+        }
+    }
+}
+
+/** The year as a whole, or one of its months */
+@Composable
+private fun MonthPicker(loc: Localizer, month: Int?, onSelect: (Int?) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        TextButton(onClick = { open = true }) {
+            Text(month?.let { monthName(loc, it) } ?: loc.string("ui_year"), style = MaterialTheme.typography.titleSmall)
+            Icon(Icons.Filled.ArrowDropDown, contentDescription = loc.string("ui_month"))
+        }
+        PrayDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            (listOf<Int?>(null) + (1..12)).forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option?.let { monthName(loc, it) } ?: loc.string("ui_year")) },
+                    trailingIcon = { if (option == month) Icon(Icons.Filled.Check, null) },
+                    onClick = { onSelect(option); open = false },
                 )
             }
         }

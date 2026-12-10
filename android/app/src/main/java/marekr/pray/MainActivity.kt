@@ -175,6 +175,11 @@ object Routes {
     const val INTENTIONS = "intentions"
     const val PRAYERS = "prayers"
     const val YEAR_SUMMARY = "year"
+    const val MONTH_SUMMARY = "month"
+    const val WAY_OF_CROSS = "viacrucis"
+    const val LITANY = "litany/{id}"
+
+    fun litany(litany: Litany) = "litany/${litany.rawValue}"
 
     fun rosary(set: MysterySet) = "rosary/${set.rawValue}"
     fun additions(set: MysterySet) = "additions/${set.rawValue}"
@@ -300,6 +305,28 @@ private fun PrayNavigation(
             composable(Routes.YEAR_SUMMARY) {
                 YearSummaryScreen(loc, app, onBack = { nav.popBackStack() })
             }
+            composable(Routes.MONTH_SUMMARY) {
+                YearSummaryScreen(loc, app, onBack = { nav.popBackStack() }, startsWithPreviousMonth = true)
+            }
+            composable(Routes.WAY_OF_CROSS) {
+                val context = LocalContext.current
+                val language = loc.language(LanguageDomain.ROSARY)
+                val session = remember(language) { Sessions.wayOfTheCross(context, loc) }
+                PrayerScreen(session, loc, app, additions, settings, onLeave = reminders.reschedule, onBack = { nav.popBackStack() }) { outsideApp ->
+                    app.finishPrayer(session.id, outsideApp)
+                    nav.popBackStack(Routes.HOME, inclusive = false)
+                }
+            }
+            composable(Routes.LITANY, listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+                val litany = Litany.fromRaw(entry.arguments?.getString("id").orEmpty()) ?: Litany.LORETO
+                val context = LocalContext.current
+                val language = loc.language(LanguageDomain.ROSARY)
+                val session = remember(litany, language) { Sessions.litany(context, litany, loc) }
+                PrayerScreen(session, loc, app, additions, settings, onLeave = reminders.reschedule, onBack = { nav.popBackStack() }) { outsideApp ->
+                    app.finishPrayer(session.id, outsideApp)
+                    nav.popBackStack(Routes.HOME, inclusive = false)
+                }
+            }
             composable(Routes.INTENTIONS) {
                 IntentionsScreen(loc, app, onBack = { nav.popBackStack() })
             }
@@ -321,6 +348,15 @@ private fun PrayNavigation(
 
         // Summary with sharing after a finished prayer, novena part or novena day
         app.completion?.let { CompletionSheet(it, loc, app, onDismiss = { app.completion = null }) }
+
+        // A rating is asked for only when everything after the prayer has been seen
+        val activity = LocalContext.current as? android.app.Activity
+        val reviewReady = app.wantsReview && app.completion == null && app.newlyUnlocked.isEmpty()
+        LaunchedEffect(reviewReady) {
+            if (!reviewReady || activity == null) return@LaunchedEffect
+            app.wantsReview = false
+            ReviewPrompt.ask(activity, activity.getSharedPreferences("pray", Context.MODE_PRIVATE))
+        }
 
         AchievementToast(app, loc) {
             if (nav.currentDestination?.route != Routes.ACHIEVEMENTS) nav.navigate(Routes.ACHIEVEMENTS)

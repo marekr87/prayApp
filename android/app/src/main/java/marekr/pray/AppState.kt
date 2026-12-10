@@ -123,16 +123,66 @@ object PrayerLog {
     fun prayerDays(log: List<PrayerLogEntry>): Set<LocalDate> =
         log.filter { it.countsAsPrayerDay }.map { it.day }.toSet()
 
-    /** Number of consecutive prayer days (up to today or yesterday) */
-    fun streak(days: Set<LocalDate>, today: LocalDate = LocalDate.now()): Int {
-        var day = if (today in days) today else today.minusDays(1)
+    /** Number of consecutive prayer days (up to today or yesterday); one missed day a month is protected */
+    fun streak(days: Set<LocalDate>, today: LocalDate = LocalDate.now()): Int = streak(latestRun(days, grace = true), today)
+
+    /**
+     * The run of consecutive days ending at the latest prayer day – computed once when the log changes.
+     * With `grace`, one missed day a month between prayer days is protected (StreakGrace).
+     */
+    fun latestRun(days: Set<LocalDate>, grace: Boolean = false): PrayerRun? {
+        val last = days.maxOrNull() ?: return null
         var length = 0
-        while (day in days) {
-            length++
+        val usedMonths = mutableSetOf<Int>()
+        var day: LocalDate = last
+        while (true) {
+            if (day in days) {
+                length++
+            } else if (grace && day.minusDays(1) in days && StreakGrace.canBridge(day, usedMonths)) {
+                // A single missed day inside the run
+                length++
+                usedMonths += StreakGrace.monthKey(day)
+            } else {
+                break
+            }
             day = day.minusDays(1)
         }
-        return length
+        val next = last.plusDays(1)
+        val graceDay = if (grace && StreakGrace.canBridge(next, usedMonths)) next else null
+        return PrayerRun(last, length, graceDay)
     }
+
+    /** The current streak: the latest run counts while it ends today or yesterday */
+    fun streak(run: PrayerRun?, today: LocalDate = LocalDate.now()): Int {
+        run ?: return 0
+        val yesterday = today.minusDays(1)
+        if (run.lastDay == today || run.lastDay == yesterday) return run.length
+        // Yesterday was missed, but it is protected: today can still continue the run
+        if (run.graceDay == yesterday) return run.length
+        return 0
+    }
+}
+
+data class PrayerRun(
+    val lastDay: LocalDate,
+    val length: Int,
+    /** The missed day right after the run that would still be protected – while it is yesterday, the run goes on */
+    val graceDay: LocalDate? = null,
+)
+
+/**
+ * Protecting the streak: one missed day in a calendar month does not break it and counts as a day
+ * of the run. Only days from `SINCE` on – earlier runs stay as they were, so the streak
+ * achievements (and the cards they bring) earned before do not change.
+ */
+object StreakGrace {
+    val SINCE: LocalDate = LocalDate.of(2027, 2, 1)
+
+    /** Whether the missed day can be protected, when the run already protected days in `usedMonths` */
+    fun canBridge(missed: LocalDate, usedMonths: Set<Int>): Boolean =
+        !missed.isBefore(SINCE) && monthKey(missed) !in usedMonths
+
+    fun monthKey(day: LocalDate): Int = day.year * 12 + day.monthValue
 }
 
 // MARK: - App state
@@ -151,6 +201,8 @@ class AppState(private val prefs: SharedPreferences) {
 
     /** The most recently finished prayer – shows a summary with sharing */
     var completion by mutableStateOf<PrayerCompletion?>(null)
+    /** Set after a prayer when it is a good moment to ask for a rating (see ReviewPrompt) */
+    var wantsReview by mutableStateOf(false)
     /** Achievements unlocked by the latest prayers – shown as a toast */
     var newlyUnlocked by mutableStateOf<List<String>>(emptyList())
         private set
@@ -158,7 +210,10 @@ class AppState(private val prefs: SharedPreferences) {
     // Computed once whenever the log changes – screens read them on every redraw
     val achievements: Map<String, AchievementStatus> by derivedStateOf { Achievements.evaluate(log) }
     val prayerDays: Set<LocalDate> by derivedStateOf { PrayerLog.prayerDays(log) }
-    val streak: Int get() = PrayerLog.streak(prayerDays)
+    private val latestRun: PrayerRun? by derivedStateOf { PrayerLog.latestRun(prayerDays, grace = true) }
+    val streak: Int get() = PrayerLog.streak(latestRun)
+    /** Yesterday was missed but is protected (StreakGrace), so a prayer today continues the streak */
+    val isStreakProtected: Boolean get() = latestRun?.graceDay == LocalDate.now().minusDays(1)
     val isTodayPrayerDay: Boolean get() = LocalDate.now() in prayerDays
 
     // MARK: Intentions
@@ -352,6 +407,7 @@ class AppState(private val prefs: SharedPreferences) {
             roseMystery = roseMystery, intentionId = intention?.id, intention = intention?.text)
         val after = unlockedIds(achievements)
         newlyUnlocked = newlyUnlocked + Achievements.all.map { it.id }.filter { it in after && it !in before }
+        if (!outsideApp && ReviewPrompt.shouldAsk(prefs, prayerDays.size, streak)) wantsReview = true
         save("prayerLog", log)
     }
 

@@ -52,6 +52,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import marekr.pray.Achievements
+import marekr.pray.Challenge
+import marekr.pray.Challenges
+import marekr.pray.Litany
+import marekr.pray.WayOfTheCross
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Stars
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.semantics.semantics
 import marekr.pray.AppState
 import marekr.pray.AppLanguage
 import marekr.pray.Localizer
@@ -104,8 +112,11 @@ fun HomeScreen(loc: Localizer, app: AppState, onOpen: (String) -> Unit) {
             }
 
             WeekStrip(loc, app) { onOpen(Routes.HISTORY) }
+            // The challenge of the season: Advent, Lent, May, October
+            Challenges.current()?.let { ChallengeRow(loc, app, it) }
             LiturgyRow(loc) { onOpen(Routes.LITURGY) }
             if (YearSummary.isSeason() && app.log.isNotEmpty()) YearSummaryRow(loc) { onOpen(Routes.YEAR_SUMMARY) }
+            else if (YearSummary.isMonthSeason() && app.log.isNotEmpty()) MonthSummaryRow(loc) { onOpen(Routes.MONTH_SUMMARY) }
             IntentionsRow(loc, app) { onOpen(Routes.INTENTIONS) }
             AchievementsRow(loc, app) { onOpen(Routes.ACHIEVEMENTS) }
         }
@@ -177,7 +188,10 @@ private fun WeekStrip(loc: Localizer, app: AppState, onClick: () -> Unit) {
                     Counter(Icons.Filled.Verified, prayerDays.size, "${loc.string("ui_prayer_days")}: ${prayerDays.size}")
                 }
                 if (app.streak > 0) {
-                    Counter(Icons.Filled.LocalFireDepartment, app.streak, "${loc.string("ui_streak")}: ${app.streak}")
+                    // A shield while yesterday was missed but protected – today keeps the streak going
+                    val protected = !app.isTodayPrayerDay && app.isStreakProtected
+                    Counter(if (protected) Icons.Filled.Shield else Icons.Filled.LocalFireDepartment, app.streak,
+                        "${loc.string("ui_streak")}: ${app.streak}" + if (protected) ". ${loc.string("ui_streak_protected")}" else "")
                 }
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
@@ -203,6 +217,30 @@ private fun WeekStrip(loc: Localizer, app: AppState, onClick: () -> Unit) {
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/** The challenge of the season with its progress */
+@Composable
+private fun ChallengeRow(loc: Localizer, app: AppState, challenge: Challenge) {
+    val done = minOf(Challenges.days(challenge, app.log).size, challenge.target)
+    val finished = done >= challenge.target
+    GlassCard(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(52.dp).background(challenge.kind.tint.copy(alpha = 0.55f), CircleShape),
+                contentAlignment = Alignment.Center) {
+                Icon(if (finished) Icons.Filled.Verified else PrayIcons.achievement("challenge_${challenge.kind.rawValue}"), null)
+            }
+            Column(Modifier.padding(start = 14.dp).weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(loc.string(challenge.kind.titleKey), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(loc.string(challenge.kind.descKey).replace("%d", "${challenge.target}"), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f))
+                LinearProgressIndicator(progress = { done.toFloat() / challenge.target }, modifier = Modifier.fillMaxWidth(),
+                    color = challenge.kind.tint)
+                Text("$done / ${challenge.target}", style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f))
             }
         }
     }
@@ -284,6 +322,12 @@ fun PrayersScreen(loc: Localizer, app: AppState, onBack: () -> Unit, onOpen: (St
                 null,
                 ANGELUS_TINT,
             ) { onOpen(Routes.ANGELUS) }
+            PrayerCard(Icons.Filled.Stars, loc.title(Litany.LORETO.titleKey), null, Litany.TINT) {
+                onOpen(Routes.litany(Litany.LORETO))
+            }
+            PrayerCard(PrayIcons.latinCross, loc.string(WayOfTheCross.TITLE_KEY), loc.string("ui_way_of_cross_hint"), WayOfTheCross.TINT) {
+                onOpen(Routes.WAY_OF_CROSS)
+            }
         }
     }
 }

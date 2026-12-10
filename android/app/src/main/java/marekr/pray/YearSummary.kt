@@ -7,6 +7,8 @@ import java.time.ZoneId
 /** What a year of prayer looked like – worked out from the history and the intentions (as on iOS). */
 data class YearSummary(
     val year: Int,
+    /** 1…12 for the summary of one month, null for the whole year */
+    val month: Int? = null,
     val prayers: Int = 0,
     /** Whole rosaries, also with additions */
     val rosaries: Int = 0,
@@ -45,8 +47,12 @@ data class YearSummary(
         private fun time(millis: Long, zone: ZoneId) = Instant.ofEpochMilli(millis).atZone(zone)
 
         fun make(year: Int, log: List<PrayerLogEntry>, intentions: List<PrayerIntention>,
-                 zone: ZoneId = ZoneId.systemDefault()): YearSummary {
-            val entries = log.filter { time(it.date, zone).year == year }
+                 zone: ZoneId = ZoneId.systemDefault(), month: Int? = null): YearSummary {
+            fun inPeriod(millis: Long): Boolean {
+                val at = time(millis, zone)
+                return at.year == year && (month == null || at.monthValue == month)
+            }
+            val entries = log.filter { inPeriod(it.date) }
             var rosaries = 0; var chaplets = 0; var pompeian = 0; var rose = 0
             val sets = mutableMapOf<MysterySet, Int>()
             val times = mutableMapOf<TimeOfDay, Int>()
@@ -67,6 +73,7 @@ data class YearSummary(
             val days = entries.filter { countsAsPrayerDay(it, zone) }.map { time(it.date, zone).toLocalDate() }.toSet()
             return YearSummary(
                 year = year,
+                month = month,
                 prayers = entries.size,
                 rosaries = rosaries, chaplets = chaplets, pompeianParts = pompeian, roseDecades = rose,
                 prayerDays = days.size,
@@ -74,8 +81,9 @@ data class YearSummary(
                 // Ties go to the earlier one, so the result does not change between runs
                 topMysteries = MysterySet.entries.filter { it in sets }.maxByOrNull { sets.getValue(it) },
                 timeOfDay = TimeOfDay.entries.filter { it in times }.maxByOrNull { times.getValue(it) },
-                busiestMonth = months.keys.sorted().maxByOrNull { months.getValue(it) },
-                answeredIntentions = intentions.count { i -> i.answered?.let { time(it, zone).year == year } ?: false },
+                // Within one month there is no busiest month to show
+                busiestMonth = if (month != null) null else months.keys.sorted().maxByOrNull { months.getValue(it) },
+                answeredIntentions = intentions.count { i -> i.answered?.let(::inPeriod) ?: false },
             )
         }
 
@@ -103,6 +111,13 @@ data class YearSummary(
         /** From December to mid-January the home screen invites to look back at the year */
         fun isSeason(date: LocalDate = LocalDate.now()): Boolean =
             date.monthValue == 12 || (date.monthValue == 1 && date.dayOfMonth <= 15)
+
+        /** In the first week of a month the home screen invites to look back at the month before */
+        fun isMonthSeason(date: LocalDate = LocalDate.now()): Boolean = date.dayOfMonth <= 7 && !isSeason(date)
+
+        /** The month before (year and month) */
+        fun previousMonth(date: LocalDate = LocalDate.now()): Pair<Int, Int> =
+            date.minusMonths(1).let { it.year to it.monthValue }
 
         /** The year shown in that season: the ending one in December, the past one in January */
         fun seasonYear(date: LocalDate = LocalDate.now()): Int = if (date.monthValue == 1) date.year - 1 else date.year

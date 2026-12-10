@@ -9,6 +9,7 @@ navigationCompose = "2.10.2"
 serialization = "1.13.0"
 junit = "4.13.2"
 glance = "1.2.0"
+playReview = "2.0.2"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
@@ -24,6 +25,7 @@ compose-material-icons = { module = "androidx.compose.material:material-icons-ex
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 junit = { module = "junit:junit", version.ref = "junit" }
 glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
+play-review = { module = "com.google.android.play:review-ktx", version.ref = "playReview" }
 glance-material3 = { module = "androidx.glance:glance-material3", version.ref = "glance" }
 
 [plugins]
