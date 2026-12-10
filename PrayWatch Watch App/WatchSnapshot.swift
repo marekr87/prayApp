@@ -62,6 +62,13 @@ struct WatchSnapshot: Codable, Equatable {
     /// The accessibility settings of the phone: the size of the prayer text (1 = as the system) and bold
     var textScale: Double?
     var boldText: Bool?
+    /// For the complication: the latest run of prayer days and the protected missed day after it
+    var streakLastDay: Date? = nil
+    var streakLength: Int? = nil
+    var streakGraceDay: Date? = nil
+    /// For the complication: MysterySet rawValue → its name and symbol
+    var mysteryNames: [String: String]? = nil
+    var mysterySymbols: [String: String]? = nil
 }
 
 extension WatchSnapshot {

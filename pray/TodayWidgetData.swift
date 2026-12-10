@@ -22,6 +22,8 @@ struct TodaySnapshot: Codable, Equatable {
     /// The latest run of prayer days: it counts while it ends today or yesterday
     var streakLastDay: Date?
     var streakLength: Int
+    /// A missed day after the run that is protected – while it is yesterday, the run goes on
+    var streakGraceDay: Date? = nil
     var prayerDaysTitle: String
     var prayerDays: Int
     var pompeianTitle: String
@@ -65,6 +67,7 @@ enum TodayWidgetData {
             streakTitle: loc.string("ui_streak"),
             streakLastDay: run?.lastDay,
             streakLength: run?.length ?? 0,
+            streakGraceDay: run?.graceDay,
             prayerDaysTitle: loc.string("ui_prayer_days"),
             prayerDays: app.prayerDays,
             pompeianTitle: loc.title("text_pompeian"),
@@ -107,6 +110,8 @@ enum DeepLink {
     static let pompeian = URL(string: "\(scheme)://pompeian")!
     static let history = URL(string: "\(scheme)://history")!
     static let angelus = URL(string: "\(scheme)://angelus")!
+    static let collection = URL(string: "\(scheme)://collection")!
+    static func card(_ id: String) -> URL { URL(string: "\(scheme)://card/\(id)")! }
 
     /// The screens to show for a link; nil when the link is not ours
     static func routes(for url: URL) -> [Route]? {
@@ -119,6 +124,14 @@ enum DeepLink {
         case "pompeian": return [.pompeian]
         case "history": return [.history]
         case "angelus": return [.angelus]
+        case "collection": return [.collection]
+        case "intention": return SharedIntention.text(from: url).map { [.sharedIntention($0)] } ?? [.intentions]
+        case "rose": return RoseInvite(url: url).map { [.roseInvite($0)] } ?? [.rose]
+        case "card":
+            let id = url.lastPathComponent
+            guard let card = CardCollection.byId[id] else { return [.collection] }
+            // Back from the card leads to its album
+            return [.collection, .cards(card.category), .card(id)]
         default: return []
         }
     }

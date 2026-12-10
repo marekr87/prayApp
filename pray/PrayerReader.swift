@@ -1,4 +1,5 @@
 import AVFoundation
+import MediaPlayer
 import Observation
 
 /// Reads the prayers aloud with a voice of the system – on the device, without the internet.
@@ -15,9 +16,46 @@ final class PrayerReader: NSObject, AVSpeechSynthesizerDelegate {
     /// must not count as the end of this one – it would move the prayer on step after step.
     private var current: ObjectIdentifier?
 
+    /// The buttons of the Lock Screen, Control Center, headphones and the car while reading aloud
+    enum Command { case pause, resume, next, previous }
+    private var onCommand: ((Command) -> Void)?
+
     override init() {
         super.init()
         synthesizer.delegate = self
+        let center = MPRemoteCommandCenter.shared()
+        func handle(_ command: MPRemoteCommand, _ action: Command) {
+            command.addTarget { [weak self] _ in
+                guard let self, let onCommand = self.onCommand else { return .noActionableNowPlayingItem }
+                onCommand(action)
+                return .success
+            }
+        }
+        handle(center.pauseCommand, .pause)
+        handle(center.playCommand, .resume)
+        handle(center.togglePlayPauseCommand, .pause)
+        handle(center.nextTrackCommand, .next)
+        handle(center.previousTrackCommand, .previous)
+    }
+
+    /// While reading aloud, the prayer shows as playing on the Lock Screen and in Control Center
+    /// (also with the screen locked – the reading goes on in the background)
+    func showNowPlaying(prayer: String, step: String, index: Int, count: Int, onCommand: @escaping (Command) -> Void) {
+        self.onCommand = onCommand
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = [
+            MPMediaItemPropertyTitle: step,
+            MPMediaItemPropertyAlbumTitle: prayer,
+            MPMediaItemPropertyArtist: "Pray",
+            MPNowPlayingInfoPropertyPlaybackQueueIndex: index,
+            MPNowPlayingInfoPropertyPlaybackQueueCount: count,
+            MPNowPlayingInfoPropertyPlaybackRate: 1.0,
+        ]
+    }
+
+    /// Reading has ended – the prayer is no longer shown as playing
+    func clearNowPlaying() {
+        onCommand = nil
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
     }
 
     /// The best installed voice for a language: the user's region first, then the highest quality.

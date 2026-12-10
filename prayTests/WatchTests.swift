@@ -38,6 +38,14 @@ struct WatchTests {
     }
 
     /// The data goes to the watch compressed and comes back the same
+    /// The complication on the watch face: the mysteries of the day and the streak
+    @Test func complicationData() {
+        let snapshot = WatchSnapshot.make(loc: Localizer(), app: AppState())
+        #expect(snapshot.mysteryNames?.count == MysterySet.allCases.count)
+        #expect(snapshot.mysterySymbols?.count == MysterySet.allCases.count)
+        #expect(snapshot.words["streak"]?.isEmpty == false)
+    }
+
     @Test func snapshotRoundTrips() throws {
         let snapshot = WatchSnapshot.make(loc: Localizer(), app: AppState())
         let data = try #require(WatchBridge.encode(snapshot))

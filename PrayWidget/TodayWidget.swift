@@ -21,6 +21,8 @@ struct TodaySnapshot: Codable, Equatable {
     /// The latest run of prayer days: it counts while it ends today or yesterday
     var streakLastDay: Date?
     var streakLength: Int
+    /// A missed day after the run that is protected – while it is yesterday, the run goes on
+    var streakGraceDay: Date? = nil
     var prayerDaysTitle: String
     var prayerDays: Int
     var pompeianTitle: String
@@ -75,7 +77,9 @@ struct TodayEntry: TimelineEntry {
         let today = calendar.startOfDay(for: date)
         guard let yesterday = calendar.date(byAdding: .day, value: -1, to: today) else { return 0 }
         let lastDay = calendar.startOfDay(for: last)
-        return lastDay == today || lastDay == yesterday ? snapshot.streakLength : 0
+        if lastDay == today || lastDay == yesterday { return snapshot.streakLength }
+        if let grace = snapshot.streakGraceDay, calendar.startOfDay(for: grace) == yesterday { return snapshot.streakLength }
+        return 0
     }
 
     /// Whether there was a prayer on the day of this entry

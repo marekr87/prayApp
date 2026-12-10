@@ -10,6 +10,9 @@
 		EA0D3EBB308E342F000DB9F4 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EA0D3EBA308E342F000DB9F4 /* WidgetKit.framework */; };
 		EA0D3EBD308E342F000DB9F4 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EA0D3EBC308E342F000DB9F4 /* SwiftUI.framework */; };
 		EA0D3EC8308E342F000DB9F4 /* PrayWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = EA0D3EB8308E342F000DB9F4 /* PrayWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		EAA6BC8E30C875C9009D570D /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EA0D3EBA308E342F000DB9F4 /* WidgetKit.framework */; };
+		EAA6BC8F30C875C9009D570D /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EA0D3EBC308E342F000DB9F4 /* SwiftUI.framework */; };
+		EAA6BC9A30C875C9009D570D /* PrayWatchWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = EAA6BC8D30C875C9009D570D /* PrayWatchWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		EAD376C330C554B90044839A /* PrayWatch Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = EAD376B930C554B90044839A /* PrayWatch Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -20,6 +23,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = EA0D3EB7308E342F000DB9F4;
 			remoteInfo = PrayWidgetExtension;
+		};
+		EAA6BC9830C875C9009D570D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000000000000000000010 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EAA6BC8C30C875C9009D570D;
+			remoteInfo = PrayWatchWidgetExtension;
 		};
 		EACAF295308BCA7700E93822 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -49,6 +59,17 @@
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EAA6BC9F30C875C9009D570D /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				EAA6BC9A30C875C9009D570D /* PrayWatchWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		EAD376C430C554B90044839A /* Embed Watch Content */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -67,6 +88,8 @@
 		EA0D3EB8308E342F000DB9F4 /* PrayWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PrayWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		EA0D3EBA308E342F000DB9F4 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = /System/Library/Frameworks/WidgetKit.framework; sourceTree = "<absolute>"; };
 		EA0D3EBC308E342F000DB9F4 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = /System/Library/Frameworks/SwiftUI.framework; sourceTree = "<absolute>"; };
+		EAA6BC8D30C875C9009D570D /* PrayWatchWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PrayWatchWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		EAA6BCA230C875FC009D570D /* PrayWatchWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PrayWatchWidgetExtension.entitlements; sourceTree = "<group>"; };
 		EACAF288308BC7BF00E93822 /* prayTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = prayTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		EAD376B930C554B90044839A /* PrayWatch Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "PrayWatch Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		EAE47FF13095244E00F31782 /* prayUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = prayUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -81,11 +104,28 @@
 			);
 			target = EA0D3EB7308E342F000DB9F4 /* PrayWidgetExtension */;
 		};
+		EAA6BC9B30C875C9009D570D /* Exceptions for "PrayWatchWidget" folder in "PrayWatchWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = EAA6BC8C30C875C9009D570D /* PrayWatchWidgetExtension */;
+		};
+		EABFBE4230C876B300769735 /* Exceptions for "pray" folder in "pray" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A10000000000000000000006 /* pray */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A10000000000000000000002 /* pray */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				EABFBE4230C876B300769735 /* Exceptions for "pray" folder in "pray" target */,
+			);
 			path = pray;
 			sourceTree = "<group>";
 		};
@@ -95,6 +135,14 @@
 				EA0D3ECC308E342F000DB9F4 /* Exceptions for "PrayWidget" folder in "PrayWidgetExtension" target */,
 			);
 			path = PrayWidget;
+			sourceTree = "<group>";
+		};
+		EAA6BC9030C875C9009D570D /* PrayWatchWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				EAA6BC9B30C875C9009D570D /* Exceptions for "PrayWatchWidget" folder in "PrayWatchWidgetExtension" target */,
+			);
+			path = PrayWatchWidget;
 			sourceTree = "<group>";
 		};
 		EACAF289308BC7BF00E93822 /* prayTests */ = {
@@ -131,6 +179,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EAA6BC8A30C875C9009D570D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EAA6BC8F30C875C9009D570D /* SwiftUI.framework in Frameworks */,
+				EAA6BC8E30C875C9009D570D /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		EACAF285308BC7BF00E93822 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -158,12 +215,14 @@
 		A10000000000000000000004 = {
 			isa = PBXGroup;
 			children = (
+				EAA6BCA230C875FC009D570D /* PrayWatchWidgetExtension.entitlements */,
 				EAEC7CE430C44CCB00C703D3 /* PrayWidgetExtension.entitlements */,
 				A10000000000000000000002 /* pray */,
 				EACAF289308BC7BF00E93822 /* prayTests */,
 				EA0D3EBE308E342F000DB9F4 /* PrayWidget */,
 				EAE47FF23095244E00F31782 /* prayUITests */,
 				EAD376BA30C554B90044839A /* PrayWatch Watch App */,
+				EAA6BC9030C875C9009D570D /* PrayWatchWidget */,
 				EA0D3EB9308E342F000DB9F4 /* Frameworks */,
 				A10000000000000000000005 /* Products */,
 			);
@@ -177,6 +236,7 @@
 				EA0D3EB8308E342F000DB9F4 /* PrayWidgetExtension.appex */,
 				EAE47FF13095244E00F31782 /* prayUITests.xctest */,
 				EAD376B930C554B90044839A /* PrayWatch Watch App.app */,
+				EAA6BC8D30C875C9009D570D /* PrayWatchWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -239,6 +299,28 @@
 			productReference = EA0D3EB8308E342F000DB9F4 /* PrayWidgetExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		EAA6BC8C30C875C9009D570D /* PrayWatchWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EAA6BC9C30C875C9009D570D /* Build configuration list for PBXNativeTarget "PrayWatchWidgetExtension" */;
+			buildPhases = (
+				EAA6BC8930C875C9009D570D /* Sources */,
+				EAA6BC8A30C875C9009D570D /* Frameworks */,
+				EAA6BC8B30C875C9009D570D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				EAA6BC9030C875C9009D570D /* PrayWatchWidget */,
+			);
+			name = PrayWatchWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = PrayWatchWidgetExtension;
+			productReference = EAA6BC8D30C875C9009D570D /* PrayWatchWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		EACAF287308BC7BF00E93822 /* prayTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = EACAF28C308BC7BF00E93822 /* Build configuration list for PBXNativeTarget "prayTests" */;
@@ -269,10 +351,12 @@
 				EAD376B530C554B90044839A /* Sources */,
 				EAD376B630C554B90044839A /* Frameworks */,
 				EAD376B730C554B90044839A /* Resources */,
+				EAA6BC9F30C875C9009D570D /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				EAA6BC9930C875C9009D570D /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				EAD376BA30C554B90044839A /* PrayWatch Watch App */,
@@ -322,6 +406,9 @@
 					EA0D3EB7308E342F000DB9F4 = {
 						CreatedOnToolsVersion = 27.1;
 					};
+					EAA6BC8C30C875C9009D570D = {
+						CreatedOnToolsVersion = 27.2;
+					};
 					EACAF287308BC7BF00E93822 = {
 						CreatedOnToolsVersion = 27.1;
 						TestTargetID = A10000000000000000000006;
@@ -363,6 +450,7 @@
 				EA0D3EB7308E342F000DB9F4 /* PrayWidgetExtension */,
 				EAE47FF03095244E00F31782 /* prayUITests */,
 				EAD376B830C554B90044839A /* PrayWatch Watch App */,
+				EAA6BC8C30C875C9009D570D /* PrayWatchWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -376,6 +464,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		EA0D3EB6308E342F000DB9F4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EAA6BC8B30C875C9009D570D /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -420,6 +515,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		EAA6BC8930C875C9009D570D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		EACAF284308BC7BF00E93822 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -448,6 +550,11 @@
 			isa = PBXTargetDependency;
 			target = EA0D3EB7308E342F000DB9F4 /* PrayWidgetExtension */;
 			targetProxy = EA0D3EC6308E342F000DB9F4 /* PBXContainerItemProxy */;
+		};
+		EAA6BC9930C875C9009D570D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EAA6BC8C30C875C9009D570D /* PrayWatchWidgetExtension */;
+			targetProxy = EAA6BC9830C875C9009D570D /* PBXContainerItemProxy */;
 		};
 		EACAF296308BCA7700E93822 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -572,10 +679,11 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = pray/pray.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 16;
 				ENABLE_DEBUG_DYLIB = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = pray/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Pray;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
@@ -586,7 +694,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.6;
 				PRODUCT_BUNDLE_IDENTIFIER = marekr.pray;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -603,10 +711,11 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = pray/pray.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 16;
 				ENABLE_DEBUG_DYLIB = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = pray/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Pray;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
@@ -617,7 +726,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.6;
 				PRODUCT_BUNDLE_IDENTIFIER = marekr.pray;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -642,7 +751,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_ENTITLEMENTS = PrayWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 16;
 				ENABLE_APP_SANDBOX = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
@@ -664,7 +773,7 @@
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.6;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = marekr.pray.PrayWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -697,7 +806,7 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_ENTITLEMENTS = PrayWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 16;
 				ENABLE_APP_SANDBOX = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
@@ -719,7 +828,7 @@
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.6;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = marekr.pray.PrayWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -734,6 +843,100 @@
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 				XROS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Release;
+		};
+		EAA6BC9D30C875C9009D570D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_ENTITLEMENTS = PrayWatchWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 16;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PrayWatchWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = PrayWatchWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.6;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = marekr.pray.watchkitapp.PrayWatchWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		EAA6BC9E30C875C9009D570D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_ENTITLEMENTS = PrayWatchWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 16;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = PrayWatchWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = PrayWatchWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.6;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = marekr.pray.watchkitapp.PrayWatchWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
 			};
 			name = Release;
 		};
@@ -758,7 +961,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.6;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = marekr.prayTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -796,7 +999,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.6;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = marekr.prayTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -826,8 +1029,9 @@
 				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
 				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_ENTITLEMENTS = "PrayWatch Watch App/PrayWatch Watch App.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 16;
 				ENABLE_PREVIEWS = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
@@ -841,10 +1045,11 @@
 					"@executable_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.6;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = marekr.pray.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -871,8 +1076,9 @@
 				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
 				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CODE_SIGN_ENTITLEMENTS = "PrayWatch Watch App/PrayWatch Watch App.entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 16;
 				ENABLE_PREVIEWS = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
@@ -886,10 +1092,11 @@
 					"@executable_path/Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.6;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = marekr.pray.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
 				SDKROOT = watchos;
 				SKIP_INSTALL = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -923,7 +1130,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.6;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = marekr.prayUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -959,7 +1166,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 27.0;
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.6;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = marekr.prayUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1001,6 +1208,15 @@
 			buildConfigurations = (
 				EA0D3ECA308E342F000DB9F4 /* Debug */,
 				EA0D3ECB308E342F000DB9F4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EAA6BC9C30C875C9009D570D /* Build configuration list for PBXNativeTarget "PrayWatchWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EAA6BC9D30C875C9009D570D /* Debug */,
+				EAA6BC9E30C875C9009D570D /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

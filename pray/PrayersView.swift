@@ -57,6 +57,20 @@ struct PrayersView: View {
                             subtitle: nil,
                             tint: Sessions.angelusTint
                         )
+                        HomeView.card(
+                            route: .litany(Litany.loreto.rawValue),
+                            symbol: Litany.loreto.symbol,
+                            title: loc.title(Litany.loreto.titleKey),
+                            subtitle: nil,
+                            tint: Litany.tint
+                        )
+                        HomeView.card(
+                            route: .wayOfTheCross,
+                            symbol: WayOfTheCross.symbol,
+                            title: loc.string(WayOfTheCross.titleKey),
+                            subtitle: loc.string("ui_way_of_cross_hint"),
+                            tint: WayOfTheCross.tint
+                        )
                     }
                 }
                 .padding(.horizontal, 20)

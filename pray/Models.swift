@@ -67,6 +67,10 @@ enum MysterySet: String, CaseIterable, Identifiable, Hashable {
 enum Route: Hashable {
     /// All the prayers, behind the "Prayers" tile on the home screen
     case prayers
+    /// The collection of cards: all the albums, one album and one card (by its `Card.id`)
+    case collection
+    case cards(CardCategory)
+    case card(String)
     case rosaryMysteries
     case rosary(MysterySet)
     /// The rosary with additions: choosing the part and the mode, then praying
@@ -78,17 +82,33 @@ enum Route: Hashable {
     /// The roses: the only rose, the list of roses, or joining when there is none
     case rose
     case roseJoin
+    /// Joining from an invitation link
+    case roseInvite(RoseInvite)
     case roseDetail(String)
     case roseDecade(String)
     case roseMembers(String)
     case history
     case achievements
     case intentions
+    /// An intention from a link, offered to be added
+    case sharedIntention(String)
     case yearSummary
+    /// The summary of the month before
+    case monthSummary
     case liturgy
     /// The Angelus, or the Regina Caeli in the Easter season
     case angelus
+    case wayOfTheCross
+    /// A litany (Litany rawValue)
+    case litany(String)
     case guide
+    /// A screen of a prayer: its own menu has the language, so the globe is not added beside it
+    var isPrayer: Bool {
+        switch self {
+        case .rosary, .additions, .chaplet, .pompeianPart, .roseDecade, .angelus, .wayOfTheCross, .litany: true
+        default: false
+        }
+    }
 }
 
 // MARK: - Prayer step
@@ -331,6 +351,8 @@ enum SessionInfo {
     static func titleKey(for id: String) -> String {
         if id == "angelus" { return "ui_angelus_reminder" }
         if id == "regina" { return "text_regina_caeli" }
+        if id == WayOfTheCross.sessionId { return WayOfTheCross.titleKey }
+        if let litany = Litany.from(sessionId: id) { return litany.titleKey }
         if id.hasPrefix("chaplet") { return "text_chaplet" }
         if id.hasPrefix("pompeian") { return "text_pompeian" }
         if isRose(id) { return "text_rose" }
@@ -340,12 +362,16 @@ enum SessionInfo {
 
     static func symbol(for id: String) -> String {
         if id == "angelus" || id == "regina" { return "bell.fill" }
+        if id == WayOfTheCross.sessionId { return WayOfTheCross.symbol }
+        if let litany = Litany.from(sessionId: id) { return litany.symbol }
         if isRose(id) { return Sessions.roseSymbol }
         return mysterySet(for: id)?.symbol ?? "drop.fill"
     }
 
     static func tint(for id: String) -> Color {
         if id == "angelus" || id == "regina" { return Sessions.angelusTint }
+        if id == WayOfTheCross.sessionId { return WayOfTheCross.tint }
+        if id.hasPrefix(Litany.idPrefix) { return Litany.tint }
         if isRose(id) { return Sessions.roseTint }
         return mysterySet(for: id)?.tint ?? chapletTint
     }

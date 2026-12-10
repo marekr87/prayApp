@@ -31,16 +31,24 @@ struct HomeView: View {
                                 route: .prayers,
                                 symbol: "hands.and.sparkles.fill",
                                 title: loc.string("ui_prayers"),
-                                subtitle: "\(loc.title("text_day_mysteries")): \(loc.string(MysterySet.forToday().titleKey))",
-                                tint: Self.rosaryTint
+                                subtitle: loc.string("ui_prayers_hint"),
+                                tint: Self.rosaryTint,
+                                tintedGlass: false
                             )
 
                             weekStrip
+                            // The challenge of the season: Advent, Lent, May, October
+                            if let challenge = Challenges.current() {
+                                ChallengeRow(challenge: challenge)
+                            }
                             liturgyRow
                             if YearSummary.isSeason(), !app.log.isEmpty {
                                 yearSummaryRow
+                            } else if YearSummary.isMonthSeason(), !app.log.isEmpty {
+                                monthSummaryRow
                             }
                             intentionsRow
+                            collectionRow
                             achievementsRow
                         }
                     }
@@ -56,7 +64,7 @@ struct HomeView: View {
         .foregroundStyle(.primary)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) { languageMenu }
+            ToolbarItem(placement: .topBarLeading) { LanguageMenu() }
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink(value: Route.guide) {
                     Image(systemName: "questionmark.circle")
@@ -70,7 +78,7 @@ struct HomeView: View {
                 .accessibilityLabel(loc.title("text_settings"))
             }
         }
-        .sheet(isPresented: $showSettings) { SettingsView().appStyle() }
+        .sheet(isPresented: $showSettings) { SettingsView().appStyle(filtersPalette: false) }
     }
 
     // MARK: Header
@@ -109,39 +117,11 @@ struct HomeView: View {
         .padding(.top, 8)
     }
 
-    private var languageMenu: some View {
-        Menu {
-            // One choice changes the language of the app and all prayers; separate languages – in settings
-            // The system language first, in its own section titled "System" (like the system theme)
-            Section(loc.string("ui_appearance_system")) {
-                languageButton(Localizer.defaultLanguage)
-            }
-            Section {
-                ForEach(AppLanguage.ordered.dropFirst()) { language in
-                    languageButton(language)
-                }
-            }
-        } label: {
-            Label(loc.language.nativeName, systemImage: "globe")
-        }
-        .accessibilityLabel(loc.title("text_language"))
-    }
-
-    private func languageButton(_ language: AppLanguage) -> some View {
-        Button {
-            loc.selectAll(language)
-        } label: {
-            if language == loc.language && loc.usesSingleLanguage {
-                Label(language.nativeName, systemImage: "checkmark")
-            } else {
-                Text(language.nativeName)
-            }
-        }
-    }
-
     // MARK: Prayer cards
 
-    static func card(route: Route, symbol: String, title: String, subtitle: String?, tint: Color) -> some View {
+    /// `tintedGlass`: the card glass in the prayer color (the prayer cards) or neutral like the rows below it
+    static func card(route: Route, symbol: String, title: String, subtitle: String?, tint: Color,
+                     tintedGlass: Bool = true) -> some View {
         NavigationLink(value: route) {
             HStack(spacing: 16) {
                 Image(systemName: symbol)
@@ -172,7 +152,7 @@ struct HomeView: View {
             .contentShape(.rect(cornerRadius: 30))
         }
         .buttonStyle(.plain)
-        .glassEffect(.regular.tint(tint.opacity(0.25)).interactive(), in: .rect(cornerRadius: 30))
+        .glassEffect(.regular.tint(tint.opacity(tintedGlass ? 0.25 : 0)).interactive(), in: .rect(cornerRadius: 30))
         // For UI tests, independent of the app language
         .accessibilityIdentifier("home.\(String(describing: route))")
     }
@@ -217,7 +197,23 @@ struct HomeView: View {
 
     /// From December to mid-January: an invitation to look back at the year
     private var yearSummaryRow: some View {
-        NavigationLink(value: Route.yearSummary) {
+        summaryRow(route: .yearSummary,
+                   title: "\(loc.string("ui_year_summary_title")) \(String(YearSummary.seasonYear()))",
+                   hint: loc.string("ui_year_summary_home_hint"))
+    }
+
+    /// In the first week of a month: the month before
+    private var monthSummaryRow: some View {
+        let previous = YearSummary.previousMonth()
+        let date = Calendar.current.date(from: DateComponents(year: previous.year, month: previous.month, day: 1)) ?? .now
+        let name = loc.language == .latin ? "\(previous.month)"
+            : date.formatted(.dateTime.month(.wide).locale(Locale(identifier: loc.language.code))).capitalizedFirst
+        return summaryRow(route: .monthSummary, title: "\(name) \(String(previous.year))",
+                          hint: loc.string("ui_month_summary_home_hint"))
+    }
+
+    private func summaryRow(route: Route, title: String, hint: String) -> some View {
+        NavigationLink(value: route) {
             HStack(spacing: 14) {
                 Image(systemName: "sparkles")
                     .font(.title2)
@@ -225,9 +221,9 @@ struct HomeView: View {
                     .glassEffect(.regular.tint(Color(red: 0.55, green: 0.42, blue: 0.92).opacity(0.55)), in: .circle)
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("\(loc.string("ui_year_summary_title")) \(String(YearSummary.seasonYear()))")
+                    Text(title)
                         .font(.system(.headline))
-                    Text(loc.string("ui_year_summary_home_hint"))
+                    Text(hint)
                         .font(.footnote)
                         .foregroundStyle(Color.primary.opacity(0.75))
                         .lineLimit(2)
@@ -267,6 +263,47 @@ struct HomeView: View {
                 }
 
                 Spacer(minLength: 0)
+
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.primary.opacity(0.6))
+            }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect(cornerRadius: 30))
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 30))
+    }
+
+    /// The collection of cards: how many are collected, with the three newest
+    private var collectionRow: some View {
+        let recent = app.cardUnlocks.sorted { $0.value > $1.value }.prefix(3).compactMap { CardCollection.byId[$0.key] }
+        return NavigationLink(value: Route.collection) {
+            HStack(spacing: 14) {
+                Image(systemName: "person.crop.square.on.square.angled.fill")
+                    .font(.title2)
+                    .frame(width: 52, height: 52)
+                    .glassEffect(.regular.tint(Color(red: 0.85, green: 0.65, blue: 0.25).opacity(0.55)), in: .circle)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(loc.string("ui_collection"))
+                        .font(.system(.headline))
+                    Text("\(loc.string("ui_unlocked")): \(app.cardUnlocks.count) / \(CardCollection.all.count)")
+                        .font(.footnote)
+                        .foregroundStyle(Color.primary.opacity(0.75))
+                }
+
+                Spacer(minLength: 0)
+
+                HStack(spacing: -10) {
+                    ForEach(recent) { card in
+                        CardArt(card: card)
+                            .frame(width: 26, height: 32)
+                            .clipShape(.rect(cornerRadius: 6))
+                    }
+                }
+                .accessibilityHidden(true)
 
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
@@ -348,9 +385,12 @@ struct HomeView: View {
                             .accessibilityLabel("\(loc.string("ui_prayer_days")): \(prayerDays)")
                     }
                     if streak > 0 {
-                        Label("\(streak)", systemImage: "flame.fill")
+                        // A shield while yesterday was missed but protected – today keeps the streak going
+                        let protected = !app.isTodayPrayerDay && app.isStreakProtected
+                        Label("\(streak)", systemImage: protected ? "shield.lefthalf.filled" : "flame.fill")
                             .font(.subheadline.monospacedDigit().weight(.semibold))
-                            .accessibilityLabel("\(loc.string("ui_streak")): \(streak)")
+                            .accessibilityLabel("\(loc.string("ui_streak")): \(streak)"
+                                                + (protected ? ". \(loc.string("ui_streak_protected"))" : ""))
                     }
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.semibold))

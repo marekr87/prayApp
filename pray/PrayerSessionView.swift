@@ -38,6 +38,8 @@ struct PrayerSessionView: View {
     /// Reading aloud: each step is read and the prayer moves on by itself
     @State private var readingAloud = false
     @State private var showNoVoice = false
+    /// Counting with a rosary in hand: a dark screen, a tap anywhere is the next bead
+    @State private var counting = false
 
     private var language: AppLanguage { loc.language(for: session.domain) }
 
@@ -54,17 +56,48 @@ struct PrayerSessionView: View {
             return
         }
         readingAloud.toggle()
-        if readingAloud { readCurrentStep() } else { PrayerReader.shared.stop() }
+        if readingAloud { readCurrentStep() } else { stopReading() }
+    }
+
+    private func stopReading() {
+        readingAloud = false
+        PrayerReader.shared.stop()
+        PrayerReader.shared.clearNowPlaying()
+    }
+
+    /// The buttons of the Lock Screen and headphones: pause, go on, the next or the previous step
+    private func handle(_ command: PrayerReader.Command) {
+        switch command {
+        case .pause:
+            if readingAloud {
+                readingAloud = false
+                PrayerReader.shared.stop()
+            } else {
+                readingAloud = true
+                readCurrentStep()
+            }
+        case .resume:
+            if !readingAloud {
+                readingAloud = true
+                readCurrentStep()
+            }
+        case .next:
+            if !isLast { withAnimation(.smooth) { index += 1 } }
+        case .previous:
+            if !isFirst { withAnimation(.smooth) { index -= 1 } }
+        }
     }
 
     private func readCurrentStep() {
         let readStep = index
+        PrayerReader.shared.showNowPlaying(prayer: loc.title(session.titleKey), step: content(step.titleKey),
+                                          index: index, count: session.steps.count) { handle($0) }
         PrayerReader.shared.read(spokenText, in: language) {
             // Moves on only from the step that was read – not when the user has already moved on
             guard readingAloud, index == readStep else { return }
             if isLast {
                 // The prayer is finished by the user, as always
-                readingAloud = false
+                stopReading()
             } else {
                 withAnimation(.smooth) { index += 1 }
             }
@@ -143,26 +176,37 @@ struct PrayerSessionView: View {
                 }
                 .accessibilityLabel(loc.string(readingAloud ? "ui_stop_reading" : "ui_read_aloud"))
             }
+            // The rest in one menu of our own – with too many buttons iOS hides them in an overflow
+            // menu that did not open on smaller iPhones
             ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    withAnimation(.smooth) { index = 0 }
+                Menu {
+                    Button {
+                        counting = true
+                    } label: {
+                        Label(loc.string("ui_counter_mode"), systemImage: "hand.tap")
+                    }
+                    Button {
+                        withAnimation(.smooth) { index = 0 }
+                    } label: {
+                        Label(loc.string("ui_reset"), systemImage: "arrow.counterclockwise")
+                    }
+                    // Prayed elsewhere (e.g. in church) – mark it without going through the steps
+                    Button {
+                        confirmOutsideApp = true
+                    } label: {
+                        Label(loc.string("ui_mark_prayed"), systemImage: "checkmark.seal")
+                    }
+                    // The language of the app and of all prayers
+                    LanguageMenu()
                 } label: {
-                    Image(systemName: "arrow.counterclockwise")
+                    Image(systemName: "ellipsis.circle")
                 }
-                .accessibilityLabel(loc.string("ui_reset"))
-            }
-            // Prayed elsewhere (e.g. in church) – mark it without going through the steps
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    confirmOutsideApp = true
-                } label: {
-                    Image(systemName: "checkmark.seal")
-                }
-                .accessibilityLabel(loc.string("ui_mark_prayed"))
+                .accessibilityLabel(loc.string("ui_more"))
             }
         }
-        .confirmationDialog(loc.string("ui_mark_prayed_title"), isPresented: $confirmOutsideApp,
-                            titleVisibility: .visible) {
+        // An alert in the middle with Cancel – a dialog from a menu item became a popover without it
+        .alert(loc.string("ui_mark_prayed_title"), isPresented: $confirmOutsideApp) {
+            Button(loc.string("ui_cancel"), role: .cancel) {}
             Button(loc.string("ui_mark_prayed_confirm")) { finish(outsideApp: true) }
         } message: {
             Text(loc.string("ui_mark_prayed_message"))
@@ -209,14 +253,26 @@ struct PrayerSessionView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { syncWithSavedProgress() }
-            // Reading aloud is for the open prayer only
-            if phase == .background, readingAloud {
-                readingAloud = false
-                PrayerReader.shared.stop()
-            }
+            // Reading aloud goes on with the screen locked – the Lock Screen shows the prayer
+            // with its buttons (background audio)
             // The reminder about an unfinished prayer matters only once the prayer is left,
             // so it is scheduled then – not on every step while moving between cards
             if phase == .background { Reminders.refreshUnfinished(loc) }
+        }
+        .fullScreenCover(isPresented: $counting) {
+            BeadCounterView(session: session, index: $index) {
+                if isLast {
+                    // The summary comes after the counting screen has closed
+                    counting = false
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(400))
+                        advance()
+                    }
+                } else {
+                    advance()
+                }
+            }
+            .appStyle()
         }
         .sheet(isPresented: $showStepPicker) {
             StepPickerView(session: session, current: index) { newIndex in
@@ -243,8 +299,7 @@ struct PrayerSessionView: View {
             }
         }
         .onDisappear {
-            readingAloud = false
-            PrayerReader.shared.stop()
+            stopReading()
             UIApplication.shared.isIdleTimerDisabled = false
             PrayerLiveActivity.prayerClosed(sessionId: session.id)
             Reminders.refreshUnfinished(loc)
@@ -582,8 +637,25 @@ struct BeadTracker: View {
     let count: Int
     let filled: Int
     let tint: Color
+    /// "4 / 10" under the beads (the counting mode shows its own large number)
+    var showsCount = true
 
     var body: some View {
+        VStack(spacing: 4) {
+            beads
+            if showsCount {
+                Text("\(filled) / \(count)")
+                    .font(.footnote.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(Color.primary.opacity(0.7))
+                    .contentTransition(.numericText())
+                    .animation(.snappy, value: filled)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(filled) / \(count)")
+    }
+
+    private var beads: some View {
         GlassEffectContainer(spacing: 5) {
             HStack(spacing: 5) {
                 ForEach(1...count, id: \.self) { number in

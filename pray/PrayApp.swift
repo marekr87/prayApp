@@ -1,3 +1,4 @@
+import StoreKit
 import SwiftUI
 import UserNotifications
 
@@ -47,6 +48,7 @@ struct PrayApp: App {
 struct RootView: View {
     @Environment(AppState.self) private var app
     @Environment(Localizer.self) private var loc
+    @Environment(\.requestReview) private var requestReview
     @AppStorage("haptics") private var haptics = true
     @AppStorage(AccessibilityKeys.textScale) private var textScale = 1.0
     @AppStorage(AccessibilityKeys.boldText) private var boldText = false
@@ -166,7 +168,9 @@ struct RootView: View {
         NavigationStack(path: $path) {
             HomeView()
                 .navigationDestination(for: Route.self) { route in
+                    // The globe is on every screen, next to its other buttons
                     destination(for: route)
+                        .languageMenuInToolbar(!route.isPrayer)
                 }
         }
         .tint(.primary)
@@ -189,6 +193,22 @@ struct RootView: View {
                     }
             }
         }
+        // New cards of the collection are revealed one by one, after the achievements
+        .overlay {
+            // Not under the "prayer finished" sheet – the turn of the card must be seen
+            if app.newlyUnlocked.isEmpty, app.completion == nil, !app.newCards.isEmpty {
+                CardRevealView { id in path.append(.card(id)) }
+                    .transition(.opacity)
+            }
+        }
+        .animation(.spring(duration: 0.5), value: app.newCards)
+        // A rating is asked for only when everything after the prayer has been seen
+        .onChange(of: app.wantsReview && app.completion == nil && app.newlyUnlocked.isEmpty && app.newCards.isEmpty) { _, ready in
+            guard ready else { return }
+            app.wantsReview = false
+            ReviewPrompt.markAsked()
+            requestReview()
+        }
         .animation(.spring(duration: 0.5), value: app.newlyUnlocked)
         .sensoryFeedback(trigger: app.newlyUnlocked.count) { old, new in
             haptics && new > old ? SensoryFeedback.success : nil
@@ -200,6 +220,15 @@ struct RootView: View {
         switch route {
         case .prayers:
             PrayersView()
+
+        case .collection:
+            CollectionView()
+
+        case .cards(let category):
+            CardsView(category: category)
+
+        case .card(let id):
+            if let card = CardCollection.byId[id] { CardDetailView(card: card) }
 
         case .rosaryMysteries:
             RosaryMysteriesView()
@@ -240,6 +269,9 @@ struct RootView: View {
         case .roseJoin:
             RoseJoinView()
 
+        case .roseInvite(let invite):
+            RoseJoinView(invite: invite)
+
         case .roseDetail(let id):
             RoseView(roseId: id)
 
@@ -264,8 +296,15 @@ struct RootView: View {
         case .intentions:
             IntentionsView()
 
+        case .sharedIntention(let text):
+            IntentionsView(incoming: text)
+
         case .yearSummary:
             YearSummaryView()
+
+        case .monthSummary:
+            let previous = YearSummary.previousMonth()
+            YearSummaryView(year: previous.year, month: previous.month)
 
         case .liturgy:
             LiturgyView()
@@ -274,6 +313,22 @@ struct RootView: View {
             let session = Sessions.angelus(loc: loc)
             PrayerSessionView(session: session) { outsideApp in
                 app.finishAngelus(session.id, outsideApp: outsideApp)
+                path.removeAll()
+            }
+
+        case .litany(let id):
+            if let litany = Litany(rawValue: id) {
+                let session = Sessions.litany(litany, loc: loc)
+                PrayerSessionView(session: session) { outsideApp in
+                    app.finishPrayer(session.id, outsideApp: outsideApp)
+                    path.removeAll()
+                }
+            }
+
+        case .wayOfTheCross:
+            let session = Sessions.wayOfTheCross(loc: loc)
+            PrayerSessionView(session: session) { outsideApp in
+                app.finishPrayer(session.id, outsideApp: outsideApp)
                 path.removeAll()
             }
 
