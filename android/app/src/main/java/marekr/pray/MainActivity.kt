@@ -24,6 +24,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import marekr.pray.ui.TitleScreen
+import marekr.pray.ui.CollectionScreen
+import marekr.pray.ui.CardsScreen
+import marekr.pray.ui.CardDetailScreen
+import marekr.pray.ui.CardReveal
 import marekr.pray.ui.LocalLocalizer
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.core.content.ContextCompat
@@ -80,9 +84,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("pray", Context.MODE_PRIVATE)
         loc = Localizer(applicationContext, prefs)
-        val app = AppState(prefs)
+        val app = AppState(prefs, CardCollection.all(applicationContext))
         val additions = RosaryAdditions(applicationContext, prefs)
         settings = Settings(prefs)
+        app.rememberCollectedSaints()
         // A leftover Lock Screen card from a prayer that is no longer open (the prayer screen shows it again)
         PrayerLockScreen.end(applicationContext)
         // A screen not opened yet stays to open also when the activity is recreated
@@ -176,6 +181,12 @@ object Routes {
     const val PRAYERS = "prayers"
     const val YEAR_SUMMARY = "year"
     const val MONTH_SUMMARY = "month"
+    const val COLLECTION = "collection"
+    const val CARDS = "cards/{category}"
+    const val CARD = "card/{id}"
+
+    fun cards(category: CardCategory) = "cards/${category.rawValue}"
+    fun card(id: String) = "card/$id"
     const val WAY_OF_CROSS = "viacrucis"
     const val LITANY = "litany/{id}"
 
@@ -305,6 +316,17 @@ private fun PrayNavigation(
             composable(Routes.YEAR_SUMMARY) {
                 YearSummaryScreen(loc, app, onBack = { nav.popBackStack() })
             }
+            composable(Routes.COLLECTION) {
+                CollectionScreen(loc, app, onBack = { nav.popBackStack() }) { nav.navigate(Routes.cards(it)) }
+            }
+            composable(Routes.CARDS, listOf(navArgument("category") { type = NavType.StringType })) { entry ->
+                val category = CardCategory.fromRaw(entry.arguments?.getString("category").orEmpty()) ?: CardCategory.SAINTS
+                CardsScreen(loc, app, category, onBack = { nav.popBackStack() }) { nav.navigate(Routes.card(it)) }
+            }
+            composable(Routes.CARD, listOf(navArgument("id") { type = NavType.StringType })) { entry ->
+                val id = entry.arguments?.getString("id").orEmpty()
+                app.cards.firstOrNull { it.id == id }?.let { CardDetailScreen(loc, app, it, onBack = { nav.popBackStack() }) }
+            }
             composable(Routes.MONTH_SUMMARY) {
                 YearSummaryScreen(loc, app, onBack = { nav.popBackStack() }, startsWithPreviousMonth = true)
             }
@@ -351,7 +373,7 @@ private fun PrayNavigation(
 
         // A rating is asked for only when everything after the prayer has been seen
         val activity = LocalContext.current as? android.app.Activity
-        val reviewReady = app.wantsReview && app.completion == null && app.newlyUnlocked.isEmpty()
+        val reviewReady = app.wantsReview && app.completion == null && app.newlyUnlocked.isEmpty() && app.newCards.isEmpty()
         LaunchedEffect(reviewReady) {
             if (!reviewReady || activity == null) return@LaunchedEffect
             app.wantsReview = false
@@ -360,6 +382,11 @@ private fun PrayNavigation(
 
         AchievementToast(app, loc) {
             if (nav.currentDestination?.route != Routes.ACHIEVEMENTS) nav.navigate(Routes.ACHIEVEMENTS)
+        }
+
+        // New cards of the collection are revealed one by one, after the achievements and the summary
+        if (app.newlyUnlocked.isEmpty() && app.completion == null && app.newCards.isNotEmpty()) {
+            CardReveal(loc, app, settings.haptics) { nav.navigate(Routes.card(it)) }
         }
 
         AnimatedVisibility(showTitle, enter = EnterTransition.None, exit = fadeOut(tween(300))) {

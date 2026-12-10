@@ -136,7 +136,7 @@ fun SettingsScreen(
 
             Group(loc.string("ui_notifications"),
                 footer = if (permissionDenied) loc.string("ui_notifications_denied")
-                    else "${loc.string("ui_unfinished_hint")}\n${loc.string("ui_angelus_hint")}") {
+                    else "${loc.string("ui_unfinished_hint")}\n${loc.string("ui_angelus_hint")}\n${loc.string("ui_saint_reminder_hint")}") {
                 SwitchRow(loc.string("ui_daily_reminder"), settings.dailyOn) { toggleReminder(it) { on -> settings.dailyOn = on } }
                 if (settings.dailyOn) {
                     TimeRow(loc, settings.dailyTime) { settings.dailyTime = it; reminders.reschedule() }
@@ -154,6 +154,14 @@ fun SettingsScreen(
                 }
                 if (settings.angelusOn) {
                     TimeRow(loc, settings.angelusTime) { settings.angelusTime = it; reminders.reschedule() }
+                }
+                RowDivider()
+                // The saints of the collection on their memorials
+                SwitchRow(loc.string("ui_saint_reminder"), settings.saintOn) {
+                    toggleReminder(it) { on -> settings.saintOn = on }
+                }
+                if (settings.saintOn) {
+                    TimeRow(loc, settings.saintTime) { settings.saintTime = it; reminders.reschedule() }
                 }
             }
 

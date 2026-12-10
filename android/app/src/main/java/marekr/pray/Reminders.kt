@@ -33,7 +33,7 @@ object Reminders {
     /** A window of a few minutes – Android lets the app set such alarms without the exact-alarm permission */
     private const val WINDOW_MILLIS = 5 * 60 * 1000L
 
-    private enum class Kind(val requestCode: Int) { DAILY(1), UNFINISHED(2), ROSE_DAILY(3), ROSE_CHANGE(4), ANGELUS(5) }
+    private enum class Kind(val requestCode: Int) { DAILY(1), UNFINISHED(2), ROSE_DAILY(3), ROSE_CHANGE(4), ANGELUS(5), SAINT(6) }
 
     /** The screen a notification opens (a route in MainActivity) */
     const val EXTRA_ROUTE = "route"
@@ -55,6 +55,10 @@ object Reminders {
         // The Angelus at noon (or the chosen time) – the Regina Caeli in the Easter season, decided when it fires
         set(context, Kind.ANGELUS, null,
             if (prefs.getBoolean(ReminderKeys.ANGELUS_ON, false)) nextTime(now, time(prefs, ReminderKeys.ANGELUS_TIME, ReminderKeys.DEFAULT_ANGELUS_TIME)) else null)
+
+        // The saints of the collection on their memorials – checked when it fires, every morning
+        set(context, Kind.SAINT, null,
+            if (prefs.getBoolean(ReminderKeys.SAINT_ON, false)) nextTime(now, time(prefs, ReminderKeys.SAINT_TIME, ReminderKeys.DEFAULT_SAINT_TIME)) else null)
 
         // Evening reminder if a prayer started today has not been finished
         set(context, Kind.UNFINISHED, null, if (prefs.getBoolean(ReminderKeys.UNFINISHED_ON, false)) unfinishedTime(prefs, now) else null)
@@ -144,12 +148,32 @@ object Reminders {
             }
             Kind.ANGELUS -> loc.string(if (Liturgy.isEasterSeason(LocalDate.now())) "notif_regina_body" else "notif_angelus_body")
                 .takeIf { prefs.getBoolean(ReminderKeys.ANGELUS_ON, false) }
+            Kind.SAINT -> saintText(context, loc, prefs)?.first?.takeIf { prefs.getBoolean(ReminderKeys.SAINT_ON, false) }
             null -> null
         }
-        // Tapping the Angelus reminder opens the prayer itself
-        val route = if (kind == Kind.ANGELUS) Routes.ANGELUS else null
+        // Tapping the Angelus reminder opens the prayer itself; the saint – the card or the collection
+        val route = when (kind) {
+            Kind.ANGELUS -> Routes.ANGELUS
+            Kind.SAINT -> saintText(context, loc, prefs)?.second
+            else -> null
+        }
         if (text != null && notificationsAllowed(context)) show(context, kind!!.requestCode, text, route)
         rescheduleAll(context)
+    }
+
+    /**
+     * Who is remembered today and – while the card is still missing – that a prayer today brings it;
+     * with the screen to open (the card when it is the only one and already collected)
+     */
+    private fun saintText(context: Context, loc: Localizer, prefs: SharedPreferences): Pair<String, String>? {
+        val saints = CardCollection.saintsRemembered(context, LocalDate.now())
+        if (saints.isEmpty()) return null
+        val collected = prefs.getStringSet(ReminderKeys.COLLECTED_SAINTS, emptySet()).orEmpty()
+        val missing = saints.filter { it.id !in collected }
+        val names = saints.joinToString(" · ") { it.name(loc.language) }
+        val text = "${loc.string("notif_saint_title")}: " + if (missing.isEmpty()) names else "$names\n${loc.string("notif_saint_missing")}"
+        val route = if (missing.isEmpty() && saints.size == 1) Routes.card(saints[0].id) else Routes.COLLECTION
+        return text to route
     }
 
     private fun sessionName(loc: Localizer, prefs: SharedPreferences, id: String): String {

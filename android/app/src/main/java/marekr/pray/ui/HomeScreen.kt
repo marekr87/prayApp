@@ -118,6 +118,7 @@ fun HomeScreen(loc: Localizer, app: AppState, onOpen: (String) -> Unit) {
             if (YearSummary.isSeason() && app.log.isNotEmpty()) YearSummaryRow(loc) { onOpen(Routes.YEAR_SUMMARY) }
             else if (YearSummary.isMonthSeason() && app.log.isNotEmpty()) MonthSummaryRow(loc) { onOpen(Routes.MONTH_SUMMARY) }
             IntentionsRow(loc, app) { onOpen(Routes.INTENTIONS) }
+            CollectionRow(loc, app) { onOpen(Routes.COLLECTION) }
             AchievementsRow(loc, app) { onOpen(Routes.ACHIEVEMENTS) }
         }
     }

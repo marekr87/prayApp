@@ -188,7 +188,11 @@ object StreakGrace {
 // MARK: - App state
 
 /** Counters, the novena progress and the log of finished prayers – stored like on iOS (the same keys). */
-class AppState(private val prefs: SharedPreferences) {
+class AppState(
+    private val prefs: SharedPreferences,
+    /** The cards of the collection (CardCollection.all) */
+    val cards: List<Card> = emptyList(),
+) {
 
     var completedRosaries by mutableIntStateOf(prefs.getInt("completedRosaries", 0))
         private set
@@ -212,6 +216,21 @@ class AppState(private val prefs: SharedPreferences) {
     val prayerDays: Set<LocalDate> by derivedStateOf { PrayerLog.prayerDays(log) }
     private val latestRun: PrayerRun? by derivedStateOf { PrayerLog.latestRun(prayerDays, grace = true) }
     val streak: Int get() = PrayerLog.streak(latestRun)
+    /** The cards of the collection gathered so far and when (computed from the log, like the achievements) */
+    val cardUnlocks: Map<String, Long> by derivedStateOf { CardCollection.unlocks(log, achievements, cards) }
+    /** Cards that were just collected – shown one after another */
+    var newCards by mutableStateOf<List<String>>(emptyList())
+        private set
+
+    fun dismissFirstCard() {
+        newCards = newCards.drop(1)
+    }
+
+    /** For the notification about the saint of the day: the saints already in the collection */
+    fun rememberCollectedSaints() {
+        val saints = cards.filter { it.category == CardCategory.SAINTS && it.id in cardUnlocks }.map { it.id }
+        prefs.edit { putStringSet(ReminderKeys.COLLECTED_SAINTS, saints.toSet()) }
+    }
     /** Yesterday was missed but is protected (StreakGrace), so a prayer today continues the streak */
     val isStreakProtected: Boolean get() = latestRun?.graceDay == LocalDate.now().minusDays(1)
     val isTodayPrayerDay: Boolean get() = LocalDate.now() in prayerDays
@@ -397,6 +416,7 @@ class AppState(private val prefs: SharedPreferences) {
         roseMystery: String? = null,
     ) {
         val before = unlockedIds(achievements)
+        val cardsBefore = cardUnlocks.keys
         // A prayer marked as prayed elsewhere was prayed at that time, whenever it was opened in the app
         val startedAt = if (outsideApp) at else progress.startDate(sessionId)
         // The intention chosen while praying (if it still exists) goes with the prayer into the history
@@ -407,6 +427,9 @@ class AppState(private val prefs: SharedPreferences) {
             roseMystery = roseMystery, intentionId = intention?.id, intention = intention?.text)
         val after = unlockedIds(achievements)
         newlyUnlocked = newlyUnlocked + Achievements.all.map { it.id }.filter { it in after && it !in before }
+        // A day with achievements can bring several cards – a handful of messages is enough
+        newCards = (newCards + cards.map { it.id }.filter { it in cardUnlocks && it !in cardsBefore }).take(5)
+        rememberCollectedSaints()
         if (!outsideApp && ReviewPrompt.shouldAsk(prefs, prayerDays.size, streak)) wantsReview = true
         save("prayerLog", log)
     }

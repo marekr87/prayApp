@@ -45,12 +45,17 @@ object ReminderKeys {
     const val ROSE_TIME = "notifyRoseTime"
     const val ANGELUS_ON = "notifyAngelus"
     const val ANGELUS_TIME = "notifyAngelusTime"
+    const val SAINT_ON = "notifySaint"
+    const val SAINT_TIME = "notifySaintTime"
+    /** The saints already in the collection (written by the app state, read when the reminder fires) */
+    const val COLLECTED_SAINTS = "collectedSaints"
 
     const val DEFAULT_DAILY_TIME = 20 * 3600
     const val DEFAULT_UNFINISHED_TIME = 21 * 3600
     const val DEFAULT_ROSE_TIME = 19 * 3600
     /** Noon */
     const val DEFAULT_ANGELUS_TIME = 12 * 3600
+    const val DEFAULT_SAINT_TIME = 8 * 3600
 }
 
 /** The stored settings as Compose state, so screens redraw when they change */
@@ -81,6 +86,8 @@ class Settings(private val prefs: SharedPreferences) {
 
     var angelusOn by bool(ReminderKeys.ANGELUS_ON, false)
     var angelusTime by int(ReminderKeys.ANGELUS_TIME, ReminderKeys.DEFAULT_ANGELUS_TIME)
+    var saintOn by bool(ReminderKeys.SAINT_ON, false)
+    var saintTime by int(ReminderKeys.SAINT_TIME, ReminderKeys.DEFAULT_SAINT_TIME)
 
     /**
      * Puts every setting back as after installing the app. The prayer history, progress
@@ -103,6 +110,8 @@ class Settings(private val prefs: SharedPreferences) {
         roseTime = ReminderKeys.DEFAULT_ROSE_TIME
         angelusOn = false
         angelusTime = ReminderKeys.DEFAULT_ANGELUS_TIME
+        saintOn = false
+        saintTime = ReminderKeys.DEFAULT_SAINT_TIME
         textScale = 1f
         readingMode = false
         boldText = false
@@ -141,6 +150,7 @@ class Settings(private val prefs: SharedPreferences) {
             "appearance", "palette", "font", "appIcon", "haptics", "sounds", "lockScreen", "lockScreenText",
             ReminderKeys.DAILY_ON, ReminderKeys.DAILY_TIME, ReminderKeys.UNFINISHED_ON, ReminderKeys.UNFINISHED_TIME,
             ReminderKeys.ROSE_ON, ReminderKeys.ROSE_TIME, ReminderKeys.ANGELUS_ON, ReminderKeys.ANGELUS_TIME,
+            ReminderKeys.SAINT_ON, ReminderKeys.SAINT_TIME,
             RosaryAdditions.MODE_KEY, RosaryAdditions.FORM_KEY,
         ) + AccessibilityKeys.ALL
     }
