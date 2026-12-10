@@ -23,7 +23,8 @@ struct LanguageMenu: View {
         } label: {
             if showsName {
                 // In a toolbar a label shows only its icon unless asked otherwise
-                Label(loc.language.nativeName, systemImage: "globe")
+                // "Język: Polski" – clear also inside the prayer's "…" menu
+                Label("\(loc.title("text_language")): \(loc.language.nativeName)", systemImage: "globe")
                     .labelStyle(.titleAndIcon)
             } else {
                 Image(systemName: "globe")
