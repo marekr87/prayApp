@@ -214,7 +214,7 @@ class AppState(
     // Computed once whenever the log changes – screens read them on every redraw
     val achievements: Map<String, AchievementStatus> by derivedStateOf { Achievements.evaluate(log) }
     val prayerDays: Set<LocalDate> by derivedStateOf { PrayerLog.prayerDays(log) }
-    private val latestRun: PrayerRun? by derivedStateOf { PrayerLog.latestRun(prayerDays, grace = true) }
+    val latestRun: PrayerRun? by derivedStateOf { PrayerLog.latestRun(prayerDays, grace = true) }
     val streak: Int get() = PrayerLog.streak(latestRun)
     /** The cards of the collection gathered so far and when (computed from the log, like the achievements) */
     val cardUnlocks: Map<String, Long> by derivedStateOf { CardCollection.unlocks(log, achievements, cards) }
@@ -358,6 +358,25 @@ class AppState(
         completion = PrayerCompletion(kind)
     }
 
+    /** A prayer finished on the watch – into the history, as if prayed in the app (each one once) */
+    fun finishFromWatch(sessionId: String, startedAt: Long?, finishedAt: Long) {
+        if (log.any { it.sessionId == sessionId && kotlin.math.abs(it.date - finishedAt) < 1000 }) return
+        if (SessionInfo.isRosary(sessionId) || sessionId == "chaplet") adjustCounter(sessionId, 1)
+        // A part of the Pompeian novena moves the novena on, as on the phone
+        val novenaPart = sessionId.removePrefix("pompeian.").takeIf { sessionId.startsWith("pompeian.") }?.let { MysterySet.fromRaw(it) }
+        if (novenaPart != null) {
+            record(sessionId, outsideApp = false, at = finishedAt, knownStart = startedAt)
+            val wasFinished = pompeian.isFinished
+            pompeian = pompeian.completing(novenaPart)
+            if (!wasFinished) save("pompeian", pompeian)
+            return
+        }
+        // A decade of the Living Rosary keeps the mystery of that day
+        val rose = SessionInfo.roseId(sessionId)?.let { rose(it) }
+        val day = java.time.Instant.ofEpochMilli(finishedAt).atZone(ZoneId.systemDefault()).toLocalDate()
+        record(sessionId, outsideApp = false, at = finishedAt, roseMystery = rose?.mystery(day)?.id, knownStart = startedAt)
+    }
+
     fun isPompeianPartDone(set: MysterySet) = set.rawValue in pompeian.done
 
     fun resetPompeian() {
@@ -414,11 +433,13 @@ class AppState(
         at: Long = System.currentTimeMillis(),
         timeUnknown: Boolean = false,
         roseMystery: String? = null,
+        /** A prayer prayed on the watch brings its own start */
+        knownStart: Long? = null,
     ) {
         val before = unlockedIds(achievements)
         val cardsBefore = cardUnlocks.keys
         // A prayer marked as prayed elsewhere was prayed at that time, whenever it was opened in the app
-        val startedAt = if (outsideApp) at else progress.startDate(sessionId)
+        val startedAt = knownStart ?: if (outsideApp) at else progress.startDate(sessionId)
         // The intention chosen while praying (if it still exists) goes with the prayer into the history
         val intention = intentionChoice.chosen(sessionId)?.let { id -> intentions.firstOrNull { it.id == id } }
         intentionChoice.clear(sessionId)
@@ -459,6 +480,16 @@ class AppState(
          */
         val ADDABLE_SESSION_IDS: List<String> = MysterySet.entries.map { "rosary.${it.rawValue}" } +
             MysterySet.entries.map { "${SessionInfo.ADDITIONS_PREFIX}${it.rawValue}" } + "chaplet"
+    }
+}
+
+/** One state for the whole app – the screens and the connection to the watch share it */
+object AppHolder {
+    private var state: AppState? = null
+
+    fun state(context: android.content.Context): AppState = state ?: synchronized(this) {
+        state ?: AppState(context.getSharedPreferences("pray", android.content.Context.MODE_PRIVATE),
+            CardCollection.all(context.applicationContext)).also { state = it }
     }
 }
 

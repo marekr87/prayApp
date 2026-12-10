@@ -85,7 +85,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("pray", Context.MODE_PRIVATE)
         loc = Localizer(applicationContext, prefs)
-        val app = AppState(prefs, CardCollection.all(applicationContext))
+        val app = AppHolder.state(applicationContext)
         val additions = RosaryAdditions(applicationContext, prefs)
         settings = Settings(prefs)
         app.rememberCollectedSaints()
