@@ -71,6 +71,9 @@ import marekr.pray.roseMysteryFullTitle
 import marekr.pray.roseMysteryTitle
 import marekr.pray.roseName
 import marekr.pray.roseRosterText
+import marekr.pray.RoseInvite
+import marekr.pray.roseInviteText
+import androidx.compose.material.icons.automirrored.filled.Send
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -133,11 +136,18 @@ private fun RoseListScreen(loc: Localizer, app: AppState, actions: RoseActions) 
 // MARK: - Joining a rose
 
 @Composable
-fun RoseJoinScreen(loc: Localizer, app: AppState, addsAnother: Boolean, onBack: () -> Unit) {
-    var mystery by remember { mutableStateOf(RoseMystery.all[0]) }
-    var changeDay by remember { mutableStateOf(RoseChangeDay.FIRST_SUNDAY) }
-    var name by remember { mutableStateOf("") }
-    var intention by remember { mutableStateOf("") }
+fun RoseJoinScreen(
+    loc: Localizer,
+    app: AppState,
+    addsAnother: Boolean,
+    onBack: () -> Unit,
+    /** Opened from an invitation link: the settings of the rose are filled in */
+    invite: RoseInvite? = null,
+) {
+    var mystery by remember { mutableStateOf(invite?.mystery ?: RoseMystery.all[0]) }
+    var changeDay by remember { mutableStateOf(invite?.changeDay ?: RoseChangeDay.FIRST_SUNDAY) }
+    var name by remember { mutableStateOf(invite?.name.orEmpty()) }
+    var intention by remember { mutableStateOf(invite?.intention.orEmpty()) }
 
     TintedScreen(TINT, onBack) { modifier ->
         Column(
@@ -165,7 +175,8 @@ fun RoseJoinScreen(loc: Localizer, app: AppState, addsAnother: Boolean, onBack: 
             }
             Button(
                 onClick = {
-                    app.addRose(RoseMembership.join(mystery, changeDay, name.trim(), intention.trim()))
+                    app.addRose(RoseMembership.join(mystery, changeDay, name.trim(), intention.trim())
+                        .copy(includesIntroduction = invite?.includesIntroduction ?: false))
                     if (addsAnother) onBack()
                 },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
@@ -306,6 +317,13 @@ fun RoseScreen(
                     Switch(rose.includesIntroduction, { on -> app.updateRose(roseId) { it.copy(includesIntroduction = on) } })
                 }
                 Footer(loc.string("ui_rose_introduction_hint"))
+                Divider()
+                // An invitation with the settings of the rose; the invited person chooses the mystery
+                Row(Modifier.fillMaxWidth().clickable { share(context, loc.roseInviteText(RoseInvite(rose))) }.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.PersonAdd, contentDescription = null, tint = TINT)
+                    Text("  ${loc.string("ui_rose_invite")}")
+                }
             }
 
             // One daily reminder for all roses, and a notice with the new mystery on the change day
@@ -408,6 +426,10 @@ fun RoseMembersScreen(loc: Localizer, app: AppState, roseId: String, onBack: () 
                             Text(loc.roseMysteryFullTitle(rose.rosterMystery(position)), style = MaterialTheme.typography.bodySmall,
                                 color = secondary(), modifier = Modifier.padding(top = 4.dp))
                         }
+                        // An invitation with this member's mystery
+                        IconButton(onClick = {
+                            share(context, loc.roseInviteText(RoseInvite(rose, rose.rosterMystery(position))))
+                        }) { Icon(Icons.AutoMirrored.Filled.Send, contentDescription = loc.string("ui_rose_invite"), tint = secondary()) }
                         IconButton(onClick = {
                             app.updateRose(roseId) { r -> r.copy(roster = r.roster.filterIndexed { i, _ -> i != position }) }
                         }) { Icon(Icons.Filled.Delete, contentDescription = null, tint = secondary()) }

@@ -51,6 +51,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import marekr.pray.AppState
+import marekr.pray.intentionShareText
+import androidx.compose.material.icons.filled.Share
 import marekr.pray.Localizer
 import marekr.pray.PrayerIntention
 import java.time.Instant
@@ -167,8 +169,15 @@ fun IntentionsRow(loc: Localizer, app: AppState, onClick: () -> Unit) {
 // MARK: - The list of intentions
 
 @Composable
-fun IntentionsScreen(loc: Localizer, app: AppState, onBack: () -> Unit) {
-    var adding by remember { mutableStateOf(false) }
+fun IntentionsScreen(
+    loc: Localizer,
+    app: AppState,
+    onBack: () -> Unit,
+    /** An intention someone asked to pray for (from a link) – offered to be added */
+    incoming: String? = null,
+) {
+    val offered = incoming?.takeIf { text -> app.intentions.none { it.text == text } }
+    var adding by remember { mutableStateOf(offered != null) }
     var editing by remember { mutableStateOf<PrayerIntention?>(null) }
     var pendingRemoval by remember { mutableStateOf<PrayerIntention?>(null) }
     val active = app.intentions.filter { it.answered == null }
@@ -206,7 +215,7 @@ fun IntentionsScreen(loc: Localizer, app: AppState, onBack: () -> Unit) {
     }
 
     if (adding) {
-        IntentionTextDialog(loc, loc.string("ui_intention_new"), "", onDismiss = { adding = false }) {
+        IntentionTextDialog(loc, loc.string("ui_intention_new"), offered.orEmpty(), onDismiss = { adding = false }) {
             app.addIntention(it)
             adding = false
         }
@@ -252,6 +261,7 @@ private fun IntentionRow(loc: Localizer, app: AppState, intention: PrayerIntenti
     var menu by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val count = app.prayerCount(intention.id)
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     SwipeToDismissBox(
         state = swipe,
@@ -314,6 +324,12 @@ private fun IntentionRow(loc: Localizer, app: AppState, intention: PrayerIntenti
                             text = { Text(loc.string(if (isAnswered) "ui_intention_mark_active" else "ui_intention_mark_answered")) },
                             leadingIcon = { Icon(if (isAnswered) Icons.AutoMirrored.Filled.Undo else Icons.Filled.Verified, null) },
                             onClick = { menu = false; toggleAnswered(app, intention) },
+                        )
+                        // Asking family and friends to pray, with a link that adds it to their list
+                        DropdownMenuItem(
+                            text = { Text(loc.string("ui_intention_share")) },
+                            leadingIcon = { Icon(Icons.Filled.Share, null) },
+                            onClick = { menu = false; share(context, loc.intentionShareText(intention.text)) },
                         )
                         DropdownMenuItem(
                             text = { Text(loc.string("ui_intention_delete"), color = MaterialTheme.colorScheme.error) },

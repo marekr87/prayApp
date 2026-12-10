@@ -172,7 +172,7 @@ object Reminders {
         val missing = saints.filter { it.id !in collected }
         val names = saints.joinToString(" · ") { it.name(loc.language) }
         val text = "${loc.string("notif_saint_title")}: " + if (missing.isEmpty()) names else "$names\n${loc.string("notif_saint_missing")}"
-        val route = if (missing.isEmpty() && saints.size == 1) Routes.card(saints[0].id) else Routes.COLLECTION
+        val route = if (missing.isEmpty() && saints.size == 1) Routes.cardWithAlbum(saints[0]) else Routes.COLLECTION
         return text to route
     }
 

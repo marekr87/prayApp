@@ -91,11 +91,11 @@ import marekr.pray.AppLanguage
 import marekr.pray.PrayerLockScreen
 import marekr.pray.PrayerSound
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.Lifecycle
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import marekr.pray.PrayerReader
+import marekr.pray.ReadingService
 import marekr.pray.addition
 import marekr.pray.includesRest
 import marekr.pray.RosaryAdditions
@@ -171,12 +171,31 @@ fun PrayerScreen(
         return if (s.isAnnouncement) "${content(s.titleKey)}. $body" else body
     }
 
+    /** The step being read – reading goes on from step to step also with the screen locked */
+    var readingPage by remember { mutableIntStateOf(-1) }
+    val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
+
     fun readStep(page: Int) {
+        readingPage = page
+        val s = session.steps[page]
+        ReadingService.show(context, loc.title(session.titleKey), content(s.titleKey), loc.string("ui_stop_reading"))
         PrayerReader.read(context, spokenText(page), language) {
             // Moves on only from the step that was read – not when the user has already moved on
-            if (!readingAloud || pager.currentPage != page) return@read
-            // The prayer is finished by the user, as always
-            if (page == lastIndex) readingAloud = false else goTo(page + 1)
+            if (!readingAloud || readingPage != page) return@read
+            when {
+                // The prayer is finished by the user, as always
+                page == lastIndex -> {
+                    readingAloud = false
+                    ReadingService.stop(context)
+                }
+                // In the background the cards do not move – the step is saved and shown on return
+                !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) -> {
+                    progress.save(session.id, page + 1)
+                    PrayerLockScreen.update(context, session, page + 1)
+                    readStep(page + 1)
+                }
+                else -> goTo(page + 1)
+            }
         }
     }
 
@@ -184,6 +203,7 @@ fun PrayerScreen(
         if (readingAloud) {
             readingAloud = false
             PrayerReader.stop(context)
+            ReadingService.stop(context)
             return
         }
         PrayerReader.hasVoice(context, language) { has ->
@@ -196,12 +216,17 @@ fun PrayerScreen(
         }
     }
 
-    // Reading aloud is for the open prayer only
-    DisposableEffect(session.id) { onDispose { PrayerReader.stop(context) } }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
-        if (readingAloud) {
+    // Reading aloud is for the open prayer only – it goes on with the screen locked
+    // (ReadingService), and stops when the prayer is left or with the button in the notification
+    DisposableEffect(session.id) {
+        ReadingService.onStopRequested = {
             readingAloud = false
             PrayerReader.stop(context)
+        }
+        onDispose {
+            ReadingService.onStopRequested = null
+            PrayerReader.stop(context)
+            ReadingService.stop(context)
         }
     }
 
@@ -243,7 +268,8 @@ fun PrayerScreen(
             followingLockScreen = false
             previous = page
             // Reading aloud follows the card – also when the user moves on by hand
-            if (readingAloud) readStep(page)
+            // (not again for the step already being read, e.g. after coming back to the app)
+            if (readingAloud && page != readingPage) readStep(page)
             PrayerLockScreen.update(context, session, page)
         }
     }

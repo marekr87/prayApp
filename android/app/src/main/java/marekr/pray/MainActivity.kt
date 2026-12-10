@@ -11,6 +11,7 @@ import android.content.pm.PackageManager
 import android.graphics.Color as AndroidColor
 import android.os.Build
 import android.os.Bundle
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.result.contract.ActivityResultContracts
@@ -91,7 +92,7 @@ class MainActivity : ComponentActivity() {
         // A leftover Lock Screen card from a prayer that is no longer open (the prayer screen shows it again)
         PrayerLockScreen.end(applicationContext)
         // A screen not opened yet stays to open also when the activity is recreated
-        pendingRoute.value = if (savedInstanceState == null) intent.getStringExtra(Reminders.EXTRA_ROUTE)
+        pendingRoute.value = if (savedInstanceState == null) routeOf(intent)
             else savedInstanceState.getString(Reminders.EXTRA_ROUTE)
         val reminders = ReminderControls(
             requestPermission = ::requestNotifications,
@@ -121,7 +122,15 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        intent.getStringExtra(Reminders.EXTRA_ROUTE)?.let { pendingRoute.value = it }
+        routeOf(intent)?.let { pendingRoute.value = it }
+    }
+
+    /** The screens to open: from a notification, or from a pray:// link (an invitation, a shared intention) */
+    private fun routeOf(intent: Intent): String? {
+        intent.getStringExtra(Reminders.EXTRA_ROUTE)?.let { return it }
+        val uri = intent.data ?: return null
+        val cards = CardCollection.byId(applicationContext)
+        return DeepLink.routes(uri) { cards[it]?.category }?.takeIf { it.isNotEmpty() }?.joinToString(Routes.SEPARATOR)
     }
 
     override fun onResume() {
@@ -185,8 +194,17 @@ object Routes {
     const val CARDS = "cards/{category}"
     const val CARD = "card/{id}"
 
+    const val SHARED_INTENTION = "intentions/add/{text}"
+    const val ROSE_INVITE = "rose/invite/{link}"
+    /** Between the routes of one link that opens several screens */
+    const val SEPARATOR = "|"
+
     fun cards(category: CardCategory) = "cards/${category.rawValue}"
-    fun card(id: String) = "card/$id"
+    fun card(id: String) = "card/${Uri.encode(id)}"
+    /** The collection, the album and the card – Back leads through them */
+    fun cardWithAlbum(card: Card) = listOf(COLLECTION, cards(card.category), card(card.id)).joinToString(SEPARATOR)
+    fun sharedIntention(text: String) = "intentions/add/${Uri.encode(text)}"
+    fun roseInvite(link: String) = "rose/invite/${Uri.encode(link)}"
     const val WAY_OF_CROSS = "viacrucis"
     const val LITANY = "litany/{id}"
 
@@ -226,7 +244,8 @@ private fun PrayNavigation(
         // On a cold start the home screen is put on the stack first, so Back leads there
         nav.currentBackStackEntryFlow.first()
         nav.popBackStack(Routes.HOME, inclusive = false)
-        nav.navigate(route)
+        // A link can open several screens at once (e.g. the collection, the album and the card)
+        route.split(Routes.SEPARATOR).forEach { nav.navigate(it) }
         onRouteOpened()
     }
 
@@ -351,6 +370,15 @@ private fun PrayNavigation(
             }
             composable(Routes.INTENTIONS) {
                 IntentionsScreen(loc, app, onBack = { nav.popBackStack() })
+            }
+            // An intention someone asked to pray for (from a link) – offered to be added
+            composable(Routes.SHARED_INTENTION, listOf(navArgument("text") { type = NavType.StringType })) { entry ->
+                IntentionsScreen(loc, app, onBack = { nav.popBackStack() }, incoming = entry.arguments?.getString("text"))
+            }
+            // Joining a rose from an invitation link
+            composable(Routes.ROSE_INVITE, listOf(navArgument("link") { type = NavType.StringType })) { entry ->
+                val invite = entry.arguments?.getString("link")?.let { RoseInvite.from(Uri.parse(it)) }
+                RoseJoinScreen(loc, app, addsAnother = true, onBack = { nav.popBackStack() }, invite = invite)
             }
             composable(Routes.LITURGY) {
                 LiturgyScreen(loc, onBack = { nav.popBackStack() }) { nav.navigate(it) }
