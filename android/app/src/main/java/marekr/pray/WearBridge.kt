@@ -147,6 +147,8 @@ object WearBridge {
     /** Sends new prayers to the watch, only when they changed */
     fun update(context: Context, loc: Localizer, app: AppState) {
         val bytes = runCatching { WearSnapshot.encode(WearSnapshots.make(context, loc, app)) }.getOrNull() ?: return
+        // Debug builds keep a copy, so the watch app can be tried in an emulator without pairing
+        if (BuildConfig.DEBUG) runCatching { java.io.File(context.filesDir, "wear_snapshot.bin").writeBytes(bytes) }
         val hash = bytes.contentHashCode()
         if (hash == lastSent) return
         val request = PutDataMapRequest.create(WearSnapshot.PRAYERS_PATH).apply {

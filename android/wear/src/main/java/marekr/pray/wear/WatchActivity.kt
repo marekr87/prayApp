@@ -49,6 +49,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
+import androidx.wear.compose.foundation.lazy.TransformingLazyColumn
+import androidx.wear.compose.foundation.lazy.rememberTransformingLazyColumnState
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material3.AppScaffold
@@ -227,11 +229,14 @@ private fun PrayerScreen(snapshot: WearSnapshot, prayer: WearSnapshot.Prayer, pr
     }
     val step = prayer.steps[progress.step]
     // Each step starts at the top
-    val state = remember(progress.step) { androidx.wear.compose.foundation.lazy.ScalingLazyListState(initialCenterItemIndex = 0) }
+    val state = rememberTransformingLazyColumnState()
+    LaunchedEffect(progress.step) { state.scrollToItem(0) }
     // A small screen: at most half as large again as the system text
     val scale = snapshot.textScale.coerceIn(0.85f, 1.5f)
     ScreenScaffold(scrollState = state) { padding ->
-        ScalingLazyColumn(state = state, contentPadding = padding, modifier = Modifier.fillMaxSize(),
+        // A tap anywhere on the step goes on (the buttons and ✕ keep their own taps)
+        TransformingLazyColumn(state = state, contentPadding = padding,
+            modifier = Modifier.fillMaxSize().clickable(interactionSource = null, indication = null) { advance() },
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -265,10 +270,9 @@ private fun PrayerScreen(snapshot: WearSnapshot, prayer: WearSnapshot.Prayer, pr
             }
             step.beadTotal?.takeIf { !step.isAnnouncement }?.let { total -> item { Beads(total, step.beadFilled, tint) } }
             item {
-                // A tap on the text goes on
                 Text(snapshot.texts.getOrNull(step.text).orEmpty(), textAlign = TextAlign.Center,
                     fontSize = (14 * scale).sp, fontWeight = if (snapshot.boldText) FontWeight.SemiBold else FontWeight.Normal,
-                    modifier = Modifier.fillMaxWidth().clip().clickable { advance() }.padding(4.dp))
+                    modifier = Modifier.fillMaxWidth().padding(4.dp))
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 6.dp)) {
