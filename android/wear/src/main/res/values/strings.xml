@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Pray</string>
+    <!-- The complication on the watch face: the mysteries of the day and the streak -->
+    <string name="complication_name">Pray</string>
+</resources>

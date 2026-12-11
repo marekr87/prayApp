@@ -109,6 +109,15 @@
             android:name=".ReadingService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+        <!-- Prayers finished on the Wear OS watch -->
+        <service
+            android:name=".PhoneWearService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/finished/" />
+            </intent-filter>
+        </service>
         <receiver android:name=".ReminderReceiver" android:exported="false" />
         <receiver android:name=".PrayerLockScreenReceiver" android:exported="false" />
         <receiver android:name=".RescheduleReceiver" android:exported="false">

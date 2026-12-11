@@ -150,6 +150,8 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch { TodayWidget.refresh(applicationContext) }
         // The shortcuts on the app icon, in the current language and with today's mysteries
         Shortcuts.update(applicationContext, loc)
+        // The watch gets the prayers in the languages chosen here
+        WearBridge.update(applicationContext, loc, AppHolder.state(applicationContext))
     }
 
     /** Asks for the notification permission (Android 13+); earlier versions allow notifications by default */
@@ -233,6 +235,9 @@ private fun PrayNavigation(
 
     // The rose reminders follow the roses (joining, leaving, a new mystery or change day)
     LaunchedEffect(app.roses) { reminders.reschedule() }
+    // The watch follows the prayers, the novena day and the language
+    val context = LocalContext.current
+    LaunchedEffect(app.log, app.roses, app.pompeian, loc.language) { WearBridge.update(context.applicationContext, loc, app) }
 
     /** The title screen on every launch (not again after rotating the phone) */
     var showTitle by rememberSaveable { mutableStateOf(true) }

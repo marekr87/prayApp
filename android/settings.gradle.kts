@@ -16,3 +16,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "Pray"
 include(":app")
+// The Wear OS app: the phone's prayers on the watch
+include(":wear")

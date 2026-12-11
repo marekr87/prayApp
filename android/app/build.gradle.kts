@@ -50,6 +50,8 @@ android {
     sourceSets {
         getByName("main") {
             assets.directories.add("../../pray/Resources")
+            // The data sent to the Wear OS watch, shared with the watch app
+            kotlin.directories.add("../shared")
         }
     }
 
@@ -73,6 +75,7 @@ dependencies {
     implementation(libs.glance.appwidget)
     implementation(libs.glance.material3)
     implementation(libs.play.review)
+    implementation(libs.play.wearable)
     implementation(libs.androidx.fragment)
     debugImplementation(libs.compose.ui.tooling)
 
