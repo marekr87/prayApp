@@ -4,7 +4,7 @@
 PrayApp: Różaniec i Nowenna
 
 ## Krótki opis (maks. 80)
-Różaniec, Koronka i Nowenna Pompejańska krok po kroku, w 12 językach
+Różaniec, Koronka, Nowenna i Litania krok po kroku – telefon i zegarek
 
 ## Pełny opis (maks. 4000)
 PrayApp prowadzi przez różaniec i inne nabożeństwa modlitwa po modlitwie – możesz skupić się na modlitwie, a nie na liczeniu paciorków.
@@ -12,37 +12,49 @@ PrayApp prowadzi przez różaniec i inne nabożeństwa modlitwa po modlitwie –
 RÓŻANIEC
 • Wszystkie cztery części – radosna, światła, bolesna i chwalebna – z owocem każdej tajemnicy
 • Tajemnice proponowane na dziś, według dnia tygodnia
-• Różaniec z dopowiedzeniami: krótkie zdanie po imieniu Jezus w każdym „Zdrowaś Maryjo”, przypominające rozważaną tajemnicę – gotowe albo własne
-• Paciorki i postęp każdej dziesiątki oraz możliwość przejścia do dowolnego kroku
+• Różaniec z dopowiedzeniami: krótkie zdanie po imieniu Jezus w każdym „Zdrowaś Maryjo” – gotowe albo własne
+• Paciorki z licznikiem (np. 4 / 10) i przejście do dowolnego kroku
+• Tryb liczenia: ciemny ekran do modlitwy z różańcem w ręku – stuknięcie w dowolnym miejscu to kolejny paciorek, a wibracja zaznacza nową dziesiątkę
 
-KORONKA DO MIŁOSIERDZIA BOŻEGO
-• Cała koronka krok po kroku
-• Osobne osiągnięcie za odmówienie jej w Godzinie Miłosierdzia (15:00)
-
-NOWENNA POMPEJAŃSKA
-• Wszystkie 54 dni: 27 dni błagalnych i 27 dziękczynnych
-• Aplikacja pamięta, które części różańca odmówiłeś danego dnia i na którym dniu nowenny jesteś
+KORONKA, NOWENNA I INNE MODLITWY
+• Koronka do Miłosierdzia Bożego krok po kroku
+• Nowenna Pompejańska: wszystkie 54 dni, z częściami odmówionymi danego dnia
+• Anioł Pański w południe (w okresie wielkanocnym Królowo nieba)
+• Litania Loretańska i Droga Krzyżowa z dawnych, zatwierdzonych modlitewników
 
 ŻYWY RÓŻANIEC
-• Dla członków róży: Twoja tajemnica w tym miesiącu, dzień zmiany i intencja róży
-• Dla zelatorów: lista członków, która co miesiąc rozdziela tajemnice i którą można wysłać całej róży
-• Codzienne przypomnienie o dziesiątce
+• Twoja tajemnica w tym miesiącu, dzień zmiany i intencja róży
+• Dla zelatorów: lista członków, która co miesiąc rozdziela tajemnice
+• Zaproszenie do róży linkiem – z ustawieniami róży i tajemnicą zapraszanej osoby
 
-12 JĘZYKÓW
-Polski, angielski, łaciński, niemiecki, francuski, włoski, hiszpański, portugalski, niderlandzki, szwedzki, chorwacki i turecki.
-Aplikacja startuje w języku telefonu (albo po angielsku, jeśli go nie obsługuje) i podąża za nim, tak jak motyw systemowy. Możesz też wybrać osobny język dla aplikacji i dla każdej modlitwy – np. aplikacja po polsku, a różaniec po łacinie.
+INTENCJE
+• Własne intencje, wybierane w trakcie modlitwy i zapisywane w historii
+• Prośba o modlitwę: wyślij intencję bliskim – link doda ją do ich listy
 
-HISTORIA I OSIĄGNIĘCIA
-• Kalendarz dni modlitwy i licznik dni z rzędu
-• Dodawanie modlitw odmówionych poza aplikacją, np. w kościele albo we wspólnocie
-• Ponad 30 osiągnięć – od pierwszej modlitwy po ukończoną Nowennę Pompejańską
-• Udostępnianie odmówionej modlitwy lub osiągnięcia jako obrazka
+KOLEKCJA KART
+• Każdy dzień modlitwy odkrywa nowe karty: świętych, postaci i wydarzeń biblijnych oraz wszystkich papieży
+• W dniu wspomnienia świętego – właśnie jego karta; po roku dni modlitwy masz całą kolekcję
+• Każda karta to witraż z krótkim opisem; przypomnienie o świętym dnia
+
+HISTORIA, WYZWANIA I OSIĄGNIĘCIA
+• Kalendarz dni modlitwy i seria dni z rzędu – jeden opuszczony dzień w miesiącu jej nie przerywa
+• Wyzwania na Adwent, Wielki Post, maj i październik
+• Podsumowanie miesiąca i roku w modlitwie, do udostępnienia
+• Ponad 50 osiągnięć – od pierwszej modlitwy po nowennę, pierwsze piątki i soboty
+• Dodawanie modlitw odmówionych poza aplikacją, np. w kościele
+
+ZEGAREK WEAR OS
+• Modlitwy z telefonu na zegarku, krok po kroku, z wibracją przy każdej dziesiątce
+• Modlitwy odmówione na zegarku trafiają do historii w telefonie
+• Komplikacja z tajemnicami dnia i serią
 
 STWORZONA DO MODLITWY
-• Modlitwa na ekranie blokady: bieżąca modlitwa i przejście do następnej bez otwierania aplikacji
-• Delikatne dźwięki i wibracje: stuknięcie przy kolejnej modlitwie i dzwonek na początku i końcu dziesiątki
-• Codzienne przypomnienie oraz wieczorne – jeśli zaczęta modlitwa nie została dokończona
-• Jasny, ciemny lub systemowy motyw, cztery ikony aplikacji (Fioletowa, Jasna, Piaskowa, Szara), trzy palety kolorów (Kolor, Szarości, Piasek) i wybór czcionki
+• Czytanie na głos głosem telefonu – także przy zablokowanym ekranie
+• Modlitwa na ekranie blokady, widżet na ekranie głównym i skróty na ikonie aplikacji
+• Przypomnienia: codzienne, o niedokończonej modlitwie, o Aniele Pańskim i o świętym dnia
+• Ustawienia dostępności: wielkość i pogrubienie tekstu, tryb czytania, stuknięcie, by przejść dalej
+• Motyw jasny, ciemny lub systemowy, palety kolorów, czcionki i cztery ikony aplikacji
+• 12 języków: polski, angielski, łaciński, niemiecki, francuski, włoski, hiszpański, portugalski, niderlandzki, szwedzki, chorwacki i turecki – osobno dla aplikacji i dla każdej modlitwy
 • Bez reklam, bez konta i bez internetu. Historia modlitw zostaje na Twoim telefonie.
 
 ## Kategoria
@@ -55,3 +67,9 @@ Religia i duchowość
 E-mail: prayAppRosary@outlook.com
 Strona: https://marekr87.github.io/prayApp/
 Polityka prywatności: https://marekr87.github.io/prayApp/privacy.html
+
+## Grafiki
+- Ikona 512 × 512: `icon_512.png`
+- Grafika główna 1024 × 500: `feature_graphic.png`
+- Zrzuty telefonu (1080 × 2400): `screenshots/` w kolejności numerów
+- Zrzuty zegarka Wear OS (454 × 454): `screenshots_wear/` w kolejności numerów

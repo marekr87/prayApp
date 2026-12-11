@@ -4,7 +4,7 @@
 PrayApp: Rosary & Novena
 
 ## Short description (max 80)
-Rosary, Divine Mercy Chaplet & Pompeian Novena step by step, in 12 languages
+Rosary, Chaplet, Novena & Litany step by step – on phone and watch
 
 ## Full description (max 4000)
 PrayApp guides you through the Rosary and other Catholic devotions one prayer at a time, so you can focus on prayer instead of counting beads.
@@ -12,38 +12,50 @@ PrayApp guides you through the Rosary and other Catholic devotions one prayer at
 ROSARY
 • All four sets of mysteries – Joyful, Luminous, Sorrowful and Glorious – with the fruit of each mystery
 • The mysteries suggested for today, based on the day of the week
-• Rosary with additions: a short clause after the name of Jesus in each Hail Mary, recalling the mystery you are meditating on – ready-made or your own
-• Bead indicator and progress for every decade, and the option to jump to any step
+• Rosary with additions: a short clause after the name of Jesus in each Hail Mary – ready-made or your own
+• Beads with a counter (e.g. 4 / 10) and the option to jump to any step
+• Counting mode: a dark screen for praying with a rosary in hand – a tap anywhere is the next bead, and a vibration marks each new decade
 
-CHAPLET OF DIVINE MERCY
-• The complete chaplet, step by step
-• A special achievement for praying it at the Hour of Mercy (3 pm)
-
-POMPEIAN NOVENA
-• All 54 days: 27 days of petition and 27 days of thanksgiving
-• Tracks which parts of the Rosary you have prayed each day and where you are in the novena
+CHAPLET, NOVENA AND MORE
+• The Chaplet of Divine Mercy, step by step
+• The Pompeian Novena: all 54 days, with the parts prayed each day
+• The Angelus at noon (the Regina Caeli in the Easter season)
+• The Litany of Loreto and the Way of the Cross from old approved prayer books
 
 LIVING ROSARY
-• For members of a Living Rosary group: your mystery for this month, the change day and the group intention
-• For group leaders: a member list that hands out the mysteries every month and lets you send the list to everyone
-• Daily reminder for your decade
+• Your mystery for this month, the change day and the group intention
+• For group leaders: a member list that hands out the mysteries every month
+• Invite to your group by link – with its settings and the invited person's mystery
 
-12 LANGUAGES
-English, Polish, Latin, German, French, Italian, Spanish, Portuguese, Dutch, Swedish, Croatian and Turkish.
-The app starts in your phone's language (or in English if it isn't one of these) and keeps following it, just like the system theme. You can also choose a separate language for the app and for each prayer. For example, use the app in English and pray the Rosary in Latin.
+INTENTIONS
+• Your own intentions, chosen while praying and kept in your history
+• Ask others to pray: send an intention – the link adds it to their list
 
-HISTORY AND ACHIEVEMENTS
-• Calendar of your days of prayer and your day streak
-• Add prayers you prayed outside the app, for example in church or with a group
-• More than 30 achievements, from your first prayer to a completed Pompeian Novena
-• Share a finished prayer or an achievement as an image
+CARD COLLECTION
+• Every day of prayer reveals new cards: saints, people and events of the Bible, and all the popes
+• On a saint's memorial you get that saint's card; after a year of prayer days you have them all
+• Every card is a stained-glass window with a short story; a saint of the day reminder
+
+HISTORY, CHALLENGES AND ACHIEVEMENTS
+• Calendar of your days of prayer and your streak – one missed day a month doesn't break it
+• Challenges for Advent, Lent, May and October
+• Your month and year in prayer, ready to share
+• More than 50 achievements – from your first prayer to the novena, first Fridays and Saturdays
+• Add prayers you prayed outside the app, for example in church
+
+WEAR OS WATCH
+• Your phone's prayers on the watch, step by step, with a vibration at each decade
+• Prayers finished on the watch go to the history on your phone
+• A complication with the mysteries of the day and your streak
 
 MADE FOR PRAYER
-• Prayer on the Lock Screen: see the current prayer and move to the next one without opening the app
-• Gentle sounds and haptics: a click for the next prayer and a bell at the start and end of each decade
-• Daily reminder, plus an evening reminder if you started a prayer and didn't finish it
-• Light, dark or system theme, three color palettes (Color, Grayscale, Sand), a choice of fonts and four app icons (Purple, Light, Sand, Gray)
-• No ads, no account and no internet connection. Your prayer history stays on your phone.
+• Reading aloud with your phone's voice – also with the screen locked
+• Prayer on the Lock Screen, a home screen widget and shortcuts on the app icon
+• Reminders: daily, for an unfinished prayer, for the Angelus and for the saint of the day
+• Accessibility settings: text size and bold, reading mode, tap to go on
+• Light, dark or system theme, color palettes, fonts and four app icons
+• 12 languages: English, Polish, Latin, German, French, Italian, Spanish, Portuguese, Dutch, Swedish, Croatian and Turkish – separately for the app and each prayer
+• No ads, no account and no internet. Your prayer history stays on your phone.
 
 ## Category
 Lifestyle
@@ -60,3 +72,4 @@ Privacy policy: https://marekr87.github.io/prayApp/privacy.html
 - App icon 512 × 512: `icon_512.png`
 - Feature graphic 1024 × 500: `feature_graphic.png`
 - Phone screenshots (1080 × 2400): `screenshots/` in the order of their numbers
+- Wear OS screenshots (454 × 454): `screenshots_wear/` in the order of their numbers
