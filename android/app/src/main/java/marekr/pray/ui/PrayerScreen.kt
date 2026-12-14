@@ -387,11 +387,17 @@ fun PrayerScreen(
                 }
 
                 Row(Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    FilledTonalButton(
-                        onClick = { goTo(index - 1) },
-                        enabled = index > 0,
+                    // Back on glass, next in the prayer color – as on iOS
+                    GlassSurface(
                         modifier = Modifier.weight(1f).height(56.dp),
-                    ) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = loc.string("ui_back")) }
+                        shape = RoundedCornerShape(50),
+                        onClick = { if (index > 0) goTo(index - 1) },
+                    ) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = loc.string("ui_back"),
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (index > 0) 1f else 0.3f))
+                        }
+                    }
                     Button(
                         onClick = { if (isLast) finish(outsideApp = false) else goTo(index + 1) },
                         modifier = Modifier.weight(1f).height(56.dp),

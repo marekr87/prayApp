@@ -84,11 +84,16 @@ fun TintedScreen(
                     title = {},
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                     navigationIcon = {
-                        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) }
+                        GlassButtons(Modifier.padding(start = 8.dp)) {
+                            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) }
+                        }
                     },
                     actions = {
-                        actions()
-                        if (showsLanguage && loc != null) LanguageMenu(loc, showsName = false)
+                        // The buttons together on one glass capsule, as on iOS
+                        GlassButtons(Modifier.padding(end = 8.dp)) {
+                            actions()
+                            if (showsLanguage && loc != null) LanguageMenu(loc, showsName = false)
+                        }
                     },
                 )
             },

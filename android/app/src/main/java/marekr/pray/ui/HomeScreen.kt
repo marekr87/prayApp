@@ -88,13 +88,16 @@ fun HomeScreen(loc: Localizer, app: AppState, onOpen: (String) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                LanguageMenu(loc)
+                // The buttons on glass capsules, as on iOS
+                GlassButtons { LanguageMenu(loc) }
                 Spacer(Modifier.weight(1f))
-                IconButton(onClick = { onOpen(Routes.GUIDE) }) {
-                    Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = loc.string("ui_guide"))
-                }
-                IconButton(onClick = { onOpen(Routes.SETTINGS) }) {
-                    Icon(Icons.Filled.Settings, contentDescription = loc.title("text_settings"))
+                GlassButtons {
+                    IconButton(onClick = { onOpen(Routes.GUIDE) }) {
+                        Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = loc.string("ui_guide"))
+                    }
+                    IconButton(onClick = { onOpen(Routes.SETTINGS) }) {
+                        Icon(Icons.Filled.Settings, contentDescription = loc.title("text_settings"))
+                    }
                 }
             }
 
