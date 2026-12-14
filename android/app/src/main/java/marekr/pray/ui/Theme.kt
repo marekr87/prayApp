@@ -167,21 +167,34 @@ fun GlassSurface(
     val source = LocalGlassSource.current
     val dark = LocalDarkTheme.current
     val glassModifier = if (source != null && !LocalReadingMode.current) {
-        val base = if (dark) Color.White.copy(alpha = 0.06f) else Color.White.copy(alpha = 0.32f)
-        val glassTint = tint?.let { androidx.compose.ui.graphics.lerp(base, it.copy(alpha = 0.35f), 0.35f) } ?: base
-        val style = remember(glassTint, dark, shape) {
-            GlassStyle.regular.then {
-                tint(glassTint)
-                shape(shape)
-                // A light edge instead of the dark Android outline, brightest at the top and bottom
-                edgeOutline(Color.White.copy(alpha = if (dark) 0.22f else 0.75f), 1.dp, topAndBottomStrength = 1f)
-                rimHighlight(if (dark) 0.45f else 1f, 1.5.dp, 0.5f)
-                edgeShadow(Color.Black.copy(alpha = if (dark) 0.25f else 0.05f))
-                specularIntensity(if (dark) 0.4f else 0.65f)
+        val style = remember(tint, dark, shape) {
+            if (dark) {
+                // Dark: clear glass that keeps the color behind (as iOS), with only a faint light rim
+                val glassTint = tint?.copy(alpha = 0.10f) ?: Color.Black.copy(alpha = 0.06f)
+                GlassStyle.clear.then {
+                    tint(glassTint)
+                    shape(shape)
+                    edgeOutline(Color.White.copy(alpha = 0.14f), 0.8.dp, topAndBottomStrength = 1f)
+                    rimHighlight(0.35f, 1.dp, 0.4f)
+                    edgeShadow(Color.Transparent)
+                    specularIntensity(0.25f)
+                }
+            } else {
+                val base = Color.White.copy(alpha = 0.32f)
+                val glassTint = tint?.let { androidx.compose.ui.graphics.lerp(base, it.copy(alpha = 0.35f), 0.35f) } ?: base
+                GlassStyle.regular.then {
+                    tint(glassTint)
+                    shape(shape)
+                    // A light edge instead of the dark Android outline, brightest at the top and bottom
+                    edgeOutline(Color.White.copy(alpha = 0.75f), 1.dp, topAndBottomStrength = 1f)
+                    rimHighlight(1f, 1.5.dp, 0.5f)
+                    edgeShadow(Color.Black.copy(alpha = 0.05f))
+                    specularIntensity(0.65f)
+                }
             }
         }
         // A soft shadow under the glass, as on iOS
-        modifier.dropShadow(shape, Shadow(radius = 14.dp, color = Color.Black.copy(alpha = if (dark) 0.25f else 0.07f),
+        modifier.dropShadow(shape, Shadow(radius = 14.dp, color = Color.Black.copy(alpha = if (dark) 0.12f else 0.07f),
             offset = androidx.compose.ui.unit.DpOffset(0.dp, 4.dp)))
             .hazeGlass(input = HazeInput.Sources(source), style = style)
     } else {
