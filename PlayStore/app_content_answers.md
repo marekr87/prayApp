@@ -64,8 +64,9 @@ Brak uprawnień do lokalizacji, kontaktów, aparatu, mikrofonu, plików i intern
   when the screen is locked or the app is in the background, and shows an ongoing notification with a Stop
   button. It runs only while the user has started reading aloud and stops when the prayer is left or stopped.”
 - Wpływ na użytkownika, gdyby usługę przerwać: czytanie urwałoby się w połowie modlitwy po zablokowaniu ekranu.
-- Wideo (wymagane, link YouTube „niepubliczny” albo Dysk): ~20 s – otwórz modlitwę, stuknij głośnik,
-  zablokuj ekran, pokaż powiadomienie „Zatrzymaj czytanie”, odblokuj – karta przeszła dalej.
+- Wideo (wymagane, link YouTube „niepubliczny” albo Dysk): gotowe nagranie z emulatora (bez prywatnych danych)
+  `PlayStore/foreground_service_video.mp4` (~50 s, nie jest w gicie): czytanie Anioła Pańskiego, wyjście z aplikacji,
+  powiadomienie „Zatrzymaj czytanie”, powrót – modlitwa przeszła dalej w tle, zatrzymanie z powiadomienia.
 
 ## Wear OS
 - Play Console → **Test and release → Advanced settings → Form factors → Add form factor → Wear OS**
