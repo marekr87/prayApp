@@ -1,6 +1,9 @@
 package marekr.pray.ui
 
 import androidx.compose.material3.Slider
+import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.automirrored.filled.DirectionsRun
+import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -202,7 +205,8 @@ fun SettingsScreen(
             // For people who see or hear less, or find small buttons hard – on top of the system settings
             Group(loc.string("ui_accessibility"), footer = loc.string("ui_accessibility_hint")) {
                 SliderRow(loc.string("ui_prayer_text_size"), settings.textScale, AccessibilityKeys.TEXT_SCALE_RANGE, 22,
-                    "${(settings.textScale * 100).roundToInt()} %") { settings.textScale = it }
+                    "${(settings.textScale * 100).roundToInt()} %", settings.haptics,
+                    { SliderLetter(13.sp) }, { SliderLetter(22.sp) }) { settings.textScale = it }
                 // A sample: the beginning of the Hail Mary in the language of the rosary
                 CompositionLocalProvider(LocalPrayerText provides PrayerText(settings.textScale, settings.boldText)) {
                     Text(loc.string("hail_mary_prayer", LanguageDomain.ROSARY).substringBefore(","),
@@ -217,7 +221,8 @@ fun SettingsScreen(
                 SwitchRow(loc.string("ui_tap_to_advance"), settings.tapToAdvance) { settings.tapToAdvance = it }
                 RowDivider()
                 SliderRow(loc.string("ui_speech_rate"), settings.speechRate, AccessibilityKeys.SPEECH_RATE_RANGE, 9,
-                    "${(settings.speechRate * 100).roundToInt()} %") { settings.speechRate = it }
+                    "${(settings.speechRate * 100).roundToInt()} %", settings.haptics,
+                    { SliderIcon(Icons.AutoMirrored.Filled.DirectionsWalk) }, { SliderIcon(Icons.AutoMirrored.Filled.DirectionsRun) }) { settings.speechRate = it }
                 RowDivider()
                 SwitchRow(loc.string("ui_auto_read"), settings.autoRead) { settings.autoRead = it }
             }
@@ -395,14 +400,15 @@ private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
 /** A setting with a slider and its value, e.g. "Prayer text size 120 %" */
 @Composable
 private fun SliderRow(label: String, value: Float, range: ClosedFloatingPointRange<Float>, steps: Int, valueText: String,
+                      haptics: Boolean, start: @Composable () -> Unit, end: @Composable () -> Unit,
                       onChange: (Float) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, modifier = Modifier.weight(1f))
             Text(valueText, color = secondaryText())
         }
-        Slider(value, onChange, valueRange = range, steps = steps,
-            modifier = Modifier.semantics { contentDescription = label })
+        // Like iOS: a small and a large letter (or a walker and a runner) at the ends
+        PraySlider(value, onChange, range, steps, label, valueText, start, end, haptics)
     }
 }
 

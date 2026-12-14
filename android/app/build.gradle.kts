@@ -76,6 +76,8 @@ dependencies {
     implementation(libs.glance.material3)
     implementation(libs.play.review)
     implementation(libs.play.wearable)
+    implementation(libs.haze)
+    implementation(libs.haze.glass)
     implementation(libs.androidx.fragment)
     debugImplementation(libs.compose.ui.tooling)
 

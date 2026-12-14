@@ -13,6 +13,16 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import android.os.Build
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import dev.chrisbanes.haze.HazeInput
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
+import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.hazeGlass
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -136,17 +146,25 @@ private fun duotone(shadow: FloatArray, highlight: FloatArray): ColorMatrix {
     return ColorMatrix(values)
 }
 
+/** The background the glass cards of a screen show through (null – no glass, e.g. in the reading mode) */
+val LocalGlassSource = staticCompositionLocalOf<HazeState?> { null }
+
 /** The moving aurora in the prayer color behind a screen */
 @Composable
 fun TintedBackground(tint: Color = SessionInfo.ROSARY_TINT, content: @Composable BoxScope.() -> Unit) {
+    val glass = rememberHazeState()
     Box(Modifier.fillMaxSize()) {
         // The reading mode: a plain background instead of the moving colors
         if (LocalReadingMode.current) {
             Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+            content()
         } else {
-            AuroraBackground(tint, paused = animationsOff())
+            // The aurora is what the glass cards blur and bend (Android 12 and newer)
+            Box(Modifier.fillMaxSize().hazeSource(glass)) { AuroraBackground(tint, paused = animationsOff()) }
+            CompositionLocalProvider(LocalGlassSource provides glass.takeIf { Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }) {
+                content()
+            }
         }
-        content()
     }
 }
 
@@ -166,6 +184,23 @@ fun GlassCard(
     val shape = RoundedCornerShape(28.dp)
     // The reading mode: a solid card with a clear edge
     val border = if (readingMode) androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)) else null
+    val glass = LocalGlassSource.current
+    if (glass != null && !readingMode) {
+        // Glass like on iOS: the aurora behind blurred and bent at the edges, lit from above,
+        // with the prayer color in the glass
+        val dark = LocalDarkTheme.current
+        val base = if (dark) Color.Black.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.42f)
+        val glassTint = tint?.let { androidx.compose.ui.graphics.lerp(base, it.copy(alpha = 0.45f), 0.3f) } ?: base
+        val style = remember(glassTint) { GlassStyle.regular.then { tint(glassTint); shape(shape) } }
+        val glassModifier = modifier.hazeGlass(input = HazeInput.Sources(glass), style = style)
+        val clear = CardDefaults.cardColors(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onSurface)
+        if (onClick != null) {
+            Card(onClick = onClick, modifier = glassModifier, shape = shape, colors = clear) { content() }
+        } else {
+            Card(modifier = glassModifier, shape = shape, colors = clear) { content() }
+        }
+        return
+    }
     if (onClick != null) {
         Card(onClick = onClick, modifier = modifier, shape = shape, colors = colors, border = border) { content() }
     } else {
